@@ -114,18 +114,17 @@
     const ex = [L('Reel: drop the pauses and ums, captions, hook on top', 'Reel, vyhoď pauzy a ehm, titulky, hook nahoru'), L('3 funniest moments for TikTok', '3 nejvtipnější momenty na TikTok'), L('Fast cut to music, 15 s', 'Rychlý sestřih na hudbu, 15 s')];
     openSheet({ title: L('New video', 'Nové video'), leftLabel: L('Cancel', 'Zrušit'), right: L('Cut it', 'Stříhat'), cls: 'stsh',
       body: '<label class="stpick press" for="stFile"><span class="stic">' + ico('upload', 18, 2.2) + '</span><span class="tx"><b id="stFn">' + esc(L('Choose a video', 'Vyber video')) + '</b><small id="stFs">' + esc(L('From your phone or computer', 'Z mobilu nebo počítače')) + '</small></span></label><input type="file" id="stFile" accept="video/*" hidden>'
-        + '<span class="cap" style="display:block;margin:18px 2px 8px">' + esc(L('What do you want from it?', 'Co z něj chceš?')) + '</span><div class="fld in"><textarea id="stPr" rows="3" maxlength="600" placeholder="' + esc(ex[0]) + '"></textarea></div>'
-        + '<div class="stex">' + ex.map(x => '<button class="chip frost press" data-ex="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>'
+        + (window.P5Q ? P5Q.html() : '') + '<div class="fld in" style="margin-top:12px"><textarea id="stPr" rows="2" maxlength="600" placeholder="' + esc(window.P5Q ? L('Anything else? (optional)', 'Ještě něco? (nepovinné)') : ex[0]) + '"></textarea></div>'
         + '<p class="stfoot">' + esc(L('Uploads in parts, so a dropped connection does not matter. Nothing is published without you.', 'Nahrává se po kouscích, výpadek nevadí. Nic se nevydá bez tebe.')) + (ST.at ? ' · ' + esc(L((ST.daily - ST.used) + ' videos left today', 'dnes zbývá ' + Math.max(0, ST.daily - ST.used) + ' videí')) : '') + '</p>',
       mount: e2 => {
         if (file) { e2.querySelector('#stFn').textContent = file.name; e2.querySelector('#stFs').textContent = mb(file.size) + ' · ' + L('from Board', 'z Boardu'); }
         e2.querySelector('#stFile').onchange = ev => { file = ev.target.files[0] || null; if (file) { e2.querySelector('#stFn').textContent = file.name; e2.querySelector('#stFs').textContent = mb(file.size); } };
-        e2.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { const t = e2.querySelector('#stPr'); t.value = b.dataset.ex; t.focus(); });
+        if (window.P5Q) P5Q.mount(e2); void ex;
       },
       onSave: () => {
         if (!file) { const l = $('#sheet .stpick'); l && l.classList.add('shake'); setTimeout(() => l && l.classList.remove('shake'), 500); return; }
         if (!/^video\//.test(file.type || 'video/mp4')) { toast(esc(L('That is not a video', 'Tohle není video'))); return; }
-        const u = { id: uid(), card, name: file.name, size: file.size, type: file.type || 'video/mp4', prompt: ($('#stPr').value || '').trim(), file, pct: 0, parts: [], state: 'up', at: Date.now() };
+        const u = { id: uid(), card, name: file.name, size: file.size, type: file.type || 'video/mp4', prompt: window.P5Q ? P5Q.prompt(($('#stPr').value || '').trim()) : ($('#stPr').value || '').trim(), file, pct: 0, parts: [], state: 'up', at: Date.now() };
         ST.ups[u.id] = u; closeSheet(true); saveUp(u); paintAll(); runUp(u); haptic();
       } });
   };
@@ -147,6 +146,7 @@
       const ch = it.checks || {}, okc = (b, t) => '<span class="' + (b ? 'ok' : 'no') + '">' + (b ? '✓' : '!') + ' ' + esc(t) + '</span>';
       return '<section class="stit" data-i="' + i + '">' + (r.items.length > 1 ? '<div class="stih"><b>' + esc(it.title || L('Clip ', 'Klip ') + (i + 1)) + '</b><span class="muted">' + fmtS(it.outDur) + '</span>' + (fin ? '' : '<button class="stuse' + (s.on ? ' on' : '') + '" data-on="' + i + '">' + (s.on ? ico('check', 13, 3) : '') + '</button>') + '</div>' : '')
         + '<div class="stv"><video playsinline controls preload="metadata" poster="' + esc(f(it.posterUrl)) + '" src="' + esc(f(fin && it.finalUrl ? it.finalUrl : it.previewUrl)) + '"></video></div>'
+        + (fin && it.finalUrl ? '<button class="pbtn ghost press p5pub" data-a="p5Pub" data-id="' + id + '">' + esc(L('Publish', 'Vydat')) + '</button>' : '')
         + (fin && it.finalUrl ? '<a class="pbtn cr press stdl" href="' + esc(f(it.finalUrl) + '&dl=1') + '" target="_blank" rel="noopener" download>' + ico('download', 16, 2.4) + esc(L('Download', 'Stáhnout') + ' · ' + fmtS(it.finalDur || it.outDur)) + '</a>' : '')
         + (!fin && it.hooks && it.hooks.length ? '<span class="cap stcap">' + esc(L('Opening · pick one', 'Začátek · vyber jeden')) + '</span><div class="sthk">' + it.hooks.map((h, k) => '<button class="sthc press' + (s.hook === k ? ' on' : '') + '" data-h="' + i + ':' + k + '"><span class="sthv"><video muted playsinline loop preload="none" src="' + esc(f(h.clipUrl)) + '" poster="' + esc(f(it.posterUrl)) + '"></video>' + (h.open === 'cold' ? '<em>' + esc(L('teaser', 'upoutávka')) + '</em>' : '') + '</span><b>' + esc(h.text) + '</b></button>').join('') + '</div>' : '')
         + (!fin && it.slips && it.slips.length ? '<span class="cap stcap">' + esc(L('Slip-ups · suggestions', 'Přeřeky · návrhy')) + '</span><section class="grp frost solid">' + it.slips.map((x, k) => '<button class="srow stsl" data-sl="' + i + ':' + k + '"><span class="tx">„' + esc(x.say) + '“<small>' + esc((x.why || '') + ' · ' + L('cut ', 'vystřihne ') + x.save + ' s') + '</small></span><span class="tg' + (s.cuts.includes(k) ? ' on' : '') + '" style="margin-left:auto"></span></button>').join('') + '</section>' : '')

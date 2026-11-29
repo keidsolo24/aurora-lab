@@ -527,7 +527,11 @@
     project: [['next', 'L', 1, t('nextStep')], ['nums', 'L', 1, L('Numbers', 'Čísla')], ['tasks', 'R', 1, t('tasks')], ['noday', 'L', 1, L('Tasks without a day', 'Úkoly bez dne')], ['timeline', 'L', 0, L('Timeline to the deadline', 'Časová osa do termínu')], ['tools', 'L', 1, L('Source', 'Zdroj')], ['moments', 'R', 1, t('moments')], ['note', 'R', 0, L('Note', 'Poznámka')]],
     month: [['month', 'L', 1, L('This month', 'Tento měsíc')], ['items', 'R', 1, L('Items', 'Položky')], ['window', 'L', 1, L('Payment window', 'Okno plateb')], ['history', 'L', 0, L('Last 6 months', 'Posledních 6 měsíců')], ['nextm', 'R', 0, L('Next month', 'Další měsíc')], ['moments', 'R', 0, t('moments')], ['note', 'R', 0, L('Note', 'Poznámka')]]
   });
-  function blocksOf(c) { const list = (BL()[c.type] || BL().project).slice(); if (c.sh) list.push(['people', 'R', 1, L('People', 'Lidé')]); return list; }
+  function blocksOf(c) { const list = (BL()[c.type] || BL().project).slice(); if (c.sh) list.push(['people', 'R', 1, L('People', 'Lidé')]);
+    /* v2070 · cards for two (waiting for the partner) and the Food track */
+    if (c.duo && !c.sh) list.splice(1, 0, ['duo', 'L', 1, L('Together', 'Spolu')]);
+    if (c.food) list.splice(c.duo && !c.sh ? 2 : 1, 0, ['food', 'L', 1, L('Food', 'Jídlo')]);
+    return list; }
   const blkOn = (c, b) => c.blocks && b[0] in c.blocks ? !!c.blocks[b[0]] : !!b[2];
   /* v2059 · blocks: sizes S/M/L in a grid, "Edit" mode like iPhone widgets */
   const DSZ = { week: 'M', rhythm: 'M', monthcal: 'S', tasks: 'M', stats: 'M', moments: 'M', note: 'S', people: 'S', next: 'M', nums: 'M', noday: 'M', timeline: 'M', tools: 'M', month: 'M', items: 'M', window: 'M', history: 'M', nextm: 'S' };
@@ -663,6 +667,8 @@
       case 'note': return noteBlk(c);
       case 'moments': return momBlk(c, isDesk);
       case 'people': return together(c);
+      case 'duo': return window.P5 ? P5.duoBlk(c) : '';
+      case 'food': return window.P5 ? P5.foodBlk(c) : '';
       case 'stats': return '<div class="a2-in a3st3">' + statTile(t('streak'), streakOf(c.id), L('days', 'dní'), isDesk) + statTile(L('Best', 'Nejlepší'), bestStreak(c.id), L('days', 'dní'), isDesk) + statTile(isDesk ? MON[lang()][new Date().getMonth()] : t('moments'), isDesk ? monthCount(c.id) : mc, isDesk ? L('days', 'dní') : '', isDesk) + '</div>';
       case 'tasks':
         if (c.type === 'habit') return '<div class="a2-glass a2-in a3tl' + (isDesk ? ' d' : '') + '">' + (isDesk ? '<span class="a2-lab a3tlh">' + esc(L('Today', 'Dnes')) + '</span>' + (L2.todays.length ? L2.todays.map(i => taskRow(i, d, c)).join('') : '<div class="a3tr"><span class="a2-t3">' + esc(t('noTodayCard')) + '</span></div>') + '<span class="a2-lab a3tlh">' + esc(t('tasks')) + '</span>' + L2.open.map(i => taskRow(i, d, c)).join('') : L2.todays.concat(L2.open).map(i => taskRow(i, d, c)).join('')) + addLine(c, isDesk ? L('Add a task, e.g. quiz fri 2pm', 'Přidat úkol, např. test pá 14:00') : L('Add a task', 'Přidat úkol')) + '</div>';
@@ -1041,7 +1047,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2069 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2070 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
@@ -1068,16 +1074,14 @@
     const today = '<div class="a2-glass a2-tint a2-in a3gtoday" style="--i:2;--c:' + STC + '"><div><span class="a2-lab">' + esc(L('Today', 'Dnes')) + '</span><div class="a3gnum"><b class="a2-d a2-num">' + f.left + '</b><span class="a2-t2">/ ' + f.daily + ' ' + esc(L('videos', 'videí')) + '</span></div><span class="a3pips">' + Array.from({ length: f.daily }, (_, k) => '<i class="' + (k < f.used ? 'u' : '') + '"></i>').join('') + '</span></div>' + (isDesk ? '' : '<button class="a2-btn a3w" data-a="stNew" data-id="studio">' + ico('plus', 16, 2.4) + esc(L('New video', 'Nové video')) + '</button>') + '</div>';
     const rowsA = f.ups.map(u => upRow(u)).concat(f.busy.map(j => liveRow(j)), f.ready.map(j => st.rowJob(j)));
     const lift = '<div class="a2-glass a2-in a3glift" style="--i:3"><span class="a2-lab a3tlh">' + esc(L('On the lift', 'Na zvedáku')) + (rowsA.length ? ' · ' + rowsA.length : '') + '</span>' + (rowsA.length ? rowsA.join('') : '<div class="a3gempty"><span class="a3gjack"></span><span class="a2-t2">' + esc(L('Empty', 'Prázdno')) + '</span></div>') + '</div>';
-    const T2 = [['cut', L('Cut', 'Střih'), L('ready', 'připraveno'), 1, '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 18M8.5 16 20 6"/>'],
-      ['cap', L('Captions', 'Titulky'), L('in every cut', 'v každém střihu'), 1, '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h10"/>'],
-      ['cover', L('Cover', 'Cover'), L('soon', 'brzy'), 0, '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 15 3-3 5 5"/><circle cx="15" cy="8" r="1.5"/>'],
-      ['music', L('Music', 'Hudba'), L('soon', 'brzy'), 0, '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>']];
-    const shelf = '<div class="a2-glass a2-in a3gshelf" style="--i:4"><span class="a2-lab a3tlh">' + esc(L('Tools', 'Nástroje')) + '</span><div class="a3gtools">' + T2.map(x => x[3] ? '<button class="a3gtool on" data-a="stNew" data-id="studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' + x[4] + '</svg><span><b>' + esc(x[1]) + '</b></span></button>' : '<div class="a3gtool soon" aria-disabled="true"><span><small>' + esc(L('Soon', 'Brzy')) + '</small><b>' + esc(x[1]) + '</b></span></div>').join('') + '</div></div>';
+    /* v2070 · one skill, Edit: cut, captions, sounds and graphics in one */
+    const shelf = '<div class="a2-glass a2-in a3gshelf" style="--i:4"><span class="a2-lab a3tlh">' + esc(L('Skill', 'Skill')) + '</span><button class="p5edit press" data-a="stNew" data-id="studio"><i>✂</i><span><b>Edit</b><small>' + esc(L('cut, captions, sounds, graphics', 'střih, titulky, zvuky, grafika')) + '</small></span><span class="a2-t2">' + esc(L('New', 'Nové')) + ' ›</span></button></div>';
     const rowsB = f.jobs.filter(j => !st.busy(j) && j.status !== 'ready').slice(0, 12).map(j => st.rowJob(j));
     const done = !rowsB.length ? '' : '<div class="a2-glass a2-in a3stl" style="--i:5"><span class="a2-lab a3tlh">' + esc(L('Finished', 'Hotové')) + (rowsB.length ? ' · ' + rowsB.length : '') + '</span>' + (rowsB.length ? rowsB.join('') : '<span class="a2-t3 a3ste">' + esc(L('Your finished cuts park here.', 'Hotové střihy tu zaparkují.')) + '</span>') + '</div>';
     const tip = DIAG.srv === false || DIAG.acc === false ? diagRow() : '';
-    if (isDesk) return '<main class="dmain a2 a3d a3dcard scr2 a3dstudio">' + head + '<div class="a3gg"><div class="a3col">' + lift + shelf + '</div><div class="a3col">' + today + done + tip + '</div></div></main>';
-    return '<div class="a2 a3p a3studio">' + head + today + lift + shelf + done + tip + '</div>';
+    const con = window.P5 ? P5.contentBlk() : '';
+    if (isDesk) return '<main class="dmain a2 a3d a3dcard scr2 a3dstudio">' + head + '<div class="a3gg"><div class="a3col">' + lift + shelf + '</div><div class="a3col">' + today + con + done + tip + '</div></div></main>';
+    return '<div class="a2 a3p a3studio">' + head + today + lift + shelf + con + done + tip + '</div>';
   }
 
   function openStudio() {

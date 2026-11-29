@@ -209,6 +209,8 @@
     box.style.transformOrigin = (o.x - left) + 'px ' + (o.y - Math.max(16, top)) + 'px';
     requestAnimationFrame(() => el.classList.add('on'));
     const inp = el.querySelector('.obi');
+    /* v2070 · on the phone the bubble rides above the keyboard, so you see what you type */
+    const vv = window.visualViewport; if (vv && !desk()) { const fit = () => { if (!BUB || BUB !== el) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); return; } const kb = innerHeight - vv.height - vv.offsetTop; if (kb > 80) { const h = box.offsetHeight; box.style.top = Math.max(12, vv.offsetTop + vv.height - h - 12) + 'px'; box.style.left = Math.max(16, (innerWidth - w) / 2) + 'px'; } }; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); inp.addEventListener('focus', () => setTimeout(fit, 320)); }
     el.querySelector('.obsc').addEventListener('pointerdown', e => { e.preventDefault(); closeBubble(); });
     el.querySelector('.obx').onclick = () => closeBubble();
     el._esc = e => { if (e.key === 'Escape') { e.stopPropagation(); closeBubble(); } }; document.addEventListener('keydown', el._esc, true);
@@ -221,6 +223,8 @@
   /* typed text: with AI it goes to Claude; without AI the app reads it itself (dates, times, repeats) */
   function ask(t, text) {
     const cfg = X().askCfg ? X().askCfg() : {};
+    /* v2070 · a card wish gets a proposal first (free, read by the app), never an empty card */
+    if (window.P5 && (!t || t.type === 'now' || t.type === 'day') && P5.propose(text)) return;
     if (cfg.pin) return think(t || { type: 'now' }, { ai: true, goal: 'ask', label: text, text });
     if (/^(nov[áa] karta|karta|new card|card)\b/i.test(text) && window.QUICK) return window.QUICK.card(text.replace(/^(nov[áa] karta|karta|new card|card)\s*:?\s*/i, ''));
     const o = { text };
@@ -231,8 +235,8 @@
   function tapOrb(b) {
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = desk() ? r.bottom : r.top;
     const c = V.card && cardById(V.card);
-    const steps = c ? [fx(L('Add a task', 'Přidat úkol'), '', () => openAdd({ card: c.id })), fx(L('Photo or idea', 'Fotka nebo nápad'), '', () => openAdd({ card: c.id, mode: 'note' })), stepsOf({ type: 'card', card: c.id })[0]]
-      : [fx(L('New card', 'Nová karta'), '', () => window.QUICK ? window.QUICK.card('') : ACT.newCard()), fx(L('Add a task', 'Přidat úkol'), '', () => { const ctx = {}; if (V.tab === 'plan' && V.planMode === 'list') ctx.date = V.planDay; openAdd(ctx); }), fx(L('Photo or idea', 'Fotka nebo nápad'), '', () => openAdd({ mode: 'note' }))];
+    const steps = c ? [fx(L('Add a task', 'Přidat úkol'), '', () => openAdd({ card: c.id })), fx(L('Idea', 'Nápad'), '', () => openAdd({ card: c.id, mode: 'note' })), stepsOf({ type: 'card', card: c.id })[0]]
+      : [fx(L('New card', 'Nová karta'), '', () => window.QUICK ? window.QUICK.card('') : ACT.newCard()), fx(L('Add a task', 'Přidat úkol'), '', () => { const ctx = {}; if (V.tab === 'plan' && V.planMode === 'list') ctx.date = V.planDay; openAdd(ctx); }), fx(L('Idea', 'Nápad'), '', () => openAdd({ mode: 'note' }))];
     const t = c ? { type: 'card', card: c.id } : V.tab === 'plan' ? { type: 'day', d: V.planDay || T() } : { type: 'now' };
     const ph = L('e.g. run Tue Thu 6pm · card Running 3× a week', 'např. běh út čt v 18 · karta Běhání 3× týdně');
     return radial(b, steps.slice(0, 3), () => bubble({ x, y: desk() ? y + 10 : y, title: c ? c.name : L('Ask Aurora', 'Zeptej se Aurory'), steps: [], t, ph, focus: true }));
@@ -240,7 +244,7 @@
   }
   /* v2063 · phone: a tap on the orb throws up to three actions and "AI" out of it in an arc */
   let RAD = null;
-  const RIC = { card: '<rect x="4" y="5" width="16" height="14" rx="3.5"/><path d="M12 9v6M9 12h6"/>', task: '<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', photo: '<rect x="4" y="5" width="16" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-4 3 2 3-3 3 3"/>', ai: '<path d="M12 4l1.8 4.7L18.5 10.5 13.8 12.3 12 17l-1.8-4.7L5.5 10.5l4.7-1.8z"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' };
+  const RIC = { card: '<rect x="4" y="5" width="16" height="14" rx="3.5"/><path d="M12 9v6M9 12h6"/>', task: '<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', photo: '<rect x="4" y="5" width="16" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-4 3 2 3-3 3 3"/>', idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>', ai: '<path d="M12 4l1.8 4.7L18.5 10.5 13.8 12.3 12 17l-1.8-4.7L5.5 10.5l4.7-1.8z"/><path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' };
   function closeRadial(then) {
     const r = RAD; if (!r) { then && then(); return; } RAD = null; const bs = [...r.el.querySelectorAll('button')]; r.el.classList.remove('on');
     const G = window.gsap, done = () => { r.el.remove(); then && then(); };
@@ -250,7 +254,7 @@
   function radial(orb, steps, askFn) {
     if (RAD) return closeRadial();
     const r = orb.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const kinds = steps.map(s2 => /card|kart/i.test(s2.label) ? 'card' : /photo|fot|idea|náp/i.test(s2.label) ? 'photo' : 'task');
+    const kinds = steps.map(s2 => /card|kart/i.test(s2.label) ? 'card' : /idea|náp/i.test(s2.label) ? 'idea' : /photo|fot/i.test(s2.label) ? 'photo' : 'task');
     const all = steps.map((s2, i) => ({ lab: s2.label.replace(/^(Add a |Přidat |New |Nová )/i, '').replace(/ or idea| nebo nápad/i, ''), k: kinds[i], run: s2.run })).concat([{ lab: 'AI', k: 'ai', run: askFn, ai: true }]);
     /* the fan opens away from the nearest edges: up from the bar, to the upper left from a corner, down from the top */
     const n = all.length, W = innerWidth, edgeR = cx > W - 110, edgeL = cx < 110, down = cy < innerHeight / 2;

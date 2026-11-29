@@ -176,3 +176,29 @@ body.lightui .mpmore{background:rgba(255,255,255,0.82)}
 body.lightui .vsubs button{box-shadow:0 4px 12px rgba(60,40,30,0.140)}
 body.lightui .vsubs button.on{box-shadow:0 0 0 2px #fff, 0 4px 12px rgba(60,40,30,0.140)}
 body.lightui.a3:not(.desk) .a3p.a3pown > .a3edge{background:linear-gradient(180deg, rgba(255,255,255,0.82) 55%, rgba(255,255,255,0.38))}
+body.lightui .p5ch span, body.lightui .p5ch button{background:rgba(28,34,40,0.055)}
+body.lightui .p5ln i{background:rgba(28,34,40,0.066)}
+body.lightui .p5av i, body.lightui .p5who{color:#f4ecdc}
+body.lightui .p5av i+i{box-shadow:0 0 0 2px rgba(60,40,30,0.315)}
+body.lightui .p5av i.b, body.lightui .p5who.b{background:rgba(28,34,40,0.077);box-shadow:inset 0 0 0 1.5px rgba(28,34,40,0.193)}
+body.lightui .p5ft{color:var(--ink3,rgba(28,34,40,0.55))}
+body.lightui .p5d i{background:rgba(28,34,40,0.055)}
+body.lightui .p5wait{color:var(--ink3,rgba(28,34,40,0.55))}
+body.lightui .p5y{background:rgba(28,34,40,0.044)}
+body.lightui .p5ph{background:rgba(28,34,40,0.044)}
+body.lightui .p5seg{background:rgba(255,255,255,0.63)}
+body.lightui .p5seg button{color:var(--ink2,rgba(28,34,40,0.70))}
+body.lightui .p5seg button.on{color:#f4ecdc}
+body.lightui .p5it{background:rgba(28,34,40,0.039)}
+body.lightui .p5it small{color:var(--ink3,rgba(28,34,40,0.55))}
+body.lightui .p5tg{background:rgba(28,34,40,0.055);color:var(--ink3,rgba(28,34,40,0.60))}
+body.lightui .p5kv{border-top:1px solid rgba(28,34,40,0.044)}
+body.lightui .p5kv span{color:var(--ink3,rgba(28,34,40,0.55))}
+body.lightui .p5qp i{background:rgba(28,34,40,0.077)}
+body.lightui .p5qs button{background:rgba(28,34,40,0.039)}
+body.lightui .p5qs button small{color:var(--ink3,rgba(28,34,40,0.55))}
+body.lightui .p5qs button.on{color:#f4ecdc}
+body.lightui .p5vr{border-top:1px solid rgba(28,34,40,0.039)}
+body.lightui .p5vr small{color:var(--ink3,rgba(28,34,40,0.55))}
+body.lightui .p5edit{background:linear-gradient(160deg,rgba(92,207,201,.22),rgba(28,34,40,0.028))}
+body.lightui .p5edit small{color:var(--ink3,rgba(28,34,40,0.60))}

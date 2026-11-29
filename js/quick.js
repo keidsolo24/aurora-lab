@@ -62,12 +62,12 @@
     const what = ty === 'habit' ? L(g === 7 ? 'every day' : g + '× a week', g === 7 ? 'každý den' : g + '× týdně') : ty === 'month' ? L('every month', 'každý měsíc') : r.deadline ? L('by ', 'do ') + (typeof dayShort === 'function' ? dayShort(r.deadline) : r.deadline) : L('no deadline', 'bez termínu');
     return '<div class="qcp"><span class="qcd" style="--c:' + (ty === 'habit' ? 'var(--green)' : ty === 'month' ? '#4cc9d9' : 'var(--orange)') + '"></span><b>' + esc(r.name) + '</b><span>' + esc(what) + '</span></div>';
   }
-  /* v2051 · four big choices (Habit · Project · Monthly · Studio); typing marks the one Aurora understood */
+  /* v2070 · four big choices (Habit · Project · Monthly · Add-ons); typing marks the one Aurora understood */
   const TYPES = () => [
     ['habit', ico('repeat', 20, 2), L('Habit', 'Návyk'), L('something you repeat', 'co opakuješ'), '#3fc483'],
     ['project', ico('flame', 20, 2), L('Project', 'Projekt'), L('get it done by a date', 'dotáhnout do termínu'), '#f2a541'],
     ['month', ico('cal', 20, 2), L('Monthly', 'Měsíčně'), L('bills, things each month', 'platby, věci každý měsíc'), '#5fb2d4'],
-    ['studio', ico('play', 20, 2), 'Studio', L('video in, cut out', 'video → sestřih'), '#5fd0cf']];
+    ['addons', ico('plus', 20, 2.2), 'Add-ons', L('connectors and skills', 'connectors a skilly'), '#8b6cf0']];
   function paint(el) {
     const r = read(Q.text), ty = Q.type || (r.name ? r.type : null);
     el.querySelector('#qcPrev').innerHTML = line(r);
@@ -89,7 +89,7 @@
         i.addEventListener('input', () => { Q.text = i.value; paint(el); });
         i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const sv = document.getElementById('sheetSave'); sv && !sv.disabled && sv.click(); } });
         el.querySelectorAll('.qtl').forEach(b => b.onclick = () => {
-          if (b.dataset.k === 'studio') { closeSheet(true); setTimeout(() => { if (window.A3S) A3S.open(); }, 300); return; }
+          if (b.dataset.k === 'addons') { closeSheet(true); setTimeout(() => { if (window.P5) P5.addOns(); }, 300); return; }
           Q.type = b.dataset.k; paint(el); if (!read(Q.text).name) i.focus();
         });
         el.querySelectorAll('.qcg button').forEach(b => b.onclick = () => { Q.goal = +b.dataset.g; paint(el); });
