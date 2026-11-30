@@ -1359,3 +1359,23 @@ button.b7c:active { transform: scale(.97); }
 .b7th.lq { background: rgba(var(--wr),.12); }
 .b7th.lq i { background: linear-gradient(90deg, #7de3dd, #2ba9a3); box-shadow: 0 0 10px rgba(125,227,221,.5); }
 @media (prefers-reduced-motion: reduce) { .b7lq > .b7lv::before { animation:none; } }
+/* v2071.1 · dopamine */
+.b7wkb > span i { transition: height .75s cubic-bezier(.34,1.56,.64,1), background .4s; }
+.b7wkb > span i.b7hit { animation: b7hit .7s ease-out; }
+@keyframes b7hit { 0% { filter:brightness(1); } 30% { filter:brightness(1.5); box-shadow:0 0 18px rgba(255,255,255,.8); } 100% { filter:brightness(1); } }
+.b7th i.b7hit { animation: b7hit .7s ease-out; }
+.b7bump { display:inline-block; animation: b7bump .55s cubic-bezier(.34,1.56,.64,1); transform-origin: left bottom; }
+@keyframes b7bump { 0% { transform:scale(1); } 40% { transform:scale(1.18); } 100% { transform:scale(1); } }
+.b7burst { position:fixed; z-index:9999; width:0; height:0; pointer-events:none; }
+.b7burst i { position:absolute; left:-4px; top:-4px; width:8px; height:8px; border-radius:50%; animation: b7fly .9s cubic-bezier(.2,.8,.3,1) forwards; }
+.b7burst i:nth-child(3n) { width:5px; height:12px; border-radius:3px; }
+@keyframes b7fly { 0% { transform:translate(0,0) scale(.4); opacity:1; } 70% { opacity:1; } 100% { transform:translate(var(--x), calc(var(--y) + 30px)) scale(1) rotate(200deg); opacity:0; } }
+/* v2072 · Liquid look: the week pills fill like liquid, same logic as the colour look */
+.a3pills .b7lp { position:relative; overflow:hidden; background:rgba(var(--wr),.1); color:var(--t2); font-weight:600; }
+.a3pills .b7lp i { position:absolute; left:0; right:0; bottom:0; border-radius:inherit; background:linear-gradient(180deg, color-mix(in oklab, var(--c) 92%, #fff 8%), var(--c)); transition:height .75s cubic-bezier(.34,1.56,.64,1); }
+.a3pills .b7lp.g i { background:linear-gradient(180deg,#ffe08a,#ffb84a); box-shadow:0 0 14px rgba(255,200,80,.8); }
+.a3pills .b7lp em { position:relative; font-style:normal; }
+.a3pills .b7lp.on em { color:color-mix(in oklab, var(--c) 28%, #0b1a12); }
+.a3pills .b7lp.g em { color:#4a3000; }
+.a3pills .b7lp.td { box-shadow:inset 0 0 0 2px var(--cream); }
+.a3pills .b7lp i.b7hit { animation:b7hit .7s ease-out; }

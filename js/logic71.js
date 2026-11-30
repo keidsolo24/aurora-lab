@@ -199,6 +199,43 @@
     ACT.toggle._r7 = 1;
   }
 
+
+  /* ---------- dopamine: bars grow from where they were, the number pops, a finished day bursts ---------- */
+  const PREV = {};
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches || S.a2motion === 'off';
+  function burst(el, gold) {
+    if (RM()) return; const r = el.getBoundingClientRect(); if (!r.width) return;
+    const b = document.createElement('div'); b.className = 'b7burst'; b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + Math.min(r.height, 40) / 2) + 'px';
+    const cols = gold ? ['#ffe08a', '#ffb84a', '#fff4c9', '#ffd36b'] : ['#fff', '#ffe08a', '#7de3dd', '#f6b3c8'];
+    for (let k = 0; k < (gold ? 22 : 16); k++) { const i = document.createElement('i'); const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * (gold ? 90 : 60);
+      i.style.setProperty('--x', Math.cos(a) * d + 'px'); i.style.setProperty('--y', Math.sin(a) * d - 20 + 'px'); i.style.background = cols[k % cols.length]; i.style.animationDelay = (Math.random() * 80) + 'ms'; b.appendChild(i); }
+    document.body.appendChild(b); setTimeout(() => b.remove(), 1100);
+    try { navigator.vibrate && navigator.vibrate(gold ? [14, 40, 22] : 12); } catch (e) {}
+  }
+  function animEl(el) {
+    const k = el.dataset.b7k; if (!k) return;
+    const h = el.dataset.b7h != null, v = +(h ? el.dataset.b7h : el.dataset.b7w), prop = h ? 'height' : 'width';
+    const gold = !!el.closest('.g'), gk = k + ':g'; const p = PREV[k], pg = PREV[gk];
+    PREV[k] = v; PREV[gk] = gold;
+    if (RM()) return;
+    const from = p == null ? (h ? 8 : 0) : p; if (from === v && pg === gold) return;
+    el.style.transition = 'none'; el.style[prop] = from + '%'; void el.offsetWidth;
+    el.style.transition = prop + ' ' + (p == null ? .9 : .75) + 's cubic-bezier(.34,1.56,.64,1)';
+    requestAnimationFrame(() => { el.style[prop] = v + '%'; });
+    if (p != null && (v > p || (gold && !pg))) { el.classList.add('b7hit'); setTimeout(() => el.classList.remove('b7hit'), 800);
+      if ((v >= 100 && p < 100) || (gold && !pg)) setTimeout(() => burst(el, gold), 420); }
+  }
+  function animNum(el) {
+    const [k, n] = el.dataset.b7n.split(':'); const p = PREV['n:' + k]; PREV['n:' + k] = +n;
+    if (p != null && p !== +n && !RM()) { el.classList.remove('b7bump'); void el.offsetWidth; el.classList.add('b7bump'); }
+  }
+  function scan(root) {
+    if (!root.querySelectorAll) return;
+    if (root.matches && root.matches('[data-b7k]')) animEl(root);
+    root.querySelectorAll('[data-b7k]').forEach(animEl); root.querySelectorAll('[data-b7n]').forEach(animNum);
+  }
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && scan(n)))).observe(document.documentElement, { childList: true, subtree: true });
+
   /* ---------- clean the v2070 card for two + Food once ---------- */
   function migrate() {
     if (!S || S.r7mig) return;

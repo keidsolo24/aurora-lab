@@ -70,7 +70,7 @@
   }
   function todayCard(M, isDesk) {
     const nx = nextInfo(M); const n = M.list.length;
-    const cnt = n ? '<b>' + M.doneN + '</b> / ' + n + (isDesk ? L(' done', ' hotovo') : '') : L('nothing yet', 'zatím nic');
+    const cnt = n ? '<b style="color:var(--cream)">' + M.doneN + '</b> ' + L('of ', 'z ') + n + (isDesk ? L(' done', ' hotovo') : '') : L('nothing yet', 'zatím nic');
     const head = '<div class="a3row1"><b class="a2-d" style="font-size:24px">' + esc(L('Today', 'Dnes')) + '</b><span class="a2-t2 a2-num" style="font-size:13px">' + (isDesk ? '' : esc(dayShort(M.d)) + ' · ') + cnt + '</span></div>';
     let mid;
     if (nx) {
@@ -104,9 +104,7 @@
       mid = '<div class="a3cen a3foc"><span class="a2-lab">' + esc(n ? L('All done', 'Vše hotovo') : L('Free day', 'Volný den')) + '</span><b class="a2-d a2-num" style="font-size:44px;line-height:1">' + mtime(M.nm) + '</b><span class="a3fm"><span>' + esc(n ? L('Nothing left for today', 'Na dnešek nic nezbývá') : L('Nothing planned', 'Nic naplánovaného')) + '</span></span></div>';
     }
     const foot = nx ? slider(nx.i.id) : '<button class="a2-btn ghost a3w" data-a="add" data-ctx="today">+ ' + esc(L('Add to Today', 'Přidat na dnešek')) + '</button>';
-    const ms = b7m(M.d);
-    if (S.b7top !== 'color') return '<div class="a2-glass a2-in a3today a3tf b7lq' + (isDesk ? ' d' : '') + ent + '" style="--i:' + (isDesk ? 2 : 1) + ';--lv:' + Math.round(Math.min(1, ms.f) * 100) + '%"><span class="b7lv' + (ms.extra ? ' g' : '') + '" aria-hidden="true"></span>' + head + mid + b7bar(ms.f, ms.extra).replace('b7th', 'b7th lq') + foot + '</div>';
-    return '<div class="a2-in a3today a3tf b7c b7today' + (isDesk ? ' d' : '') + ent + '" style="--i:' + (isDesk ? 2 : 1) + ';--c:' + B7.pink + '">' + head + mid + b7bar(ms.f, ms.extra) + foot + '</div>';
+    return '<div class="a2-glass a2-in a3today a3tf' + (isDesk ? ' d' : '') + ent + '" style="--i:' + (isDesk ? 2 : 1) + '">' + head + mid + dayLine(M) + foot + '</div>';
   }
   /* one row "now": Keiro first, then reminders / Lab notes */
   function nowRow(i) {
@@ -200,13 +198,14 @@
     const sf = S.studioOn ? studioFacts() : null;
     if (sf && (sf.ups.length || sf.busy.length || sf.ready.length)) pages.push(['a3st', '<div class="a3wp" role="button" data-a="a3StOpen"><span class="a2-lab a3wpl" style="color:var(--stl)"><span class="a2-dot a2-pulse" style="--c:' + STC + '"></span><span>Aurora Studio</span></span><b class="a2-d a3wpt">' + esc(sf.ready.length && !sf.busy.length && !sf.ups.length ? L('Your cut is ready', 'Střih je hotový') : L('Cutting your video…', 'Stříhám tvoje video…')) + '</b><span class="a2-t2 a3wps">' + esc(studioNext(sf)) + '</span><span class="a3lbar" style="margin-top:6px"><i style="width:' + (sf.ready.length && !sf.busy.length ? 100 : Math.max(8, sf.ups[0] ? sf.ups[0].pct || 0 : Math.round((Math.max(0, ST_ORDER.indexOf(sf.busy[0].stage || 'start')) + .5) / ST_ORDER.length * 100))) + '%"></i></span><button class="a2-btn a3wpb" data-a="a3StOpen">' + esc(sf.ready.length && !sf.busy.length ? L('Pick the opening', 'Vybrat začátek') : L('Open Studio', 'Otevřít Studio')) + '</button></div>']);
     const n = nowPage(); if (n) pages.push(['a3now', n]);
-    if (!isDesk) { pages.push(['a3cards', b7cards()]); pages.push(['b7week', b7week()]); const tg = b7together(); if (tg) pages.push(['b7tog', tg]); const i = ideasPage(); if (i) pages.push(['a3ideas', i]); }
+    if (!isDesk && !BL7()) { pages.push(['a3cards', cardsPage()]); const i = ideasPage(); if (i) pages.push(['a3ideas', i]); }
+    else if (!isDesk) { pages.push(['a3cards', b7cards()]); pages.push(['b7week', b7week()]); const tg = b7together(); if (tg) pages.push(['b7tog', tg]); const i = ideasPage(); if (i) pages.push(['a3ideas', i]); }
     /* the app's own widgets stay in the stack after the canvas ones (news from shared cards, evening, the week, tips) */
     let own = { order: [], html: [] }; try { own = stackCards(M); } catch (e) {}
     own.order.forEach((k, j) => { if (k === 'board' || k === 'keiro') return; pages.push([k, own.html[j]]); });
     H19.order = pages.map(x => x[0]); H19.news = own.news;
     return '<section class="hstack a3stack a2-in" id="hstack" style="--i:2"><div class="hst" id="hst" tabindex="0" aria-label="' + esc(L('Overview, swipe up or down', 'Přehled, posuň nahoru nebo dolů')) + '">'
-      + pages.map(([k, h]) => '<div class="hcard a2-glass' + (k.startsWith('a3') || k.startsWith('b7') ? ' a3hc' : ' a3own') + (k === 'a3cards' || k.startsWith('b7') ? ' b7h' : '') + '" data-k="' + k + '"' + (k === 'a3now' ? ' style="--c:' + ((h.match(/--c:([^";]+)/) || [])[1] || 'transparent') + '"' : '') + '>' + h + '</div>').join('')
+      + pages.map(([k, h]) => '<div class="hcard a2-glass' + (k.startsWith('a3') || k.startsWith('b7') ? ' a3hc' : ' a3own') + ((k === 'a3cards' && BL7()) || k.startsWith('b7') ? ' b7h' : '') + '" data-k="' + k + '"' + (k === 'a3now' ? ' style="--c:' + ((h.match(/--c:([^";]+)/) || [])[1] || 'transparent') + '"' : '') + '>' + h + '</div>').join('')
       + '</div><div class="hdots">' + pages.map((_, k) => '<i' + (k === H19.idx ? ' class="on"' : '') + '></i>').join('') + '</div></section>';
   }
   function homePhone() {
@@ -279,12 +278,20 @@
     return t('project');
   }
   /* v2071 · B look: solid colour cards, big numbers, thick bars; the day measure and the extra day in gold */
+  const BL7 = () => !S || S.b7look !== 'glass';
   const B7 = { pink: '#e46e9b', teal: '#2fb5a8', violet: '#7b5cf0', orange: '#f2a33c', blue: '#4f7df0', moss: '#6f8a7e' };
-  const b7bar = (f, extra) => '<div class="b7th"><i class="a2-grow" style="width:' + Math.round(Math.min(1, f || 0) * 100) + '%"></i>' + (extra ? '<em style="width:' + Math.min(100, 12 + extra * 14) + '%"></em>' : '') + '</div>';
+  const b7bar = (f, extra, key) => '<div class="b7th"><i' + (key ? ' data-b7w="' + Math.round(Math.min(1, f || 0) * 100) + '" data-b7k="' + key + '"' : ' class="a2-grow"') + ' style="width:' + Math.round(Math.min(1, f || 0) * 100) + '%"></i>' + (extra ? '<em style="width:' + Math.min(100, 12 + extra * 14) + '%"></em>' : '') + '</div>';
   const b7m = d => window.R71 ? R71.measure(d) : { plan: 0, done: 0, f: 0, extra: 0 };
+  /* how far a card got on a day: its planned tasks done (a shade); done more than planned = extra (gold) */
+  function b7day(c, d) {
+    let plan = [], done = 0; try { plan = cardItems(c.id).filter(i => occurs(i, d)); done = completionsOn(d, c.id); } catch (e) {}
+    const dp = plan.filter(i => isDone(i, d)).length;
+    return { f: plan.length ? dp / plan.length : done ? 1 : 0, extra: Math.max(0, done - plan.length) > 0 && done > dp, any: done > 0 };
+  }
   function b7wk(c, small) {
-    const w = habitWeek(c.id), g = goalOf(c), td = dow(T()); let cnt = 0;
-    return '<div class="b7wkb' + (small ? ' s' : '') + '">' + w.map((on, k) => { if (on) cnt++; const gold = on && cnt > g; return '<span class="' + (on ? 'on' : '') + (gold ? ' g' : '') + (k === td ? ' td' : '') + '"><i class="a2-pop" style="--i:' + (k + 2) + '"></i>' + (small ? '' : '<em>' + WD1[lang()][k] + '</em>') + '</span>'; }).join('') + '</div>';
+    const ws = weekDays(), g = goalOf(c), td = T(); let cnt = 0;
+    return '<div class="b7wkb' + (small ? ' s' : '') + '">' + ws.map((d, k) => { const x = b7day(c, d); if (x.any) cnt++; const gold = x.extra || (x.any && cnt > g); const h = x.any || x.f ? Math.max(18, Math.round(Math.min(1, x.f || (x.any ? 1 : 0)) * 100)) : 14;
+      return '<span class="' + (x.any ? 'on' : '') + (gold ? ' g' : '') + (d === td ? ' td' : '') + '"><i data-b7h="' + h + '" data-b7k="' + c.id + ':' + d + '" style="height:' + h + '%"></i>' + (small ? '' : '<em>' + WD1[lang()][k] + '</em>') + '</span>'; }).join('') + '</div>';
   }
   function b7rings(a, b, ca, cb, size) {
     const r1 = 16, r2 = 10.5, C1 = 2 * Math.PI * r1, C2 = 2 * Math.PI * r2; const o = (f, C) => (C * (1 - Math.min(1, f))).toFixed(1);
@@ -402,7 +409,7 @@
         + '<div class="a3w3">' + [[fa.out, L('out today', 'dnes venku')], [fa.sch, L('scheduled', 'naplánováno')], [fa.send, L('to send', 'k odeslání')]].map(([n, l]) => '<div class="a2-well"><b class="a2-d a2-num">' + esc(String(n)) + '</b><div>' + esc(l) + '</div></div>').join('') + '</div></div></div>'; }
     const c = x.c, v = cardVal(c), nx = nextOf(c);
     const bigv = '<b class="a2-d a3wbig">' + esc(v.v) + ' <small>' + esc(c.type === 'habit' ? L('this week', 'tento týden') : c.type === 'month' ? L('this month', 'tento měsíc') : L('open', 'otevřené')) + '</small></b>';
-    let mid = c.type === 'habit' ? bigv + b7wk(c, true) : c.type === 'month' ? bigv + squares(c, true) : c.deadline ? '<b class="a2-d a3wbig">' + Math.max(0, daysBetween(T(), c.deadline)) + ' <small>' + esc(L('days to deadline', 'dní do termínu')) + '</small></b>' : bigv + segs(c, true);
+    let mid = c.type === 'habit' ? bigv + (BL7() ? b7wk(c, true) : squares(c, true)) : c.type === 'month' ? bigv + squares(c, true) : c.deadline ? '<b class="a2-d a3wbig">' + Math.max(0, daysBetween(T(), c.deadline)) + ' <small>' + esc(L('days to deadline', 'dní do termínu')) + '</small></b>' : bigv + segs(c, true);
     mid = mid.split('background:' + c.color).join('background:#fff').split('rgba(var(--wr),.12)').join('rgba(255,255,255,.24)').split('rgba(var(--wr),.14)').join('rgba(255,255,255,.24)');
     const bg = c.bgImg ? ';--img:url(' + c.bgImg + ')' : '';
     return '<div class="a3wc u' + r + (c.bgImg ? ' img' : '') + '" style="--c:' + c.color + bg + '" data-a="openCard" data-id="' + c.id + '"><div class="a3wch"><b>' + esc(c.name) + '</b><span class="a2-num">' + esc(v.v) + '</span></div><div class="a3wcb">' + tag + mid + (nx ? nxl(nx.t, nx.w) : '') + '</div></div>';
@@ -532,12 +539,25 @@
       + '<div class="a2-in a3cti" style="--i:1">' + kick(kt, c.color) + '<div class="a3ctn"><b class="a2-d" style="font-size:' + (c.name.length > 12 ? 40 : 56) + 'px">' + esc(c.name) + '</b>' + av + '</div></div>';
   }
   function weekCard(c, isDesk) {
+    if (!BL7()) return weekCard0(c, isDesk);
     if (c.sh) { const sp = b7spolu(c, isDesk); if (sp) return sp; }
     const d = T(), w = habitWeek(c.id), n = w.filter(Boolean).length, g = goalOf(c); const set = cardDaySet(c.id);
     const lw = [0, 1, 2, 3, 4, 5, 6].filter(j => set.has(addD(addD(weekStart(d), -7), j))).length;
     return '<div class="a2-in b7c b7wk' + (isDesk ? ' d' : '') + '" style="--i:2;--c:' + c.color + '"><div class="b7hd"><span>' + esc(L('This week', 'Tento týden')) + '</span>' + rtBtn(c) + '</div>'
-      + '<b class="b7big b7xl">' + n + '<small>/ ' + g + ' ' + esc(L(g === 1 ? 'day' : 'days', plural(g, 'den', 'dny', 'dní'))) + '</small></b>' + b7wk(c)
+      + '<b class="b7big b7xl" data-b7n="' + c.id + ':' + n + '">' + n + '<small>/ ' + g + ' ' + esc(L(g === 1 ? 'day' : 'days', plural(g, 'den', 'dny', 'dní'))) + '</small></b>' + b7wk(c)
       + '<span class="b7sub">' + esc(L('last week ', 'minulý týden ') + lw + ' · ' + (n >= g ? L('goal met', 'cíl splněn') : L((g - n) + ' to go', 'zbývá ' + (g - n)))) + (n > g ? ' · <b class="b7gold">✦ ' + esc(L('extra +', 'navíc +') + (n - g)) + '</b>' : '') + '</span></div>';
+  }
+  function weekCard0(c, isDesk) {
+    const d = T(), w = habitWeek(c.id), n = w.filter(Boolean).length, g = goalOf(c), td = dow(d); const set = cardDaySet(c.id);
+    const lw = [0, 1, 2, 3, 4, 5, 6].filter(j => set.has(addD(addD(weekStart(d), -7), j))).length; const pc = Math.round(Math.min(1, n / g) * 100);
+    const dark = 'color-mix(in oklab,' + c.color + ' 30%,#0b1a12)';
+    /* v2072 · same behaviour as the colour look: each day fills like liquid by the share of this card's tasks done; extra = gold */
+    const wd = weekDays(); let cnt = 0;
+    const pills = wd.map((x, k) => { const y = b7day(c, x); if (y.any) cnt++; const gold = y.extra || (y.any && cnt > g); const h = y.any || y.f ? Math.max(12, Math.round(Math.min(1, y.f || 1) * 100)) : 0;
+      return '<span class="a2-pop b7lp' + (y.any ? ' on' : '') + (gold ? ' g' : '') + (k === td ? ' td' : '') + '" style="--i:' + (k + 2) + ';--c:' + c.color + '"><i data-b7h="' + h + '" data-b7k="lq:' + c.id + ':' + x + '" style="height:' + h + '%"></i><em>' + WD1[lang()][k] + '</em></span>'; }).join('');
+    return '<div class="a2-glass a2-tint a2-in a3wkc' + (isDesk ? ' d' : '') + '" style="--i:2;--c:' + c.color + '"><div class="a3wkh"><div class="a3wkn"><span class="a2-lab">' + esc(L('This week', 'Tento týden')) + '</span><div><b class="a2-d a2-num" data-b7n="lq' + c.id + ':' + n + '">' + n + '</b><span class="a2-t2">/ ' + g + (isDesk ? ' ' + L('days', plural(g, 'den', 'dny', 'dní')) : '') + '</span></div><span class="a2-t2 a3sm">' + esc(L('last week ', 'minulý týden ') + lw + (isDesk ? ' · ' + L('goal ', 'cíl ') + goalText(g) : '')) + '</span></div>'
+      + '<button class="a3bring" data-a="editGoal" aria-label="' + esc(t('goal')) + '">' + ring(isDesk ? 150 : 112, n / g, c.color, 2) + '<span class="a3bri"><b class="a2-num">' + (n >= g ? '✓' : pc + '%') + '</b><span class="a2-t2">' + esc(n >= g ? L('goal met', 'cíl splněn') : isDesk ? L('weekly goal', 'týdenní cíl') : L('goal', 'cíl')) + '</span></span></button></div>'
+      + '<div class="a3pills">' + pills + '</div></div>';
   }
   function rhythmCard(c, isDesk) {
     const d = T(), set = cardDaySet(c.id), ws = addD(weekStart(d), -21); let cells = '', got = 0; const byDow = [0, 0, 0, 0, 0, 0, 0];
@@ -723,7 +743,8 @@
       case 'people': return together(c);
       case 'duo': return window.P5 ? P5.duoBlk(c) : '';
       case 'food': return window.P5 ? P5.foodBlk(c) : '';
-      case 'stats': { const wn = habitWeek(c.id).filter(Boolean).length, ex = Math.max(0, wn - goalOf(c));
+      case 'stats': if (!BL7()) return '<div class="a2-in a3st3">' + statTile(t('streak'), streakOf(c.id), L('days', 'dní'), isDesk) + statTile(L('Best', 'Nejlepší'), bestStreak(c.id), L('days', 'dní'), isDesk) + statTile(isDesk ? MON[lang()][new Date().getMonth()] : t('moments'), isDesk ? monthCount(c.id) : mc, isDesk ? L('days', 'dní') : '', isDesk) + '</div>';
+      { const wn = habitWeek(c.id).filter(Boolean).length, ex = Math.max(0, wn - goalOf(c));
         return '<div class="a2-in b7t3">' + b7tile(B7.orange, t('streak'), streakOf(c.id), L('days', 'dní'), 'none') + b7tile(B7.violet, L('Best', 'Nejlepší'), bestStreak(c.id), L('days', 'dní'), 'none') + (ex ? b7tile('#d9a321', L('Extra', 'Navíc'), '+' + ex, '', 'none') : b7tile(B7.teal, t('moments'), mc, '', 'none')) + '</div>'; }
       case 'tasks':
         if (c.type === 'habit') return '<div class="a2-glass a2-in a3tl' + (isDesk ? ' d' : '') + '">' + (isDesk ? '<span class="a2-lab a3tlh">' + esc(L('Today', 'Dnes')) + '</span>' + (L2.todays.length ? L2.todays.map(i => taskRow(i, d, c)).join('') : '<div class="a3tr"><span class="a2-t3">' + esc(t('noTodayCard')) + '</span></div>') + '<span class="a2-lab a3tlh">' + esc(t('tasks')) + '</span>' + L2.open.map(i => taskRow(i, d, c)).join('') : L2.todays.concat(L2.open).map(i => taskRow(i, d, c)).join('')) + addLine(c, isDesk ? L('Add a task, e.g. quiz fri 2pm', 'Přidat úkol, např. test pá 14:00') : L('Add a task', 'Přidat úkol')) + '</div>';
@@ -731,7 +752,7 @@
           return '<div class="a2-glass a2-in a3tl' + (isDesk ? ' d' : '') + '"><div class="a3tlh2"><span class="a2-lab">' + esc(t('tasks') + ' · ' + ps.open + ' ' + L('open', plural(ps.open, 'otevřený', 'otevřené', 'otevřených'))) + '</span>' + (L2.doneOld.length ? '<button class="a2-t2" data-a="toggleShowDone">' + ps.done + ' ' + esc(L('done', 'hotovo')) + '</button>' : '') + '</div>'
             + rows.map(i => taskRow(i, d, c)).join('') + (sd ? L2.doneOld.map(i => taskRow(i, d, c)).join('') : '') + addLine(c, isDesk ? L('Add a task, e.g. palette fri 2pm', 'Přidat úkol, např. paleta pá 14:00') : L('Add a task', 'Přidat úkol')) + '</div>'; }
       case 'next': return projNext(c, isDesk) || '<div class="a2-glass a2-in a3ndr"><span>' + esc(L('No next step. Add a task and it shows here.', 'Žádný další krok. Přidej úkol a objeví se tady.')) + '</span></div>';
-      case 'nums': if (c.type === 'project') return b7proj(c, ps); return '<div class="a2-in a3st3">' + statTile(L('Open', 'Otevřené'), ps.open, L('of ', 'z ') + ps.total, isDesk) + (c.deadline ? statTile(t('deadline'), Math.max(0, daysBetween(d, c.deadline)), L('days', 'dní'), isDesk) : '<button class="a2-glass a3st' + (isDesk ? ' d' : '') + '" data-a="editCard"><span class="a2-lab">' + esc(t('deadline')) + '</span><div><b class="a3set">' + esc(L('Set', 'Nastavit')) + '</b></div></button>') + statTile(t('moments'), mc, '', isDesk) + '</div>';
+      case 'nums': if (c.type === 'project' && BL7()) return b7proj(c, ps); return '<div class="a2-in a3st3">' + statTile(L('Open', 'Otevřené'), ps.open, L('of ', 'z ') + ps.total, isDesk) + (c.deadline ? statTile(t('deadline'), Math.max(0, daysBetween(d, c.deadline)), L('days', 'dní'), isDesk) : '<button class="a2-glass a3st' + (isDesk ? ' d' : '') + '" data-a="editCard"><span class="a2-lab">' + esc(t('deadline')) + '</span><div><b class="a3set">' + esc(L('Set', 'Nastavit')) + '</b></div></button>') + statTile(t('moments'), mc, '', isDesk) + '</div>';
       case 'noday': return noDayRow(c, isDesk);
       case 'timeline': return timelineBlk(c);
       case 'tools': return '<div class="a2-in a3tools0"><i class="a3slot"></i>' + toolTiles(c, isDesk) + '</div>';
@@ -936,13 +957,14 @@
   function planPhone() {
     const day = V.planDay || T(); const ws = weekStart(day);
     const strip = [0, 1, 2, 3, 4, 5, 6].map(k => { const d = addD(ws, k); const on = d === day; const cols = [...new Set(itemsOn(d).map(i => hasCol(i) ? itemColor(i) : 'rgba(var(--wr),.5)'))].slice(0, 3);
-      const mm = b7m(d); return '<button class="a3ps' + (on ? ' on a2-pop' : '') + (d === T() && !on ? ' td' : '') + '" data-a="planDay" data-d="' + d + '"><span>' + esc(WD[lang()][k]) + '</span><b class="a2-num">' + dOf(d).getDate() + '</b><u class="b7pm' + (mm.extra ? ' g' : '') + '"><s style="width:' + Math.round((mm.extra ? 1 : mm.f) * 100) + '%"></s></u></button>'; }).join('');
+      return '<button class="a3ps' + (on ? ' on a2-pop' : '') + (d === T() && !on ? ' td' : '') + '" data-a="planDay" data-d="' + d + '"><span>' + esc(WD[lang()][k]) + '</span><b class="a2-num">' + dOf(d).getDate() + '</b><i>' + cols.map(c => '<em style="background:' + c + '"></em>').join('') + '</i></button>'; }).join('');
     const pm = b7m(day);
     const L1 = planDayList(day, false); const nd = undatedItems();
     return '<div class="a2 a3p a3plan">' + pHead('<b class="a2-d" style="font-size:44px">Plan</b>', planSeg('list', 'planMode'))
       + '<div class="a2-glass a2-in a3pstrip" style="--i:1"><button class="a3pw" data-a="a3Week" data-k="-1" aria-label="' + esc(L('Previous week', 'Předchozí týden')) + '">' + ico('chevL', 14, 2.4) + '</button>' + strip + '<button class="a3pw r" data-a="a3Week" data-k="1" aria-label="' + esc(L('Next week', 'Další týden')) + '">' + ico('chev', 14, 2.4) + '</button></div>'
-      + '<div class="a2-in b7c b7pdh" style="--i:2;--c:' + (day === T() ? B7.pink : day < T() ? B7.moss : B7.blue) + '"><div class="b7hd2"><b class="a2-d">' + esc(dayTitle(day)) + '</b><span class="a2-num">' + pm.done + ' / ' + pm.plan + (pm.extra ? ' ✦' : '') + '</span></div>' + b7bar(pm.f, pm.extra) + '</div>'
-      + '<div class="a2-in a3pday b7pd" style="--i:3">' + L1.rows
+      + (!BL7() ? '<div class="a2-glass a2-in a3pday" style="--i:2"><div class="a3pdh"><b class="a2-d">' + esc(dayTitle(day)) + '</b><span class="a2-t2 a2-num"><b style="color:var(--cream)">' + L1.left + '</b> ' + esc(L('left', 'zbývá')) + '</span></div>'
+        : '<div class="a2-in b7c b7pdh" style="--i:2;--c:' + (day === T() ? B7.pink : day < T() ? B7.moss : B7.blue) + '"><div class="b7hd2"><b class="a2-d">' + esc(dayTitle(day)) + '</b><span class="a2-num">' + pm.done + ' / ' + pm.plan + (pm.extra ? ' ✦' : '') + '</span></div>' + b7bar(pm.f, pm.extra, 'plan:' + day) + '</div><div class="a2-in a3pday b7pd" style="--i:3">')
+      + L1.rows
       + '<button class="a2-btn ghost a3w" style="margin-top:8px" data-a="add" data-date="' + day + '">+ ' + esc(day === T() ? L('Add to Today', 'Přidat na dnešek') : L('Add to ', 'Přidat na ') + dayName(day).toLowerCase()) + '</button></div>'
       + (nd.length ? '<div class="a2-glass a2-in a3pnd" style="--i:3"><span class="a2-lab">' + esc(L('No day yet · ', 'Bez dne · ') + nd.length + L(' · tap to give it a day', ' · ťukni a dej mu den')) + '</span><div class="a3pch">' + nd.map(i => '<button class="a2-chip" data-a="when" data-id="' + i.id + '">' + (hasCol(i) ? '<span class="a2-dot" style="--c:' + itemColor(i) + '"></span>' : '') + esc(i.t) + '</button>').join('') + '</div></div>' : '')
       + '</div>';
@@ -985,18 +1007,20 @@
   ACT.a3Motion = el => { if (ACT.a2Motion) ACT.a2Motion(el); else { S.a2motion = el.dataset.k; save(); } renderSettings(); };
   ACT.a3Wall = el => { const k = el.dataset.k; if (k === 'photo') { const again = S.a3wall === 'photo'; S.a3wall = 'photo'; save(); if (!S.wallKey || again) { $('#wallIn').click(); return; } S.wall = 'photo'; applyLook(); wall(); renderSettings(); return; } S.a3wall = k; if (S.wall === 'photo') S.wall = 'aurora'; save(); applyLook(); wall(); renderSettings(); };
   ACT.a3Still = () => { S.a3still = !S.a3still; save(); wall(); renderSettings(); };
-  ACT.b7Top = el => { S.b7top = el.dataset.k; save(); haptic(); try { renderSettings(); } catch (e) {} try { if (desk()) deskRender(); else render(); } catch (e) {} };
+  ACT.b7Look = el => { S.b7look = el.dataset.k; save(); haptic(); try { renderSettings(); } catch (e) {} try { if (desk()) deskRender(); else render(); } catch (e) {} };
   ACT.b7Addons = () => { if (window.P5) P5.addOns(); };
   ACT.none = () => {};
   ACT.a3Set = el => { V.a3set = el.dataset.k; V.settingsPage = 'main'; renderSettings(); };
   ACT.a3LabPage = () => { V.settingsPage = 'a3lab'; renderSettings(); $('#s-settings').scrollTop = 0; };
   function accRow(big) {
     const init = ((S.name || '').trim() || (typeof accOn === 'function' && accOn() && S.acc && S.acc.login) || 'A').charAt(0).toUpperCase();
-    return '<button class="a2-glass a2-in a3acc' + (big ? '' : ' m b7c b7acc') + '" style="--i:1' + (big ? '' : ';--c:' + B7.violet) + '" data-a="accPage"><span class="a3avt">' + esc(init) + '</span><span class="a3acct"><b>' + esc(S.name || t('yourName')) + '</b><span class="a2-t2">' + esc(typeof accOn === 'function' && accOn() ? '@' + S.acc.login + ' · Aurora Lab' : L('No account · create or log in', 'Bez účtu · vytvořit nebo přihlásit')) + '</span></span>' + chev + '</button>';
+    const cb = !big && BL7();
+    return '<button class="a2-glass a2-in a3acc' + (big ? '' : ' m') + (cb ? ' b7c b7acc' : '') + '" style="--i:1' + (cb ? ';--c:' + B7.violet : '') + '" data-a="accPage"><span class="a3avt">' + esc(init) + '</span><span class="a3acct"><b>' + esc(S.name || t('yourName')) + '</b><span class="a2-t2">' + esc(typeof accOn === 'function' && accOn() ? '@' + S.acc.login + ' · Aurora Lab' : L('No account · create or log in', 'Bez účtu · vytvořit nebo přihlásit')) + '</span></span>' + chev + '</button>';
   }
   function lookRows(isDesk) {
     const wk = wallKey(); const w = WL.find(x => x[0] === wk);
     if (!isDesk) return srow2('lookPage', '<span class="a3wsw" style="background:' + (w ? w[2] : 'url(' + (S.wallKey ? mediaNow(S.wallKey) : 'wall.jpg') + ') center/cover') + '"></span><span class="a3srt">' + esc(t('appearance')) + '<small class="a2-t2">' + esc((S.mode === 'light' ? L('Light', 'Světlý') : L('Dark', 'Tmavý')) + ' · ' + (w ? w[1] : L('Photo', 'Fotka'))) + '</small></span>', chev)
+      + '<div class="a3sr col"><span class="a3srl">' + esc(L('Look of the app', 'Vzhled appky')) + '</span><div class="a2-seg"><button class="' + (BL7() ? 'on' : '') + '" data-a="b7Look" data-k="color">' + esc(L('Colour', 'Barevný')) + '</button><button class="' + (!BL7() ? 'on' : '') + '" data-a="b7Look" data-k="glass">Liquid</button></div></div>'
       + '<div class="a3sr col"><span class="a3srl">' + esc(L('Motion', 'Pohyb')) + '</span>' + motionSeg() + '</div>';
     return lookPanel();
   }
@@ -1009,7 +1033,7 @@
     return '<div class="a3lk"><span class="a2-lab">' + esc(t('wallpaper')) + '</span><div class="a3wts">' + tiles + '</div></div>' + blurRow
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Motion', 'Pohyb')) + '</b></div>' + motionSeg() + '</div>'
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Mode', 'Režim')) + '</b></div><div class="a2-seg"><button class="' + (S.mode !== 'light' ? 'on' : '') + '" data-a="setMode" data-k="dark">' + esc(L('Dark', 'Tmavý')) + '</button><button class="' + (S.mode === 'light' ? 'on' : '') + '" data-a="setMode" data-k="light">' + esc(L('Light', 'Světlý')) + '</button></div></div>'
-      + '<div class="a2-well a3lw"><div><b>' + esc(L('Today on Home', 'Today na Home')) + '</b></div><div class="a2-seg"><button class="' + (S.b7top !== 'color' ? 'on' : '') + '" data-a="b7Top" data-k="liquid">Liquid</button><button class="' + (S.b7top === 'color' ? 'on' : '') + '" data-a="b7Top" data-k="color">' + esc(L('Colour', 'Barevné')) + '</button></div></div>'
+      + '<div class="a2-well a3lw"><div><b>' + esc(L('Look of the app', 'Vzhled appky')) + '</b></div><div class="a2-seg"><button class="' + (BL7() ? 'on' : '') + '" data-a="b7Look" data-k="color">' + esc(L('Colour', 'Barevný')) + '</button><button class="' + (!BL7() ? 'on' : '') + '" data-a="b7Look" data-k="glass">Liquid</button></div></div>'
       + '<button class="a2-well a3lw" data-a="a3Still"><div><b>' + esc(L('Living wallpaper', 'Živá tapeta')) + '</b></div>' + tg(!S.a3still) + '</button>'
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Grain', 'Zrno')) + '</b></div><input type="range" class="a3rng" id="a3grain" min="0" max="0.4" step="0.02" value="' + grain + '" aria-label="' + esc(L('Grain', 'Zrno')) + '"></div>' + orbPanel();
   }
@@ -1028,8 +1052,9 @@
   }
   function settingsPhone() {
     const g = setGroups(); let h = '<div class="a2 a3p a3setp">' + '<div class="a3hd a2-in" style="--i:0;justify-content:flex-start;gap:14px;padding:0 4px"><button class="a2-icon" data-a="closeSettings" aria-label="' + esc(L('Back', 'Zpět')) + '">' + ico('back', 20, 2.2) + '</button><b class="a2-d" style="font-size:40px">' + esc(t('settings')) + '</b></div>' + accRow(false);
-    const wk = WL.find(x => x[0] === wallKey());
-    h += '<div class="a2-in b7g4 b7set" style="--i:2">' + b7tile(B7.pink, t('appearance'), (S.mode === 'light' ? L('Light', 'Světlý') : L('Dark', 'Tmavý')), wk ? wk[1] : L('Photo', 'Fotka'), 'lookPage')
+    if (!BL7()) { g.forEach(([k, lab, rows], i) => { h += '<span class="a2-lab a3sl2">' + esc(lab) + '</span><div class="a2-glass a2-in a3grp" style="--i:' + (2 + i) + '">' + (k === 'look' ? lookRows(false) : rows) + '</div>'; });
+      return h + '<button class="a2-in a3foot" style="--i:8" data-a="a3LabPage">Aurora 2.0 · Lab ' + esc(L('tools', 'nástroje')) + ' ›</button></div>'; }
+    h += '<div class="a2-in b7g4 b7set" style="--i:2">' + b7tile(B7.pink, t('appearance'), L('Colour', 'Barevný'), L('tap to switch', 'ťukni a přepni'), 'lookPage')
       + b7tile(B7.teal, L('Reminders', 'Připomínky'), S.push && S.push.on ? L('On', 'Zap') : L('Off', 'Vyp'), '', 'notifPage')
       + b7tile(B7.orange, L('Sunday', 'Neděle'), S.weekly !== false ? L('On', 'Zap') : L('Off', 'Vyp'), L('your week', 'tvůj týden'), 'toggleWeekly')
       + b7tile(B7.blue, 'Add-ons', S.cards.filter(c => c.src).length + (KX() && KX().C.on ? 1 : 0), L('connected', 'napojeno'), 'b7Addons') + '</div>';
@@ -1117,7 +1142,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2071 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2072 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }

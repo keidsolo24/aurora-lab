@@ -222,3 +222,4 @@ body.lightui .a3board .a3chips .a2-chip.on{color:#f4ecdc}
 body.lightui .a3ps.on .b7pm{background:rgba(255,255,255,0.50)}
 body.lightui .b7acc .a3avt{color:#f4ecdc !important}
 body.lightui .r7seg button{color:var(--t2, rgba(28,34,40,0.70))}
+body.lightui .a3pills .b7lp.on em{color:color-mix(in oklab, var(--c) 28%, #f4ecdc)}
