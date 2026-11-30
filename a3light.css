@@ -202,3 +202,23 @@ body.lightui .p5vr{border-top:1px solid rgba(28,34,40,0.039)}
 body.lightui .p5vr small{color:var(--ink3,rgba(28,34,40,0.55))}
 body.lightui .p5edit{background:linear-gradient(160deg,rgba(92,207,201,.22),rgba(28,34,40,0.028))}
 body.lightui .p5edit small{color:var(--ink3,rgba(28,34,40,0.60))}
+body.lightui .b7c{box-shadow:inset 0 1px 0 rgba(28,34,40,0.154), 0 16px 32px -18px color-mix(in oklab, var(--c) 70%, #000)}
+body.lightui .b7c .a2-lab, body.lightui .b7c .a2-t2, body.lightui .b7c .a2-t3{color:rgba(28,34,40,0.82) !important}
+body.lightui .b7rt{background:rgba(28,34,40,0.110)}
+body.lightui .b7th{background:rgba(28,34,40,0.132)}
+body.lightui .b7wkb > span i{background:rgba(28,34,40,0.132)}
+body.lightui .b7wkb > span.on.td i{box-shadow:0 0 0 2px rgba(28,34,40,0.248)}
+body.lightui .b7seg i{background:rgba(28,34,40,0.138)}
+body.lightui .b7today .a3row1 > span{color:rgba(28,34,40,0.88) !important}
+body.lightui .b7today .a3fm{color:rgba(28,34,40,0.88)}
+body.lightui .b7today .a3sl{background:rgba(28,34,40,0.110) !important}
+body.lightui .b7today .a3sl .a3kn{color:#f4ecdc}
+body.lightui .b7today .a2-btn.ghost{background:rgba(28,34,40,0.110)}
+body.lightui .a3stack .hcard[data-k="a3now"] .a3wpl{color:rgba(28,34,40,0.90) !important}
+body.lightui .a3stack .hcard[data-k="a3now"] .a3wpb{color:#f4ecdc}
+body.lightui .b7lst, body.lightui .b7pd{background:rgba(255,255,255,0.82);box-shadow:inset 0 0 0 1px rgba(28,34,40,0.039)}
+body.lightui .b7li + .b7li{border-top:1px solid rgba(28,34,40,0.039)}
+body.lightui .a3board .a3chips .a2-chip.on{color:#f4ecdc}
+body.lightui .a3ps.on .b7pm{background:rgba(255,255,255,0.50)}
+body.lightui .b7acc .a3avt{color:#f4ecdc !important}
+body.lightui .r7seg button{color:var(--t2, rgba(28,34,40,0.70))}
