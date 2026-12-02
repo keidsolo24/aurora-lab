@@ -54,7 +54,7 @@ ACT.toggle = el => {
   const v = !isDone(i, d); setDone(i, d, v); haptic();
   el.classList.toggle('on', v); const row = el.closest('.irow,.trow,.mini'); if (row) row.classList.toggle('done', v);
   if (!RM) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.4,.5,1)' });
-  toast(esc(v ? t('completed', i.t) : t('reopened')), { label: t('undo'), fn: () => { setDone(i, d, !v); render(); } });
+  toast(v && window.K73 ? K73.doneMsg(i, d) : esc(v ? t('completed', i.t) : t('reopened')), { label: t('undo'), fn: () => { setDone(i, d, !v); render(); } });
   setTimeout(render, 420);
 };
 

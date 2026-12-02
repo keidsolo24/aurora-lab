@@ -315,13 +315,14 @@
       onSave: () => { closeSheet(true); if (!can) return; let cc = card; if (p.card) { const nc = { id: uid(), name: p.card.name, type: p.card.type, color: COLORS[S.cards.length % COLORS.length], deadline: null, note: '', created: T(), goal: p.card.type === 'habit' ? p.card.goal : undefined }; S.cards.push(nc); cc = nc.id; save(); } if (items.filter(x => x.on).length) apply(t, p.goal, items.filter(x => x.on), cc); else { rerender(); done(); } if (p.card) setTimeout(() => openCard(cc), 300); } });
   }
   function apply(t, goal, items, card) {
-    if (!items.length) return; const undo = [];
+    if (!items.length) return; const undo = [], made = [];
     if (goal === 'dayplan') items.forEach(x => { const i = S.items.find(y => y.id === x.id); if (i && !i.time && !i.repeat && x.time) { undo.push(() => { i.time = null; }); i.time = x.time; } });
     else if (goal === 'move') items.forEach(x => { const i = S.items.find(y => y.id === x.id); if (i) { const was = i.date; undo.push(() => { i.date = was; }); i.date = x.date; } });
     else { const base = t.type === 'task' ? ((S.items.find(y => y.id === t.id) || {}).date || T()) : t.type === 'day' ? t.d : T();
-      items.forEach(x => { const it = { id: uid(), t: x.t, card: card || null, date: x.date || base, created: T() }; S.items.push(it); undo.push(() => { S.items = S.items.filter(y => y.id !== it.id); }); }); }
+      items.forEach(x => { const it = { id: uid(), t: x.t, card: card || null, date: x.date || base, created: T() }; S.items.push(it); made.push(it.id); undo.push(() => { S.items = S.items.filter(y => y.id !== it.id); }); }); }
     save(); rerender(); done();
     toast(esc(goal === 'dayplan' ? L('Times set', 'Časy nastavené') : goal === 'move' ? L('Moved', 'Přesunuto') : L('Added ', 'Přidáno ') + items.length), { label: L('Undo', 'Vrátit'), fn: () => { undo.forEach(f => f()); save(); rerender(); } });
+    if (made.length && !card && window.K73) setTimeout(() => K73.askCard(made), 700);
   }
   function done() { document.querySelectorAll('.aorb').forEach(b => { b.classList.remove('orbdone'); void b.offsetWidth; b.classList.add('orbdone'); setTimeout(() => b.classList.remove('orbdone'), 1300); }); }
 

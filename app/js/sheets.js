@@ -342,6 +342,7 @@ async function saveAdd(o = {}) {
     }), 380);
     if (isNew) toast(esc(it.repeat ? t('saved') + ' · ' + repText(it) : it.date ? t('planned', dayName(it.date) + (it.time ? ' ' + it.time : '')) : t('undated')), { label: t('undo'), fn: () => { S.items = S.items.filter(x => x !== it); S.moments.forEach(m => { if (m.planned === it.id) delete m.planned; }); save(); render(); } });
     else toast(esc(t('saved')));
+    if (isNew && !it.card && window.K73) setTimeout(() => K73.askCard([it.id]), 700);
     if (isNew && it.time && it.remind != null && typeof maybeAskPush === 'function') setTimeout(maybeAskPush, 5200);
     return;
   }
@@ -350,7 +351,7 @@ async function saveAdd(o = {}) {
     const m = addLink(A.text, '', card);
     if (o.keep) { A.text = ''; const ta = $('#aText'); if (ta) { ta.value = ''; ta.style.height = 'auto'; ta.focus({ preventScroll: true }); } const c = $('#aClr'); if (c) c.hidden = true; updAdd(); }
     else { closeSheet(true); if (V.tab !== 'board' && !V.card) go('board'); else render(); }
-    toast(esc(lang() === 'cs' ? 'Odkaz přidán' : 'Link added'), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); save(); render(); } });
+    toast(window.K73 ? K73.momMsg(m, lang() === 'cs' ? 'Odkaz přidán' : 'Link added') : esc(lang() === 'cs' ? 'Odkaz přidán' : 'Link added'), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); save(); render(); } });
     return;
   }
   if (!A.file) {
@@ -358,11 +359,11 @@ async function saveAdd(o = {}) {
     S.moments.push(m); if (typeof useCount === 'function') useCount('moms'); save(); render();
     if (o.keep) {
       A.text = ''; const ta = $('#aText'); if (ta) { ta.value = ''; ta.style.height = 'auto'; ta.focus({ preventScroll: true }); } const c = $('#aClr'); if (c) c.hidden = true; updAdd();
-      toast(esc(t('ideaAdded')), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); save(); render(); } });
+      toast(window.K73 ? K73.momMsg(m, t('ideaAdded')) : esc(t('ideaAdded')), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); save(); render(); } });
       return;
     }
     closeSheet(true); if (V.tab !== 'board' && !V.card) go('board'); else render();
-    toast(esc(t('ideaAdded')), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); save(); render(); } });
+    toast(window.K73 ? K73.momMsg(m, t('ideaAdded')) : esc(t('ideaAdded')), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); save(); render(); } });
     return;
   }
   const sv = $('#sheetSave'); if (sv) { sv.disabled = true; sv.textContent = t('saving'); }
@@ -375,7 +376,7 @@ async function saveAdd(o = {}) {
     if (A.kind === 'photo' && (A.more || []).length) { m.more = []; for (const x of A.more) { try { const b2 = await compressImage(x.file); const k2 = await putMedia(b2); await mediaURL(k2); m.more.push({ k: k2, r: await imgRatio(b2) }); } catch (e) {} URL.revokeObjectURL(x.url); } if (!m.more.length) delete m.more; }
     S.moments.push(m); if (typeof useCount === 'function') useCount('moms'); save(); closeSheet(true); if (A.url) URL.revokeObjectURL(A.url);
     if (V.tab !== 'board' && !V.card) go('board'); else render();
-    toast(esc(t('photoAdded')), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); delMedia(key); if (m.thumb) delMedia(m.thumb); (m.more || []).forEach(x => delMedia(x.k)); save(); render(); } });
+    toast(window.K73 ? K73.momMsg(m, t('photoAdded')) : esc(t('photoAdded')), { label: t('undo'), fn: () => { S.moments = S.moments.filter(x => x !== m); delMedia(key); if (m.thumb) delMedia(m.thumb); (m.more || []).forEach(x => delMedia(x.k)); save(); render(); } });
   } catch (e) { if (sv) { sv.disabled = false; sv.textContent = saveLabel(); } toast(lang() === 'cs' ? 'Uložení se nepovedlo' : 'Could not save'); }
 }
 ACT.add = el => {
@@ -383,7 +384,7 @@ ACT.add = el => {
   const d = el ? el.dataset : {};
   openAdd({ mode: d.mode || 'plan', pickPhoto: d.mode === 'photo', card: d.card || (V.card || null), date: d.date !== undefined ? d.date : (d.ctx === 'today' ? T() : undefined) });
 };
-ACT.eDone = () => { const i = itemById(A.editId); if (!i) return; const d = i.repeat ? T() : (i.date || T()); const v = !isDone(i, d); setDone(i, d, v); haptic(); closeSheet(true); render(); toast(esc(v ? t('completed', i.t) : t('reopened')), { label: t('undo'), fn: () => { setDone(i, d, !v); render(); } }); };
+ACT.eDone = () => { const i = itemById(A.editId); if (!i) return; const d = i.repeat ? T() : (i.date || T()); const v = !isDone(i, d); setDone(i, d, v); haptic(); closeSheet(true); render(); toast(v && window.K73 ? K73.doneMsg(i, d) : esc(v ? t('completed', i.t) : t('reopened')), { label: t('undo'), fn: () => { setDone(i, d, !v); render(); } }); };
 ACT.eDelete = () => { const i = itemById(A.editId); if (!i) return; const idx = S.items.indexOf(i); S.items.splice(idx, 1); save(); closeSheet(true); render(); toast(esc(t('deleted')), { label: t('undo'), fn: () => { S.items.splice(idx, 0, i); save(); render(); } }); };
 ACT.openItem = el => { if (el._suppress && Date.now() - el._suppress < 500) return; openItem(el.dataset.id); };
 
@@ -657,7 +658,7 @@ ACT.vCard = () => {
   const m = curM();
   openSheet({ title: t('pickCard'), leftLabel: t('close'), body: '<section class="grp frost solid">' + S.cards.map(c => '<button class="srow" data-a="vSetCard" data-k="' + c.id + '"><span class="led" style="--c:' + c.color + '"></span>' + esc(c.name) + (m.card === c.id ? '<span class="r" style="color:var(--green)">' + ico('check', 18, 2.6) + '</span>' : '') + '</button>').join('') + '<button class="srow" data-a="vSetCard" data-k="">' + esc(t('noCard')) + (!m.card ? '<span class="r" style="color:var(--green)">' + ico('check', 18, 2.6) + '</span>' : '') + '</button></section>' });
 };
-ACT.vSetCard = el => { const m = curM(); m.card = el.dataset.k || null; save(); closeSheet(true); paintViewer(); toast(esc(m.card ? cardById(m.card).name : t('noCard'))); };
+ACT.vSetCard = el => { const m = curM(); m.card = el.dataset.k || null; save(); closeSheet(true); paintViewer(); if (window.K73) K73.landedToast(m); else toast(esc(m.card ? cardById(m.card).name : t('noCard'))); };
 ACT.vEdit = () => {
   const m = curM(); let v = m.note || '';
   openSheet({ title: m.kind === 'note' ? t('note') : t('captionPh'), right: t('save'), body: '<div class="fld in big"><textarea id="vNoteIn" rows="3" style="min-height:90px">' + esc(v) + '</textarea></div><section class="grp frost solid" style="margin-top:14px"><button class="srow red" data-a="vDelFromEdit">' + ico('trash', 16, 2) + esc(lang() === 'cs' ? 'Smazat z Boardu' : 'Delete from Board') + '</button></section>', mount: () => { const i = $('#vNoteIn'); i.addEventListener('input', () => { v = i.value; $('#sheetSave').disabled = m.kind === 'note' && !v.trim(); }); autoFocus(i, 380); }, onSave: () => { m.note = v.trim(); save(); closeSheet(true); paintViewer(); } });

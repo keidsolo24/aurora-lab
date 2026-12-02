@@ -133,7 +133,7 @@ ACT.homeDone = el => {
   const k = ($('#s-home')._arcs || []).findIndex(a => a.id === i.id);
   if (k >= 0 && !RM) { const p = $$('#dialw .arcI')[k]; if (p) p.animate([{ strokeWidth: 6 }, { strokeWidth: 13 }, { strokeWidth: 6 }], { duration: 600, easing: 'cubic-bezier(.3,1.4,.5,1)' }); }
   const ck = el.querySelector('svg path'); if (ck && !RM) ck.animate([{ strokeDasharray: '24', strokeDashoffset: 24 }, { strokeDasharray: '24', strokeDashoffset: 0 }], { duration: 360 });
-  toast(esc(t('completed', i.t)), { label: t('undo'), fn: () => { setDone(i, d, false); render(); } });
+  toast(window.K73 ? K73.doneMsg(i, d) : esc(t('completed', i.t)), { label: t('undo'), fn: () => { setDone(i, d, false); render(); } });
   setTimeout(() => { render(); const tl = i.card && $('#s-home .tile[data-id="' + i.card + '"]'); if (tl) pulse(tl, itemColor(i)); }, 380);
 };
 ACT.nudgeAdd = el => { const c = cardById(el.dataset.id); if (!c) return; S.items.push({ id: uid(), t: '10 min · ' + c.name, card: c.id, date: T(), created: T() }); save(); render(); toast(esc(t('planned', t('today')))); };

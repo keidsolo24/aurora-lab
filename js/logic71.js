@@ -31,7 +31,7 @@
     try { const q = NL(name); if (q.spans && q.spans.length) name = stripSpans(name, q.spans); } catch (e) {}
     name = name.replace(/\b(v|ve|at|o)\s*$/i, '').replace(/\s{2,}/g, ' ').trim();
     name = name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
-    return { name, type, goal: goal || 3, days: days || SPREAD[3].slice(), time: p.time || '', deadline: r.deadline || '', steps: '' };
+    return { name, type, goal: goal || 3, days: days || SPREAD[3].slice(), time: p.time || '', deadline: r.deadline || '', steps: '', det: !!(days || p.time || r.deadline || r.goal || r.type === 'month'), from: 14, to: 20 };
   }
   /* does the sentence ask for a card (and not just one task)? */
   function intent(text) {
@@ -44,12 +44,13 @@
 
   /* ---------- the form ---------- */
   let F = null;
-  const TY = () => [['habit', L('Habit', 'Návyk'), '#3fc483'], ['project', L('Project', 'Projekt'), '#f2a541'], ['month', L('Monthly', 'Měsíčně'), '#5fb2d4']];
+  const TY = () => [['habit', L('Repeating', 'Opakované'), '#3fc483', L('Something I do regularly', 'Něco, co dělám pravidelně'), L('workout, reading, even just Mon–Thu', 'cvičení, čtení, třeba jen Po–Čt')], ['project', L('Project', 'Projekt'), '#9a83f6', L('A project I move forward', 'Projekt, který posouvám'), L('an app, a thesis, a client', 'appka, bakalářka, klient')], ['month', L('Monthly', 'Měsíčně'), '#5fb2d4', L('A thing once a month', 'Věc jednou za měsíc'), L('invoices, payments, rent', 'faktury, platby, nájem')]];
   function summary() {
-    if (!F.name.trim()) return L('Write a name first.', 'Nejdřív napiš název.');
+    if (!F.name.trim()) return F.edit ? L('Write a name first.', 'Nejdřív napiš název.') : L('Just a name. Rhythm, milestones and the rest you add in the card, or the card fills itself from the Board and Plan.', 'Jen název. Rytmus, milníky a zbytek přidáš až v kartě, nebo se karta naplní sama z boardu a plánu.');
+    if (!F.edit && !F.more) return L('Aurora reads it as: ', 'Aurora tomu rozumí jako: ') + TY().find(x => x[0] === F.type)[1].toLowerCase() + L('. The rest you add in the card.', '. Zbytek přidáš až v kartě.');
     if (F.type === 'habit') return L(F.days.length + '× a week · ' + daysTxt(F.days) + (F.time ? ' · ' + F.time : '') + ' → it shows up in Plan on those days', F.days.length + '× týdně · ' + daysTxt(F.days) + (F.time ? ' · ' + F.time : '') + ' → ukáže se v Plánu v ty dny');
-    if (F.type === 'project') { const n = stepsOf().length; return (F.deadline ? L('By ', 'Do ') + dayShort(F.deadline) : L('No deadline', 'Bez termínu')) + ' · ' + (n ? L(n + ' steps', n + ' ' + (n === 1 ? 'krok' : n < 5 ? 'kroky' : 'kroků')) + (F.deadline ? L(', spread until the deadline', ', rozložené do termínu') : '') : L('steps can come later', 'kroky můžou přijít potom')); }
-    return L('Every month, between the 14th and 20th', 'Každý měsíc, mezi 14. a 20.');
+    if (F.type === 'project') { const n = stepsOf().length; return (F.deadline ? L('By ', 'Do ') + dayShort(F.deadline) : L('No deadline (milestones in the card)', 'Bez termínu (milníky přidáš v kartě)')) + ' · ' + (n ? L(n + ' steps', n + ' ' + (n === 1 ? 'krok' : n < 5 ? 'kroky' : 'kroků')) + (F.deadline ? L(', spread until the deadline', ', rozložené do termínu') : '') : L('steps can come later', 'kroky můžou přijít potom')); }
+    return L('Every month, window ' + F.from + '–' + F.to, 'Každý měsíc, okno ' + F.from + '.–' + F.to + '.');
   }
   const stepsOf = () => String(F.steps || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 20);
   function formHTML() {
@@ -57,16 +58,21 @@
     const habit = '<div class="r7f" data-for="habit"><span class="r7l">' + esc(L('How many times a week', 'Kolikrát týdně')) + '</span><div class="r7n">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<button type="button" data-n="' + n + '" class="' + (F.days.length === n ? 'on' : '') + '">' + (n === 7 ? L('daily', 'denně') : n + '×') + '</button>').join('') + '</div>'
       + '<span class="r7l">' + esc(L('Which days', 'Které dny')) + '</span><div class="r7d">' + WD1().map((w, k) => '<button type="button" data-d="' + k + '" class="' + (F.days.includes(k) ? 'on' : '') + '">' + esc(w) + '</button>').join('') + '</div>'
       + '<span class="r7l">' + esc(L('Time (optional)', 'Čas (nemusí být)')) + '</span><div class="fld in"><input id="r7Time" type="time" value="' + esc(F.time) + '"></div></div>';
-    const proj = '<div class="r7f" data-for="project"><span class="r7l">' + esc(L('Deadline', 'Termín')) + '</span><div class="fld in"><input id="r7Dl" type="date" value="' + esc(F.deadline) + '" min="' + T() + '"></div>'
+    const proj = '<div class="r7f" data-for="project"><span class="r7l">' + esc(L('Deadline (optional)', 'Termín (nemusí být)')) + '</span><div class="fld in"><input id="r7Dl" type="date" value="' + esc(F.deadline) + '" min="' + T() + '"></div>'
       + '<span class="r7l">' + esc(L('Steps, one per line', 'Kroky, každý na řádek')) + '</span><div class="fld in"><textarea id="r7St" rows="4" placeholder="' + esc(L('Find free days\nWrite the shifts\nSend to the team', 'Zjistit volna\nSepsat směny\nPoslat týmu')) + '">' + esc(F.steps) + '</textarea></div></div>';
-    return '<div class="fld in big"><input id="r7Name" autocomplete="off" enterkeyhint="done" placeholder="' + esc(L('Name of the card', 'Název karty')) + '" value="' + esc(F.name) + '"></div>'
-      + seg + habit + proj + '<div class="r7sum" id="r7Sum"></div>'
-      + (F.edit ? '' : '<div class="qcmore"><button class="lnk" data-a="srcLink">' + esc(L('Paste a link instead', 'Nebo vlož odkaz')) + '</button><button class="lnk" id="r7Add">Add-ons</button></div>');
+    const month = '<div class="r7f" data-for="month"><span class="r7l">' + esc(L('Window in the month (from – to)', 'Okno v měsíci (od – do)')) + '</span><div class="k7w2"><div class="fld in"><input id="k7Wf" type="number" inputmode="numeric" min="1" max="31" value="' + F.from + '"></div><span>–</span><div class="fld in"><input id="k7Wt" type="number" inputmode="numeric" min="1" max="31" value="' + F.to + '"></div></div></div>';
+    if (F.edit) return '<div class="fld in big"><input id="r7Name" autocomplete="off" enterkeyhint="done" placeholder="' + esc(L('Name of the card', 'Název karty')) + '" value="' + esc(F.name) + '"></div>' + seg + habit + proj + '<div class="r7sum" id="r7Sum"></div>';
+    const tiles = '<div class="k7ty">' + TY().map(([k, n, c, b, s2]) => '<button type="button" data-ty="' + k + '" style="--c:' + c + '" aria-pressed="' + (F.type === k) + '"><span class="k7tyd"></span><span class="k7tyt"><b>' + esc(b) + '</b><span>' + esc(s2) + '</span></span></button>').join('') + '</div>';
+    return '<h2 class="k7q">' + esc(L('What do you want to track?', 'Co chceš sledovat?')) + '</h2><span class="r7l">' + esc(L('Write it your way', 'Napiš to po svém')) + '</span><div class="fld in big"><input id="r7Name" autocomplete="off" enterkeyhint="done" placeholder="' + esc(L('Gym, Aurora app, Invoices…', 'Gym, Aurora appka, Faktury…')) + '" value="' + esc(F.name) + '"></div>'
+      + '<span class="r7l">' + esc(L('Or start here', 'Nebo začni tady')) + '</span>' + tiles
+      + '<button type="button" class="k7more" id="k7More" aria-expanded="' + !!F.more + '"><span>' + esc(L('More · rhythm, deadline, steps', 'Víc · rytmus, termín, kroky')) + '</span><i>›</i></button><div id="k7MoreBox">' + habit + proj + month + '</div>'
+      + '<div class="r7sum" id="r7Sum"></div>';
   }
   function paint(el) {
-    el.querySelectorAll('.r7seg button').forEach(b => b.classList.toggle('on', b.dataset.ty === F.type));
+    el.querySelectorAll('[data-ty]').forEach(b => { b.classList.toggle('on', b.dataset.ty === F.type); b.setAttribute('aria-pressed', b.dataset.ty === F.type); });
     el.querySelectorAll('.r7f').forEach(f => { f.hidden = f.dataset.for !== F.type; });
     if (F.edit) el.querySelector('.r7seg').hidden = true;
+    const mb = el.querySelector('#k7MoreBox'); if (mb) { mb.hidden = !F.more; const mo = el.querySelector('#k7More'); mo.classList.toggle('on', !!F.more); mo.setAttribute('aria-expanded', !!F.more); }
     el.querySelectorAll('.r7n button').forEach(b => b.classList.toggle('on', +b.dataset.n === F.days.length));
     el.querySelectorAll('.r7d button').forEach(b => b.classList.toggle('on', F.days.includes(+b.dataset.d)));
     el.querySelector('#r7Sum').textContent = summary();
@@ -74,13 +80,15 @@
   }
   function form(text, opts) {
     opts = opts || {};
-    F = Object.assign(guess(text || ''), opts.pre || {}); F.edit = opts.edit || null;
-    openSheet({ title: F.edit ? L('Rhythm', 'Rytmus') : text ? L('Aurora understood', 'Aurora pochopila') : t('newCard'), right: F.edit ? L('Save', 'Uložit') : L('Build', 'Postavit'), rightDisabled: !F.name, cls: 'qcsheet r7sheet',
+    F = Object.assign(guess(text || ''), opts.pre || {}); F.edit = opts.edit || null; F.more = !!F.edit || !!F.det; F.picked = !!(text && F.name);
+    openSheet({ title: F.edit ? L('Rhythm', 'Rytmus') : text ? L('Aurora understood', 'Aurora pochopila') : t('newCard'), right: F.edit ? L('Save', 'Uložit') : L('Create', 'Vytvořit'), rightDisabled: !F.name, cls: 'qcsheet r7sheet',
       body: formHTML(),
       mount: el => {
         const nm = el.querySelector('#r7Name'); paint(el); if (!F.name) setTimeout(() => nm.focus(), 320);
-        nm.addEventListener('input', () => { F.name = nm.value; paint(el); });
-        el.querySelectorAll('.r7seg button').forEach(b => b.onclick = () => { F.type = b.dataset.ty; paint(el); });
+        nm.addEventListener('input', () => { F.name = nm.value; if (!F.edit && !F.picked) { try { const g = guess(nm.value); F.type = g.type; if (g.det && !F.more) { F.more = true; F.auto = true; F.days = g.days; F.time = g.time; F.deadline = g.deadline; const ti = el.querySelector('#r7Time'), dl = el.querySelector('#r7Dl'); if (ti) ti.value = F.time; if (dl) dl.value = F.deadline; } } catch (e) {} } paint(el); });
+        el.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { F.type = b.dataset.ty; F.picked = true; paint(el); });
+        const mo = el.querySelector('#k7More'); if (mo) mo.onclick = () => { F.more = !F.more; paint(el); };
+        const wf = el.querySelector('#k7Wf'), wt = el.querySelector('#k7Wt'); const wv = x => Math.max(1, Math.min(31, parseInt(x.value, 10) || 1)); if (wf) wf.onchange = () => { F.from = wv(wf); if (F.to < F.from) { F.to = F.from; wt.value = F.to; } paint(el); }; if (wt) wt.onchange = () => { F.to = Math.max(F.from, wv(wt)); wt.value = F.to; paint(el); };
         el.querySelectorAll('.r7n button').forEach(b => b.onclick = () => { F.days = SPREAD[+b.dataset.n].slice(); paint(el); });
         el.querySelectorAll('.r7d button').forEach(b => b.onclick = () => { const k = +b.dataset.d; F.days = F.days.includes(k) ? F.days.filter(x => x !== k) : F.days.concat(k).sort((a, b2) => a - b2); paint(el); });
         el.querySelector('#r7Time').onchange = e => { F.time = e.target.value; paint(el); };
@@ -96,14 +104,16 @@
     if (!Array.isArray(i.doneDates)) i.doneDates = [];
   }
   function build(f) {
-    const c = { id: uid(), name: f.name.trim(), type: f.type, color: COLORS[S.cards.length % COLORS.length], deadline: f.type === 'project' && f.deadline ? f.deadline : null, note: '', created: T() };
+    const c = { id: uid(), name: (f.auto ? (guess(f.name).name || f.name) : f.name).trim(), type: f.type, color: COLORS[S.cards.length % COLORS.length], deadline: f.type === 'project' && f.more && f.deadline ? f.deadline : null, note: '', created: T() };
     const made = [];
-    if (f.type === 'habit') { c.goal = f.days.length; const i = { id: uid(), t: c.name, card: c.id, created: T(), date: T() }; setRep(i, f); made.push(i); }
-    if (f.type === 'month') c.win = { from: 14, to: 20 };
-    if (f.type === 'project') { const st = stepsOf(); const span = c.deadline ? Math.max(0, daysBetween(T(), c.deadline)) : 0;
+    const rhythm = f.type === 'habit' && (f.more || f.edit);
+    if (rhythm) { c.goal = f.days.length; const i = { id: uid(), t: c.name, card: c.id, created: T(), date: T() }; setRep(i, f); made.push(i); }
+    else if (f.type === 'habit') c.goal = 3;
+    if (f.type === 'month') c.win = { from: f.from || 14, to: f.to || 20 };
+    if (f.type === 'project') { const st = f.more ? stepsOf() : []; const span = c.deadline ? Math.max(0, daysBetween(T(), c.deadline)) : 0;
       st.forEach((s, k) => made.push({ id: uid(), t: s, card: c.id, created: T(), date: c.deadline ? addD(T(), Math.round(span * (k + 1) / st.length)) : null, done: false })); }
     S.cards.push(c); made.forEach(i => S.items.push(i)); save(); haptic(); rer();
-    toast(esc(f.type === 'habit' ? L('Card built · ' + f.days.length + '× a week in Plan', 'Karta postavená · ' + f.days.length + '× týdně v Plánu') : L('Card built', 'Karta je postavená')),
+    toast(esc(rhythm ? L('Card built · ' + f.days.length + '× a week in Plan', 'Karta postavená · ' + f.days.length + '× týdně v Plánu') : L('Card built', 'Karta je postavená')),
       { label: L('Undo', 'Vrátit'), fn: () => { S.cards = S.cards.filter(x => x.id !== c.id); S.items = S.items.filter(i => i.card !== c.id); save(); if (V.card === c.id && typeof closeCard === 'function') closeCard(); rer(); } });
     setTimeout(() => openCard(c.id), 300);
   }
@@ -252,5 +262,5 @@
     ACT.newCard = el => { if (el && el._suppress && Date.now() - el._suppress < 500) return; form(''); };
     if (window.QUICK) QUICK.card = pre => form(pre || '');
   }, 30));
-  window.R71 = { guess, intent, form, rhythm, rhythmText, measure, weekOver, watch, questions, repItem };
+  window.R71 = { guess, intent, form, rhythm, rhythmText, measure, weekOver, watch, questions, repItem, burst };
 })();
