@@ -107,13 +107,13 @@
     const c = { id: uid(), name: (f.auto ? (guess(f.name).name || f.name) : f.name).trim(), type: f.type, color: COLORS[S.cards.length % COLORS.length], deadline: f.type === 'project' && f.more && f.deadline ? f.deadline : null, note: '', created: T() };
     const made = [];
     const rhythm = f.type === 'habit' && (f.more || f.edit);
-    if (rhythm) { c.goal = f.days.length; const i = { id: uid(), t: c.name, card: c.id, created: T(), date: T() }; setRep(i, f); made.push(i); }
+    if (rhythm) { c.goal = f.days.length; if (window.O74 && O74.askHabit) setTimeout(() => O74.askHabit(c.id, f.days, f.time), 900); else { const i = { id: uid(), t: c.name, card: c.id, created: T(), date: T() }; setRep(i, f); made.push(i); } }
     else if (f.type === 'habit') c.goal = 3;
     if (f.type === 'month') c.win = { from: f.from || 14, to: f.to || 20 };
     if (f.type === 'project') { const st = f.more ? stepsOf() : []; const span = c.deadline ? Math.max(0, daysBetween(T(), c.deadline)) : 0;
       st.forEach((s, k) => made.push({ id: uid(), t: s, card: c.id, created: T(), date: c.deadline ? addD(T(), Math.round(span * (k + 1) / st.length)) : null, done: false })); }
     S.cards.push(c); made.forEach(i => S.items.push(i)); save(); haptic(); rer();
-    toast(esc(rhythm ? L('Card built · ' + f.days.length + '× a week in Plan', 'Karta postavená · ' + f.days.length + '× týdně v Plánu') : L('Card built', 'Karta je postavená')),
+    toast(esc(rhythm && !(window.O74 && O74.askHabit) ? L('Card built · ' + f.days.length + '× a week in Plan', 'Karta postavená · ' + f.days.length + '× týdně v Plánu') : L('Card built', 'Karta je postavená')),
       { label: L('Undo', 'Vrátit'), fn: () => { S.cards = S.cards.filter(x => x.id !== c.id); S.items = S.items.filter(i => i.card !== c.id); save(); if (V.card === c.id && typeof closeCard === 'function') closeCard(); rer(); } });
     setTimeout(() => openCard(c.id), 300);
   }

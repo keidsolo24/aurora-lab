@@ -224,6 +224,7 @@
   function ask(t, text) {
     const cfg = X().askCfg ? X().askCfg() : {};
     /* v2070 · a card wish gets a proposal first (free, read by the app), never an empty card */
+    if (window.O74 && O74.route && O74.route(text, t)) return;
     if (window.P5 && (!t || t.type === 'now' || t.type === 'day') && P5.propose(text)) return;
     if (cfg.pin) return think(t || { type: 'now' }, { ai: true, goal: 'ask', label: text, text });
     if (/^(nov[áa] karta|karta|new card|card)\b/i.test(text) && window.QUICK) return window.QUICK.card(text.replace(/^(nov[áa] karta|karta|new card|card)\s*:?\s*/i, ''));
@@ -239,7 +240,7 @@
       : [fx(L('New card', 'Nová karta'), '', () => window.QUICK ? window.QUICK.card('') : ACT.newCard()), fx(L('Add a task', 'Přidat úkol'), '', () => { const ctx = {}; if (V.tab === 'plan' && V.planMode === 'list') ctx.date = V.planDay; openAdd(ctx); }), fx(L('Idea', 'Nápad'), '', () => openAdd({ mode: 'note' }))];
     const t = c ? { type: 'card', card: c.id } : V.tab === 'plan' ? { type: 'day', d: V.planDay || T() } : { type: 'now' };
     const ph = L('e.g. run Tue Thu 6pm · card Running 3× a week', 'např. běh út čt v 18 · karta Běhání 3× týdně');
-    return radial(b, steps.slice(0, 3), () => bubble({ x, y: desk() ? y + 10 : y, title: c ? c.name : L('Ask Aurora', 'Zeptej se Aurory'), steps: [], t, ph, focus: true }));
+    return radial(b, steps.slice(0, 3), () => window.O74 && O74.on && O74.on() ? O74.ai(t) : bubble({ x, y: desk() ? y + 10 : y, title: c ? c.name : L('Ask Aurora', 'Zeptej se Aurory'), steps: [], t, ph, focus: true }));
     bubble({ x, y: y + 10, title: c ? c.name : L('What do you need?', 'Co potřebuješ?'), steps, t, ph });
   }
   /* v2063 · phone: a tap on the orb throws up to three actions and "AI" out of it in an arc */
@@ -356,7 +357,7 @@
   window.addEventListener('click', e => { if (O.eatAll && Date.now() < O.eatAll) { O.eatAll = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.aorb'); if (b && b._orbEat && Date.now() - b._orbEat < 1500) { b._orbEat = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   ACT.orbDrop = el => { const t = { type: el.dataset.type, card: el.dataset.card, b: el.dataset.b, id: el.dataset.id, d: el.dataset.d }; drop(t); };
-  window.ORB = { drop, mood, collect };
+  window.ORB = { drop, mood, collect, ask };
   const tick = () => { try { dress(); } catch (e) {} };
   document.addEventListener('DOMContentLoaded', () => { tick(); setTimeout(tipOnce, 2200); });
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; tick(); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });

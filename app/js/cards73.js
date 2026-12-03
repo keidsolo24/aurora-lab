@@ -121,7 +121,7 @@
   ACT.k7MsEdit = el => msEdit((el && el.dataset && el.dataset.id) || V.card);
   /* a rule: three milestones out of the steps the project already has */
   function msGuess(c) {
-    const its = cardItems(c.id).filter(i => !i.repeat).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+    const its = cardItems(c.id).filter(i => !i.repeat && !/^(https?:|www\.)|^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(String(i.t || '').trim())).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
     if (its.length >= 3) { const n = its.length; return [its[Math.ceil(n / 3) - 1], its[Math.ceil(2 * n / 3) - 1], its[n - 1]].map(i => i.t.slice(0, 40)).filter((x, k, a) => a.indexOf(x) === k); }
     return [L('First version', 'První verze'), L('Tested with people', 'Otestováno s lidmi'), L('Done', 'Hotovo')];
   }

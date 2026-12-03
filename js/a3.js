@@ -200,8 +200,8 @@
     if (sf && (sf.ups.length || sf.busy.length || sf.ready.length)) pages.push(['a3st', '<div class="a3wp" role="button" data-a="a3StOpen"><span class="a2-lab a3wpl" style="color:var(--stl)"><span class="a2-dot a2-pulse" style="--c:' + STC + '"></span><span>Aurora Studio</span></span><b class="a2-d a3wpt">' + esc(sf.ready.length && !sf.busy.length && !sf.ups.length ? L('Your cut is ready', 'Střih je hotový') : L('Cutting your video…', 'Stříhám tvoje video…')) + '</b><span class="a2-t2 a3wps">' + esc(studioNext(sf)) + '</span><span class="a3lbar" style="margin-top:6px"><i style="width:' + (sf.ready.length && !sf.busy.length ? 100 : Math.max(8, sf.ups[0] ? sf.ups[0].pct || 0 : Math.round((Math.max(0, ST_ORDER.indexOf(sf.busy[0].stage || 'start')) + .5) / ST_ORDER.length * 100))) + '%"></i></span><button class="a2-btn a3wpb" data-a="a3StOpen">' + esc(sf.ready.length && !sf.busy.length ? L('Pick the opening', 'Vybrat začátek') : L('Open Studio', 'Otevřít Studio')) + '</button></div>']);
     const n = nowPage(); if (n) pages.push(['a3now', n]);
     let ld = null; try { ld = !isDesk && k7() ? k7().landedPage() : null; } catch (e) {}
-    if (!isDesk && !BL7()) { pages.push(['a3cards', cardsPage()]); if (ld) pages.push(['a3land', ld]); const i = ideasPage(); if (i) pages.push(['a3ideas', i]); }
-    else if (!isDesk) { pages.push(['a3cards', b7cards()]); if (ld) pages.push(['a3land', ld]); pages.push(['b7week', b7week()]); const tg = b7together(); if (tg) pages.push(['b7tog', tg]); const i = ideasPage(); if (i) pages.push(['a3ideas', i]); }
+    if (!isDesk && !BL7()) { pages.push(['a3cards', cardsPage()]); const i = ideasPage(); if (i) pages.push(['a3ideas', i]); }
+    else if (!isDesk) { pages.push(['a3cards', b7cards()]); pages.push(['b7week', b7week()]); const tg = b7together(); if (tg) pages.push(['b7tog', tg]); const i = ideasPage(); if (i) pages.push(['a3ideas', i]); }
     /* the app's own widgets stay in the stack after the canvas ones (news from shared cards, evening, the week, tips) */
     let own = { order: [], html: [] }; try { own = stackCards(M); } catch (e) {}
     own.order.forEach((k, j) => { if (k === 'board' || k === 'keiro') return; pages.push([k, own.html[j]]); });
@@ -902,7 +902,7 @@
   function boardCols(ms, n, idx) {
     if (n === 2 && !idx) { let out = '', chunk = [];
       const flush = () => { if (chunk.length) out += boardCols(chunk.map(x => x[0]), 2, chunk.map(x => x[1])); chunk = []; };
-      ms.forEach((m, k) => { const wide = m.kind === 'video' && (+m.r || 1) > 1.15 && !missingMedia(m); if (wide) { flush(); out += '<div class="b7wide">' + boardTile(m, 2 + k).html.replace(/aspect-ratio:1\/[\d.]+/, 'aspect-ratio:' + Math.min(2.1, +m.r).toFixed(2)) + '</div>'; } else chunk.push([m, k]); });
+      ms.forEach((m, k) => { const wide = m.kind === 'video' && (+m.r || 1) >= 1.6 && !missingMedia(m); if (wide) { flush(); out += '<div class="b7wide">' + boardTile(m, 2 + k).html.replace(/aspect-ratio:1\/[\d.]+/, 'aspect-ratio:' + Math.min(2.1, +m.r).toFixed(2)) + '</div>'; } else chunk.push([m, k]); });
       flush(); return out; }
     const cols = Array.from({ length: n }, () => ({ h: 0, a: [] }));
     ms.forEach((m, k) => { const tl = boardTile(m, 2 + (idx ? idx[k] : k)); const c = cols.reduce((a, b) => b.h < a.h ? b : a); c.a.push(tl.html); c.h += tl.h + .1; });
@@ -1160,7 +1160,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2073 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2074 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
