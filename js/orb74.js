@@ -67,7 +67,8 @@
     if (lvl() && S.moments.some(m => m.kind === 'note' && !m.card && !m.sys)) return 'think';
     return '';
   }
-  function sentence() {
+  function sentence() { const s0 = sentence0(); if (s0 && window.A75 && A75.homeLine) { let t = null; try { t = A75.homeLine(s0.t); } catch (e) {} if (t) return { t, f: s0.f }; } return s0; }
+  function sentence0() {
     const d = T(), h = new Date().getHours(); const its = itemsOn(d), dn = its.filter(i => isDone(i, d)).length, left = its.length - dn;
     const g = S.cards.find(c => c.type === 'habit' && !c.paused && window.K73 && K73.rdays(c)); const gw = g ? g.name + L(' is ', ' je ') + habitWeek(g.id).filter(Boolean).length + '/' + goalOf(g) + '.' : '';
     const things = n => N(n, 'thing', 'things', 'věc', 'věci', 'věcí');
@@ -118,7 +119,7 @@
   const RX = [[/napl[aá]nuj.*t[yý]d|rozlo[zž].*t[yý]d|plan (my|the) week/i, 'week'], [/nest[ií]h|v[sš]e(chno)? na z[ií]tra|can.?t make it|move (everything|all) to tomorrow/i, 'late'], [/2 hod|dv[eě] hod|najdi.*[cč]as|find.*(2|two) hours/i, 'two'], [/jak jsem na tom|jak to jde|how am i doing/i, 'card'], [/co m[eě] brzd|zasekl|holding me back|stuck/i, 'stuck'], [/shr[nň].*den|sum up.*day/i, 'sumday'], [/shr[nň].*t[yý]d|t[yý]denn[ií] shrnut|week in words|sum up.*week/i, 'weekly'], [/ve[cč]ern[ií] uz[aá]v|zav[rř][ií]t den|wrap.?up|close the day/i, 'evening'], [/[uú]klid.*board|clean.*board/i, 'clean'], [/p[rř]estav.*kart|rebuild.*card/i, 'layout'], [/^(nastav|zm[eě][nň]).*(vzhled|re[zž]im)|tmav[yý] re[zž]|sv[eě]tl[yý] re[zž]|liquid vzhled|barevn[yý] vzhled|(dark|light) mode|(liquid|colour|color) look/i, 'setup'], [/^jak (ud[eě]l|zm[eě]n|p[rř]id|vypn)|^kde (je|najdu|vypnu)|^how do i/i, 'how']];
   function route(text, t) { if (!lvl()) return false; const m = RX.find(r => r[0].test(String(text || ''))); if (!m) return false; CTX = t && t.type ? t : (V.card ? { type: 'card', card: V.card } : {}); run(m[1], text); return true; }
   O.route = route;
-  function run(f, text) { const fn = FLOW[f]; if (!fn) return; try { fn(text || ''); } catch (e) { console.error(e); toast(esc(L('That did not work.', 'Tohle se nepovedlo.'))); } setTimeout(decorate, 80); }
+  function run(f, text) { const fn = FLOW[f]; if (!fn) return; try { fn(text || ''); const sh = document.querySelector('#sheet .p7s'); if (sh) sh.dataset.f = f; } catch (e) { console.error(e); toast(esc(L('That did not work.', 'Tohle se nepovedlo.'))); } setTimeout(decorate, 80); }
   O.run = run;
   O.ai = function (t) {
     CTX = t && t.type ? t : {}; if (!CTX.card && V.card) CTX = { type: 'card', card: V.card };

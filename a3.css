@@ -1704,3 +1704,40 @@ body.lightui .a3board .a3chips .a2-chip.on { background:rgb(27 34 40) !important
 .a3foc .p7btn { flex:none; }
 .a3today.d .a3foc .p7btn { height:32px; margin-top:4px; padding:0 14px; font-size:13px; }
 .a3today.d .a3foc:has(.p7btn) { gap:5px; }
+
+/* v2075 · the AI layer of the orb (p8) */
+.p8busy { display:flex; flex-direction:column; align-items:center; gap:16px; padding:34px 10px 30px; text-align:center; }
+.p8busy .k7orb { width:54px; height:54px; animation:p8pulse 1.5s ease-in-out infinite; }
+.p8busy b { font:600 16px/1.3 Inter, sans-serif; }
+@keyframes p8pulse { 0%,100% { transform:scale(.9); opacity:.75 } 50% { transform:scale(1.06); opacity:1 } }
+.p8ck { all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; min-height:50px; padding:8px 14px; border-radius:16px; background:rgba(var(--wr),.07); width:100%; }
+.p8ck b { flex:1; min-width:0; font:600 15px/1.3 Inter, sans-serif; overflow-wrap:anywhere; }
+.p8ck i { flex:none; width:24px; height:24px; border-radius:50%; box-shadow:inset 0 0 0 2px rgba(var(--wr),.45); }
+.p8ck.on i { background:#7d62e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat; box-shadow:none; }
+.p8ck:not(.on) b { opacity:.62; }
+.p8hit { all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:10px; min-height:50px; padding:8px 14px; border-radius:16px; background:rgba(var(--wr),.07); width:100%; }
+.p8hit b { flex:1; min-width:0; font:600 15px/1.3 Inter, sans-serif; overflow-wrap:anywhere; }
+.p8cards button { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.p8s .p7vb[disabled] { opacity:.45; pointer-events:none; }
+.p8tile { all:unset; box-sizing:border-box; cursor:pointer; position:absolute; left:8px; top:8px; z-index:3; display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px 0 7px; border-radius:15px; background:rgb(18 14 34 / .78); color:#fff; font:650 12px/1 Inter, sans-serif; box-shadow:inset 0 0 0 1px rgb(170 150 255 / .55); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+.p8tile .k7orb, .p8find .k7orb, .p8b .k7orb { width:16px; height:16px; flex:none; }
+.p8tile::after { content:''; position:absolute; inset:-8px; }
+.p8find { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px 0 12px; margin:8px 0 2px; border-radius:20px; background:#7d62e6; color:#fff; font:650 13.5px/1 Inter, sans-serif; }
+.p8say { all:unset; box-sizing:border-box; cursor:pointer; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 15px; border-radius:19px; background:rgb(123 92 240 / .2); box-shadow:inset 0 0 0 1px rgb(160 140 255 / .5); font:650 13px/1 Inter, sans-serif; }
+.p8say .k7orb { width:16px; height:16px; } .p8say[disabled] { opacity:.7; pointer-events:none; }
+.p7ans.p8ai { background:#7d62e6; color:#fff; box-shadow:none; }
+.p7in { position:relative; } .p7in:has(.p8mic) input { padding-right:54px; }
+.p8mic { all:unset; box-sizing:border-box; cursor:pointer; position:absolute; right:6px; top:50%; transform:translateY(-50%); width:42px; height:42px; border-radius:50%; background:#7d62e6; display:grid; place-items:center; }
+.p8mic i { width:18px; height:18px; background:#fff; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0014 0M12 18v3'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0014 0M12 18v3'/%3E%3C/svg%3E") center/contain no-repeat; }
+.p8mic.rec { background:#e5484d; animation:p8pulse 1s ease-in-out infinite; } .p8mic.rec i { -webkit-mask:none; mask:none; width:13px; height:13px; border-radius:3px; }
+.p8mic.wait { opacity:.55; pointer-events:none; }
+.p8chat { display:flex; flex-direction:column; gap:8px; max-height:44vh; overflow-y:auto; padding:2px; }
+.p8b { display:flex; align-items:flex-start; gap:8px; max-width:88%; padding:11px 14px; border-radius:18px; font:500 15px/1.45 Inter, sans-serif; overflow-wrap:anywhere; }
+.p8b.a { align-self:flex-start; background:#7d62e6; color:#fff; border-bottom-left-radius:6px; } .p8b.a .k7orb { margin-top:3px; }
+.p8b.u { align-self:flex-end; background:rgba(var(--wr),.12); border-bottom-right-radius:6px; }
+.p8b.w .k7orb { animation:p8pulse 1.2s ease-in-out infinite; }
+.p8ta { box-sizing:border-box; width:100%; min-height:130px; padding:14px 16px; border:0; border-radius:18px; background:rgba(var(--wr),.08); color:inherit; font:500 16px/1.45 Inter, sans-serif; resize:vertical; outline:none; }
+.p8ta:focus-visible, .p8tile:focus-visible, .p8find:focus-visible, .p8say:focus-visible, .p8mic:focus-visible, .p8ck:focus-visible, .p8hit:focus-visible { outline:2px solid #9a83f6; outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .p8busy .k7orb, .p8mic.rec, .p8b.w .k7orb { animation:none; } }
+/* the desktop nav steps aside while a picture or video is open */
+body.viewing > .dnav.p7mv, body.desk:has(.p7focus) > .dnav.p7mv { display:none !important; }
