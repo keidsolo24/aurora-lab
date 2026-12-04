@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Aurora Lab · click-through test (the Tester agent runs this before every push).
+
+  python3 tools/test/run.py                      # base suite, phone, Czech, colour look, dark
+  python3 tools/test/run.py --view 1440 --lang en --mode light --look glass
+  python3 tools/test/run.py --suite ai           # AI layer against a mock reader (no real server, no PIN)
+  python3 tools/test/run.py --name x "()=>go('board')" "()=>openSettings()"   # your own steps
+
+Uses the built-in sample data. To test on real data, point AURORA_DATA at a backup file kept OUTSIDE the repo
+(never commit one: a backup holds sync secrets). Screenshots land in tools/test/out/ (git-ignored).
+Exit code 1 when the page threw an error."""
+import argparse, asyncio, functools, http.server, json, os, sys, threading
+from playwright.async_api import async_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+NS = 'aurora-test'
+INIT = "try{['aurBrowser','aurPromo','orbTip'].forEach(k=>localStorage.setItem('%s:'+k,'1'));localStorage.setItem('%s:aurSeen',Date.now());localStorage.setItem('%s:aurV','19.6');localStorage.setItem('%s:srcServer','http://127.0.0.1:8795');localStorage.setItem('%s:srcAskPin','mock')}catch(e){}" % ((NS,) * 5)
+SEED = """const d=T(); if(!cardById('tA')){S.cards.unshift({id:'tA',name:'Aurora appka',type:'project',color:'#6f8cf0',deadline:null,note:'',created:addD(d,-30),ms:[{id:'m1',t:'Prvni verze',done:addD(d,-8)},{id:'m2',t:'Beta',done:null}]});
+[['Onboarding flow',-9,1],['Karty v2',-3,1],['Dodelat onboarding',0,0,'20:00'],['Beta pro 5 lidi',2,0],['Landing page',null,0]].forEach(([t,k,dn,tm],n)=>S.items.push({id:'ti'+n,t,card:'tA',created:addD(d,-20),date:k==null?null:addD(d,k),time:tm||'',done:!!dn,doneOn:dn?addD(d,k):null}));
+S.moments.push({id:'tp1',kind:'photo',img:'url:promo-card.jpg',thumb:'url:promo-card.jpg',r:1,note:'',card:null,d:d,ts:Date.now()+9},{id:'tl1',kind:'link',url:'https://youtu.be/N-vO8lhdxS4',title:'youtu.be',site:'youtu.be',image:null,card:'tA',d:d,ts:Date.now()+6},{id:'tl2',kind:'link',url:'https://pocket-editor.com/x',title:'pocket-editor.com',site:'pocket-editor.com',image:null,card:null,d:d,ts:Date.now()+5},{id:'tn2',kind:'note',note:'zavolat mamce',card:null,d:d,ts:Date.now()-9});
+S.cards.push({id:'tG',name:'Cteni',type:'habit',color:'#e0843a',goal:3,note:'',created:d}); save(); render();}"""
+PLAN = "## Stehovani\\n- Projit 3 byty\\n- Spocitat rozpocet 5. 12.\\nHotovo, kdyz: mam klice\\n\\n## Portfolio\\n- Vybrat 5 praci\\nHotovo, kdyz: web je venku"
+SUITES = {
+  'base': [('home', "()=>go('home')"), ('board', "()=>go('board')"), ('spaces', "()=>go('spaces')"), ('plan', "()=>{V.planMode='list';go('plan')}"), ('week', "()=>{V.planMode='week';go('plan')}"),
+           ('project', "()=>openCard('tA')"), ('project-b', "()=>{openCard('tA'); setTimeout(()=>{const e=document.getElementById('s-card'); e&&e.scrollTo(0,600)},500)}"),
+           ('habit', "()=>openCard('tG')"), ('rhythm', "()=>{openCard('tG'); setTimeout(()=>ACT.r7Rhythm({dataset:{id:'tG'}}),500)}"),
+           ('focus', "()=>{go('home'); ACT.o7Focus({dataset:{}})}"), ('helper', "()=>{document.querySelectorAll('.p7focus').forEach(x=>x.remove()); go('home'); O74.ai({type:'now'})}"),
+           ('weekplan', "()=>{go('plan'); O74.run('week')}"), ('notebook', "()=>{go('home'); ACT.o7Notes({dataset:{}})}"),
+           ('plan-in', "()=>{go('home'); P76.run('%s')}" % PLAN), ('settings', "()=>{openSettings(); setTimeout(()=>{const e=document.querySelector('.p7setg'); e&&e.scrollIntoView({block:'center'})},600)}")],
+  'ai': [('ai-board', "()=>go('board')"), ('ai-shot', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
+         ('ai-sum', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
+         ('ai-find', "()=>{go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}"),
+         ('ai-say', "()=>{go('home'); O74.run('weekly'); setTimeout(()=>{const b=document.querySelector('.p8say'); b&&b.click()},700)}"),
+         ('ai-talk', "()=>{go('home'); ACT.a75Talk(); setTimeout(()=>{const q=document.getElementById('p8t'); if(q){q.value='chci behat a dodelat portfolio'; q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))}},800)}"),
+         ('ai-feedback', "()=>{go('home'); ACT.a75Fb()}")],
+}
+
+async def mock_reader(route):
+    """Stands in for aurora-reader v6. Canned answers, so the AI layer can be clicked through without the real server."""
+    u = route.request.url; p = '/' + u.split('//', 1)[1].split('/', 1)[1].split('?')[0]
+    try: b = json.loads(route.request.post_data or '{}')
+    except Exception: b = {}
+    o = {'error': 'path'}
+    if p == '/ping': o = {'ok': True, 'v': 6, 'ask': True, 'ai': ['shot', 'sum', 'find', 'say', 'talk', 'hear', 'feedback']}
+    elif p == '/quota': o = {'limit': 60, 'used': 3, 'left': 57, 'kv': True}
+    elif p == '/shot': o = {'lines': ['Chat o bete: tri veci cekaji na tebe.'], 'items': [{'t': 'Poslat pristup do bety'}, {'t': 'Opravit odkaz na 2. obrazovce'}, {'t': 'Zjistit cenu hostingu'}], 'card': 'Aurora appka'}
+    elif p == '/sum': o = {'kind': 'article', 'title': 'Pocket Editor', 'by': 'pocket-editor.com', 'image': '', 'lines': ['Nastroj, ktery striha reels podle toho, co mu reknes.', 'Nejuzitecnejsi je sablona zadani.', 'Pro tebe: zkusit na nem jeden klip.'], 'steps': ['Zkusit jeden klip'], 'thin': False}
+    elif p == '/find': o = {'ids': [x['id'] for x in b.get('items', []) if 'pocket' in x['t'].lower()][:2], 'line': 'Je to nastroj na strih reels.'}
+    elif p == '/say': o = {'kind': b.get('kind'), 'lines': ['Vecer te ceka onboarding, zbytek dne mas volnejsi.'] if b.get('kind') == 'home' else ['Tenhle tyden jsi dotahl dva kroky.', 'Stoji ti tri veci z drivejska.', 'Zacni tou nejstarsi.']}
+    elif p == '/talk':
+        n = len([m for m in b.get('msgs', []) if m.get('r') == 'u'])
+        o = {'say': 'Ahoj. Co ted nejvic chces mit pod kontrolou?'} if n == 0 else {'say': 'Mam to.', 'done': True, 'setup': {'cards': [{'name': 'Beh', 'type': 'habit', 'days': [0, 2, 4]}, {'name': 'Portfolio', 'type': 'project'}], 'first': [{'t': 'Vybrat pet praci', 'card': 'Portfolio'}]}}
+    elif p == '/feedback': o = {'ok': True, 'kind': 'idea'}
+    o.setdefault('left', 57); o.setdefault('limit', 60)
+    await route.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS'}, body=json.dumps(o))
+
+async def main(a):
+    os.makedirs(OUT, exist_ok=True)
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *x): pass
+    h = functools.partial(Quiet, directory=ROOT)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', a.port), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    steps = [(a.name + str(n), s) for n, s in enumerate(a.steps)] if a.steps else SUITES[a.suite]
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); mob = a.view == 'm'
+        ctx = await (b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mob else b.new_context(viewport={'width': int(a.view), 'height': 900}))
+        await ctx.add_init_script(INIT)
+        await ctx.route('**/*workers.dev/**', (mock_reader if a.suite == 'ai' else (lambda r: r.abort())))
+        await ctx.route('http://127.0.0.1:8795/**', (mock_reader if a.suite == 'ai' else (lambda r: r.abort())))
+        for host in ('**/noembed.com/**', '**/www.google.com/s2/**', '**/i.ytimg.com/**'): await ctx.route(host, lambda r: r.abort())
+        pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append('console: ' + m.text[:200]))
+        data = os.environ.get('AURORA_DATA')
+        await pg.goto('http://127.0.0.1:%d/index.html?ns=%s%s' % (a.port, NS, '' if data else '&sample=1')); await pg.wait_for_timeout(2500)
+        if data: await pg.evaluate("async(t)=>{await restoreBackup(new File([t],'b.json'))}", open(data, encoding='utf-8').read())
+        await pg.evaluate("()=>{try{hideWelcome()}catch(e){}; S.onboarded=true; S.remAsk=1; S.tipsOff=true; S.accLater=Date.now(); S.lang='%s'; S.mode='%s'; S.b7look='%s'; save(); try{applyLook()}catch(e){}; try{buildNav()}catch(e){}; render()}" % (a.lang, a.mode, 'glass' if a.look == 'glass' else 'color'))
+        await pg.add_style_tag(content='#tip,#tipring,.coach,#coach,.orbtip{display:none!important}')
+        await pg.evaluate("()=>{" + SEED + "}"); await pg.wait_for_timeout(1500)
+        tag = '%s-%s-%s-%s' % (a.view, a.lang, a.look, a.mode); over = []
+        for name, js in steps:
+            await pg.evaluate("()=>{try{if(V.card)closeCard(true);if(V.settingsOpen)closeSettings(true);closeSheet&&closeSheet(true);document.querySelectorAll('.p7focus').forEach(x=>x.remove())}catch(e){}}"); await pg.wait_for_timeout(300)
+            try: await pg.evaluate(js)
+            except Exception as e: errs.append('step %s: %s' % (name, str(e)[:200]))
+            await pg.wait_for_timeout(1800)
+            w = await pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
+            if w > 1: over.append('%s +%dpx' % (name, w))
+            await pg.screenshot(path=os.path.join(OUT, '%s-%s.png' % (name, tag)))
+        await b.close()
+    srv.shutdown()
+    print(json.dumps({'run': tag, 'suite': a.suite if not a.steps else 'custom', 'steps': len(steps), 'errors': errs, 'overflow': over, 'out': OUT}, ensure_ascii=False, indent=1))
+    return 1 if errs else 0
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--view', default='m', help="'m' (phone) or a width such as 1440"); ap.add_argument('--lang', default='cs', choices=['cs', 'en'])
+    ap.add_argument('--look', default='colour', choices=['colour', 'glass']); ap.add_argument('--mode', default='dark', choices=['dark', 'light'])
+    ap.add_argument('--suite', default='base', choices=list(SUITES)); ap.add_argument('--name', default='x'); ap.add_argument('--port', type=int, default=8792)
+    ap.add_argument('steps', nargs='*', help='own steps as JS arrow functions')
+    sys.exit(asyncio.run(main(ap.parse_args())))

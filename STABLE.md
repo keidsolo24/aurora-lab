@@ -20,3 +20,9 @@ sync, data, AI behaviour, tools, flows. A visual bug fix is allowed only if some
 - Screenshots: phone, iPad, PC, light and dark.
 - Bump `?v=` in index.html + `v20-NN` in sw.js + "Lab vNNNN" in js/a3.js; copy changed files to repo root AND `app/`.
 - After push: verify deploy with a marker file `v/NNNN.txt` (cached JS/CSS fetches lie). Only then tell Matej to open the app.
+
+## Test before every push (v2077)
+`python3 tools/test/run.py` clicks through the app (phone by default; `--view 1440`, `--lang en`, `--mode light`, `--look glass`, `--suite ai` with a mock reader). It must end with `"errors": []` and `"overflow": []`. Never commit a real backup: it holds sync secrets.
+
+## Outside data (v2077)
+`js/safe77.js` cleans everything that arrives from other people (Spolu, invitation preview) and the raw fields of your own data on load. New code that puts a field into HTML or a style without `esc()` must take it through `SAFE.color`, `SAFE.src` or `safeHref`.

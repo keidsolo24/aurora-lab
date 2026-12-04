@@ -186,6 +186,7 @@ function migrate(s) {
   o.push = Object.assign({ on: false, url: PUSH_DEFAULT, key: '', id: null, secret: null, def: 10, asked: false }, o.push || {});
   o.shared = Array.isArray(o.shared) ? o.shared.filter(x => x && x.sp && x.secret) : [];
   if (!o.push.url) o.push.url = PUSH_DEFAULT;
+  if (window.SAFE) SAFE.state(o); /* v2077: raw fields are cleaned on every load and restore */
   return o;
 }
 

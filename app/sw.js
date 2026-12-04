@@ -3,7 +3,7 @@
 const NSEG = (new URL(self.registration.scope).pathname.split('/')[1] || '');
 const MAINAPP = !/\.github\.io$/.test(self.location.hostname) || NSEG === 'aurora';
 const PFX = MAINAPP ? 'aurora-app-' : 'aurora-' + NSEG.replace(/[^\w-]/g, '') + '-';
-const CACHE = PFX + 'v20-76';
+const CACHE = PFX + 'v20-77';
 const SHELL = ['./', 'index.html', 'a2.css?v=2076', 'js/a2.js?v=2076', 'js/a2pages.js?v=2076', 'a3c.css?v=2076', 'a3.css?v=2076', 'a3light.css?v=2076', 'js/gsap.min.js?v=3125', 'js/a3.js?v=2076', 'app.css?v=2006', 'desktop.css?v=2006', 'js/core.js?v=2006', 'js/ui.js?v=2006', 'js/screens.js?v=2006', 'js/sheets.js?v=2006', 'js/push.js?v=2006', 'js/sync.js?v=2006', 'js/spolu.js?v=2006', 'js/account.js?v=2006', 'js/tips.js?v=2006', 'js/home19.js?v=2006', 'js/beta.js?v=2006', 'js/lab.js?v=2006', 'js/keiro.js?v=2006', 'keiro.css?v=2006', 'js/app.js?v=2006', 'js/coach.js?v=2006', 'js/desktop.js?v=2006', 'manifest-test.webmanifest', 'manifest.webmanifest', 'logo.svg', 'sig.png', 'launch-portrait.mp4', 'launch-land.mp4', 'launch-portrait-first.jpg', 'launch-portrait-last.jpg', 'launch-land-first.jpg', 'launch-land-last.jpg', 'wall.jpg', 'wall-desk.jpg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'tutorial-poster.jpg?v=4', 'promo-poster.jpg?v=2', 'promo-card.jpg?v=1', 'tutorial-thumb.jpg?v=4', "fonts/bricolage-grotesque-latin-700-normal.woff2","fonts/bricolage-grotesque-latin-800-normal.woff2","fonts/bricolage-grotesque-latin-ext-700-normal.woff2","fonts/bricolage-grotesque-latin-ext-800-normal.woff2","fonts/inter-latin-400-normal.woff2","fonts/inter-latin-500-normal.woff2","fonts/inter-latin-600-normal.woff2","fonts/inter-latin-700-normal.woff2","fonts/inter-latin-ext-400-normal.woff2","fonts/inter-latin-ext-500-normal.woff2","fonts/inter-latin-ext-600-normal.woff2","fonts/inter-latin-ext-700-normal.woff2"];
 /* v19.6.4: always precache from the network, never from the browser's HTTP cache */
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
@@ -24,7 +24,7 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  let url = self.registration.scope; try { const u = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope); if (u.origin === self.location.origin) url = u.href; } catch (_) {} /* v2077: a notification can only open Aurora itself */
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     for (const c of cs) { if ('focus' in c) { c.postMessage({ type: 'open', url }); return c.focus(); } }
     return self.clients.openWindow ? self.clients.openWindow(url) : null;

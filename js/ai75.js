@@ -87,7 +87,7 @@
       + (a.thin && a.lines.length ? '<span class="p7note">' + esc(a.kind === 'video' ? L('Only from the title and the description; YouTube did not give out what is said in the video.', 'Jen z názvu a popisu; co se ve videu říká, YouTube nevydal.') : '') + '</span>' : '')
       + (PICK.items.length ? '<span class="p7lab">' + esc(L('Worth trying · tick what you want', 'Stojí za zkoušku · zaškrtni, co chceš')) + '</span>' + stepRows(PICK.items).replace(/p8ck on/g, 'p8ck') + cardPick() + addBtn() : '')
       + '<div class="p7chips"><button data-a="a75Open" data-u="' + esc(m.url || '') + '">' + esc(L('Open the link', 'Otevřít odkaz')) + '</button></div>' + AIN()); }
-  ACT.a75Open = el => { const u = el.dataset.u; if (u) try { window.open(u, '_blank', 'noopener'); } catch (e) {} };
+  ACT.a75Open = el => { const u = safeHref(el.dataset.u); if (u !== '#') try { window.open(u, '_blank', 'noopener'); } catch (e) {} };
   ACT.a75Sum = async (el, ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); const m = S.moments.find(x => x.id === el.dataset.id); if (!m || !m.url) return;
     if (m.ai && m.ai.sum) return showSum(m);
     const title = L('In short', 'Ve zkratce'), k = busy(title, L('Reading the link…', 'Čtu odkaz…')); const c = m.card && cardById(m.card);
