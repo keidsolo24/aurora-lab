@@ -1741,3 +1741,27 @@ body.lightui .a3board .a3chips .a2-chip.on { background:rgb(27 34 40) !important
 @media (prefers-reduced-motion: reduce) { .p8busy .k7orb, .p8mic.rec, .p8b.w .k7orb { animation:none; } }
 /* the desktop nav steps aside while a picture or video is open */
 body.viewing > .dnav.p7mv, body.desk:has(.p7focus) > .dnav.p7mv { display:none !important; }
+
+/* v2076 · add a plan (p76) */
+.p76 { gap:10px; }
+.p76c { border-radius:20px; overflow:hidden; background:linear-gradient(160deg, color-mix(in oklab, var(--c) 58%, #000 42%), color-mix(in oklab, var(--c) 34%, #000 66%)); color:#fff; box-shadow:inset 0 1px 0 rgb(255 255 255 / .16); transition:opacity .2s; }
+.p76c.off { opacity:.42; }
+.p76h { all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; width:100%; padding:14px 16px 10px; }
+.p76h i { flex:none; width:24px; height:24px; border-radius:50%; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/15px no-repeat; }
+.p76c.off .p76h i { background:transparent; box-shadow:inset 0 0 0 2px rgb(255 255 255 / .7); }
+.p76h span { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.p76h b { font:700 18px/1.2 'Bricolage Grotesque', Inter, sans-serif; overflow-wrap:anywhere; color:#fff; }
+.p76h small { font:600 12.5px/1.3 Inter, sans-serif; color:rgb(255 255 255 / .82); }
+.p76ms { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 10px; }
+.p76ms span { font:650 12px/1.25 Inter, sans-serif; padding:6px 10px; border-radius:12px; background:linear-gradient(135deg,#cf8f16,#9a5c08); color:#fff; }
+.p76st { display:flex; flex-direction:column; gap:4px; padding:0 10px 12px; }
+.p76s { all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:10px; min-height:40px; padding:6px 8px; border-radius:12px; background:rgb(0 0 0 / .18); }
+.p76s i { flex:none; width:20px; height:20px; border-radius:50%; box-shadow:inset 0 0 0 2px rgb(255 255 255 / .75); }
+.p76s.on i { background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/13px no-repeat; box-shadow:none; }
+.p76s b { flex:1; min-width:0; font:550 14px/1.3 Inter, sans-serif; color:#fff; overflow-wrap:anywhere; }
+.p76s:not(.on) b { opacity:.7; }
+.p76s em { flex:none; font:650 11.5px/1 Inter, sans-serif; font-style:normal; padding:5px 8px; border-radius:10px; background:rgb(255 255 255 / .2); color:#fff; }
+.p76s.dup { cursor:default; } .p76s.dup b { text-decoration:line-through; opacity:.55; }
+.p76go[disabled] { opacity:.45; pointer-events:none; }
+.p76h:focus-visible, .p76s:focus-visible { outline:2px solid #fff; outline-offset:-2px; }
+body.sheeting > .dnav.p7mv { opacity:0; pointer-events:none; transition:opacity .2s; }
