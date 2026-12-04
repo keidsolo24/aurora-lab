@@ -35,11 +35,14 @@
     : j && j.error === 'big' ? L('That is too big to send.', 'To je moc velké na odeslání.')
     : st ? L('It did not work this time. Try again in a moment.', 'Tentokrát to nevyšlo. Zkus to za chvíli znovu.') : L('The link reader is not reachable.', 'Čtečka odkazů není dostupná.');
   async function call(path, body, raw) {
+    /* v2080: the subscription test may say no before the reader is asked */
+    try { const no = window.PLUS && PLUS.block(path); if (no) return { err: no }; } catch (e) {}
     const c = cfg(); let r, j = null;
     try { r = await fetch(X().srcBase() + path, { method: 'POST', headers: Object.assign({ 'content-type': raw ? raw.type : 'text/plain', 'x-aurora-pin': c.pin, 'x-aurora-user': X().aiUser() }), body: raw ? raw.body : JSON.stringify(Object.assign({ lang: lang(), today: T(), model: c.model, effort: c.effort }, body)) }); }
     catch (e) { return { err: errText(null, 0) }; }
     j = await r.json().catch(() => null); try { X().aiSeen(j); } catch (e) {}
     if (!r.ok || !j || j.error) return { err: errText(j, r.status) };
+    try { window.PLUS && PLUS.used(path, body, j); } catch (e) {}
     return j;
   }
   let SEQ = 0;

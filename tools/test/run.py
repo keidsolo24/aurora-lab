@@ -29,6 +29,16 @@ SUITES = {
            ('focus', "()=>{go('home'); ACT.o7Focus({dataset:{}})}"), ('helper', "()=>{document.querySelectorAll('.p7focus').forEach(x=>x.remove()); go('home'); O74.ai({type:'now'})}"),
            ('weekplan', "()=>{go('plan'); O74.run('week')}"), ('notebook', "()=>{go('home'); ACT.o7Notes({dataset:{}})}"),
            ('plan-in', "()=>{go('home'); P76.run('%s')}" % PLAN), ('settings', "()=>{openSettings(); setTimeout(()=>{const e=document.querySelector('.p7setg'); e&&e.scrollIntoView({block:'center'})},600)}")],
+  'plus': [('px-set', "()=>{localStorage.setItem('plus80',JSON.stringify({on:true,plan:'free',used:13,steps:27,sums:5})); PLUS.reload(); openSettings(); setTimeout(()=>{const e=document.querySelector('.px-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
+           ('px-left', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
+           ('px-wall', "()=>{const s=PLUS.state(); s.used=15; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
+           ('px-plans', "()=>{PLUS.offer('out','sum',()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()}); setTimeout(()=>document.querySelector('.px [data-x=plans]').click(),500)}"),
+           ('px-bill', "()=>{PLUS.offer('plans'); setTimeout(()=>document.querySelector('.px [data-x=bill]').click(),400)}"),
+           ('px-pay', "()=>{PLUS.offer('plans'); setTimeout(()=>{document.querySelector('.px [data-x=bill]').click(); setTimeout(()=>document.querySelector('.px [data-x=pay]').click(),300)},300)}"),
+           ('px-win', "()=>{go('board'); PLUS.offer('out','sum',()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()}); const c=(x,t)=>setTimeout(()=>document.querySelector('.px [data-x='+x+']').click(),t); c('plans',150); c('bill',350); c('pay',550); c('confirm',750)}"),
+           ('px-after', "()=>{const s=PLUS.state(); s.plan='free'; s.used=15; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); return new Promise(r=>{setTimeout(()=>{document.querySelector('.p8tile[data-a=a75Sum]').click(); const c=(x,t)=>setTimeout(()=>document.querySelector('.px [data-x='+x+']').click(),t); c('plans',300); c('bill',500); c('pay',700); c('confirm',900); setTimeout(r,5200)},500)})}"),
+           ('px-lock', "()=>{document.querySelectorAll('.px').forEach(x=>x.remove()); const s=PLUS.state(); s.plan='free'; s.used=4; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu'}})}"),
+           ('px-off', "()=>{document.querySelectorAll('.px [data-x=no]').forEach(x=>x.click()); localStorage.removeItem('plus80'); PLUS.reload(); go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}")],
   'ai': [('ai-board', "()=>go('board')"), ('ai-shot', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
          ('ai-sum', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
          ('ai-find', "()=>{go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}"),
@@ -67,8 +77,8 @@ async def main(a):
         b = await p.chromium.launch(); mob = a.view == 'm'
         ctx = await (b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mob else b.new_context(viewport={'width': int(a.view), 'height': a.h}))
         await ctx.add_init_script(INIT)
-        await ctx.route('**/*workers.dev/**', (mock_reader if a.suite == 'ai' else (lambda r: r.abort())))
-        await ctx.route('http://127.0.0.1:8795/**', (mock_reader if a.suite == 'ai' else (lambda r: r.abort())))
+        await ctx.route('**/*workers.dev/**', (mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
+        await ctx.route('http://127.0.0.1:8795/**', (mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
         for host in ('**/noembed.com/**', '**/www.google.com/s2/**', '**/i.ytimg.com/**'): await ctx.route(host, lambda r: r.abort())
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append('console: ' + m.text[:200]))
