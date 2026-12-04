@@ -128,6 +128,14 @@
       { mount: el => { const q = el.querySelector('#p7q'); q.addEventListener('keydown', e => { if (e.key !== 'Enter' || !q.value.trim()) return; const v = q.value.trim(); if (route(v, CTX)) return; closeSheet(true); setTimeout(() => { try { window.ORB && ORB.ask ? ORB.ask(CTX.type ? CTX : null, v, true) : openAdd({ text: v }); } catch (er) {} }, 240); }); } });
   };
   ACT.o7Run = el => run(el.dataset.f, el.dataset.x || '');
+  /* v2078 · the Home sentence: shown once per kind and day, then a chip in the header */
+  let SAYOPEN = false, SAYT = 0;
+  const sayKey = sn => T() + '|' + (sn && sn.f || '');
+  const saySeen = () => { let sn = null; try { sn = sentence(); } catch (e) {} SAYOPEN = false; clearTimeout(SAYT); SAYT = 0; if (sn && S.o7seen !== sayKey(sn)) { S.o7seen = sayKey(sn); save(); } decorate(); };
+  const sayTimer = () => { clearTimeout(SAYT); SAYT = setTimeout(() => { if (document.hidden) return sayTimer(); saySeen(); }, 9000); };
+  ACT.o7SayX = (el, ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); haptic(); saySeen(); };
+  ACT.o7SayGo = el => { const f = el.dataset.f; saySeen(); run(f, ''); };
+  ACT.o7SayOpen = () => { haptic(); SAYOPEN = true; decorate(); };
   ACT.o7Ask = el => { CTX = { type: 'card', card: el.dataset.id || V.card }; run('card'); };
   const FLOW = {};
   const cardOf = () => cardById(CTX.card || V.card) || null;
@@ -256,8 +264,13 @@
       const md = mood(); document.querySelectorAll('#plusBtn, .dnav .aorb, .dnav .plus').forEach(o => { ['happy', 'gold', 'worry', 'sleep', 'think'].forEach(m => o.classList.toggle('p7m-' + m, m === md)); });
       /* Home: one sentence + Just this now */
       [document.querySelector('#s-home .a2'), desk() ? document.querySelector('#desk') : null].filter(Boolean).forEach(r => { const td = r.querySelector('.a3today'); let say = r.querySelector('.p7say'); if (!td || !lvl()) { if (say) say.remove(); if (!td) return; } const sn = lvl() ? sentence() : null; if (sn) {
-        if (!say) { say = document.createElement('button'); say.className = 'p7say a2-in'; say.dataset.a = 'o7Run'; const host = (r.id === 'desk' && r.querySelector('.a3g3')) || td; if (host !== td) say.classList.add('d'); host.parentNode.insertBefore(say, host); }
-        if (say.dataset.h !== sn.t) { say.innerHTML = orb('s') + '<span class="tx">' + esc(sn.t) + '</span>'; say.dataset.h = sn.t; } say.dataset.f = sn.f; }
+        /* v2078: the sentence never pushes Home down. On the phone it lies over the header for a moment, then folds into a chip; it can be put away. */
+        const mob = r.id !== 'desk', hd = mob ? r.querySelector('.a3hd') : null, seen = sayKey(sn) === S.o7seen && !SAYOPEN; let chip = r.querySelector('.p7chip');
+        if (seen || (mob && !hd)) { if (say) { say.remove(); say = null; } }
+        else { if (!say) { say = document.createElement('div'); say.className = 'p7say a2-in' + (mob ? ' m' : ' d'); say.setAttribute('role', 'button'); say.tabIndex = 0; say.dataset.a = 'o7SayGo'; if (mob) hd.appendChild(say); else { const host = r.querySelector('.a3g3') || td; host.parentNode.insertBefore(say, host); } sayTimer(sn); }
+          if (say.dataset.h !== sn.t) { say.innerHTML = orb('s') + '<span class="tx">' + esc(sn.t) + '</span><button class="p7sx" data-a="o7SayX" aria-label="' + esc(L('Put away', 'Dát pryč')) + '">×</button>'; say.dataset.h = sn.t; } say.dataset.f = sn.f; }
+        if (mob && hd && seen) { if (!chip) { chip = document.createElement('button'); chip.className = 'p7chip'; chip.dataset.a = 'o7SayOpen'; hd.insertBefore(chip, hd.lastElementChild); } if (chip.dataset.h !== sn.t) { chip.innerHTML = orb('s') + '<span>' + esc(sn.t) + '</span>'; chip.dataset.h = sn.t; chip.setAttribute('aria-label', sn.t); } } else if (chip) chip.remove(); }
+        else { if (say) say.remove(); const chip = r.querySelector('.p7chip'); if (chip) chip.remove(); }
         { const hb = td.querySelector('.a3foc .a3big[data-id]'); const pn = (hb && itemById(hb.dataset.id)) || pickNow().i, pc = pn && pn.card && cardById(pn.card); const ob = td.querySelector('.a3foc .p7btn'); if (ob && hb) ob.dataset.id = hb.dataset.id; td.classList.toggle('p7hero', !!pn); td.style.setProperty('--c', pc ? pc.color : '#7d62e6'); }
         const f = td.querySelector('.a3foc'); if (f && !f.querySelector('.p7btn') && pickNow().i) { const b = document.createElement('button'); b.className = 'p7btn'; b.dataset.a = 'o7Focus'; { const hb = f.querySelector('.a3big[data-id]'); if (hb) b.dataset.id = hb.dataset.id; } b.textContent = L('Just this now', 'Teď jen tohle'); f.appendChild(b); } });
       /* Board: previews, "Where does it belong?" */
