@@ -19,7 +19,7 @@
     let f = $('#orbFab'); if (!f) { f = document.createElement('button'); f.id = 'orbFab'; f.className = 'aorb press'; f.innerHTML = orbFace(); f.setAttribute('aria-label', L('Add to this card · hold for Aurora AI', 'Přidat do karty · podrž pro Aurora AI'));  document.body.appendChild(f); bind(f); }
     f.classList.toggle('on', !!(V.card && !V.settingsOpen && !desk()));
     /* v2041 · on the computer the orb sits in the middle of the top bar, between Spaces and Board; Add stays a plain button */
-    const dn = document.querySelector('#desk .dnav'); if (dn && !dn.querySelector('.dorb')) { const sp = dn.querySelector('[data-k="spaces"]'); if (sp) { const b = document.createElement('button'); b.className = 'dorb aorb press'; b.innerHTML = orbFace(); b.setAttribute('aria-label', L('Add · hold for Aurora AI', 'Přidat · podrž pro Aurora AI')); b.addEventListener('click', () => { if (typeof openAdd === 'function') openAdd(V.card ? { card: V.card } : {}); }); sp.after(b); bind(b); } }
+    const dn = document.querySelector('#desk .dnav') || document.querySelector('body > .dnav.p7mv'); if (dn && !dn.querySelector('.dorb')) { const sp = dn.querySelector('[data-k="spaces"]'); if (sp) { const b = document.createElement('button'); b.className = 'dorb aorb press'; b.innerHTML = orbFace(); b.setAttribute('aria-label', L('Add · hold for Aurora AI', 'Přidat · podrž pro Aurora AI')); b.addEventListener('click', () => { if (typeof openAdd === 'function') openAdd(V.card ? { card: V.card } : {}); }); sp.after(b); bind(b); } }
   }
   function bind(b) {
     b.style.touchAction = 'none';

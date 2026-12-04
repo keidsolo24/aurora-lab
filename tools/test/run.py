@@ -65,7 +65,7 @@ async def main(a):
     steps = [(a.name + str(n), s) for n, s in enumerate(a.steps)] if a.steps else SUITES[a.suite]
     async with async_playwright() as p:
         b = await p.chromium.launch(); mob = a.view == 'm'
-        ctx = await (b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mob else b.new_context(viewport={'width': int(a.view), 'height': 900}))
+        ctx = await (b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mob else b.new_context(viewport={'width': int(a.view), 'height': a.h}))
         await ctx.add_init_script(INIT)
         await ctx.route('**/*workers.dev/**', (mock_reader if a.suite == 'ai' else (lambda r: r.abort())))
         await ctx.route('http://127.0.0.1:8795/**', (mock_reader if a.suite == 'ai' else (lambda r: r.abort())))
@@ -78,7 +78,7 @@ async def main(a):
         await pg.evaluate("()=>{try{hideWelcome()}catch(e){}; S.onboarded=true; S.remAsk=1; S.tipsOff=true; S.accLater=Date.now(); S.lang='%s'; S.mode='%s'; S.b7look='%s'; save(); try{applyLook()}catch(e){}; try{buildNav()}catch(e){}; render()}" % (a.lang, a.mode, 'glass' if a.look == 'glass' else 'color'))
         await pg.add_style_tag(content='#tip,#tipring,.coach,#coach,.orbtip{display:none!important}')
         await pg.evaluate("()=>{" + SEED + "}"); await pg.wait_for_timeout(1500)
-        tag = '%s-%s-%s-%s' % (a.view, a.lang, a.look, a.mode); over = []
+        tag = '%s-%s-%s-%s' % (a.view if a.h == 900 else '%sx%d' % (a.view, a.h), a.lang, a.look, a.mode); over = []
         for name, js in steps:
             await pg.evaluate("()=>{try{if(V.card)closeCard(true);if(V.settingsOpen)closeSettings(true);closeSheet&&closeSheet(true);document.querySelectorAll('.p7focus').forEach(x=>x.remove())}catch(e){}}"); await pg.wait_for_timeout(300)
             try: await pg.evaluate(js)
@@ -96,6 +96,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--view', default='m', help="'m' (phone) or a width such as 1440"); ap.add_argument('--lang', default='cs', choices=['cs', 'en'])
     ap.add_argument('--look', default='colour', choices=['colour', 'glass']); ap.add_argument('--mode', default='dark', choices=['dark', 'light'])
-    ap.add_argument('--suite', default='base', choices=list(SUITES)); ap.add_argument('--name', default='x'); ap.add_argument('--port', type=int, default=8792)
+    ap.add_argument('--suite', default='base', choices=list(SUITES)); ap.add_argument('--name', default='x'); ap.add_argument('--port', type=int, default=8792); ap.add_argument('--h', type=int, default=900, help='desktop window height')
     ap.add_argument('steps', nargs='*', help='own steps as JS arrow functions')
     sys.exit(asyncio.run(main(ap.parse_args())))

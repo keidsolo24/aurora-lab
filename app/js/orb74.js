@@ -257,6 +257,7 @@
   /* ================= decorate the screens after each render ================= */
   let BUSY = false;
   const WHY = () => ({ spread: L('steps in this card have no day', 'kroky v téhle kartě nemají den'), ms: L('the project has steps but no milestone', 'projekt má kroky, ale žádný milník'), day: L('that day did not work out 3 weeks in a row', 'ten den ti 3 týdny po sobě nevyšel'), gal: L('the card has many pictures', 'v kartě je hodně obrázků'), mom: L('the card has many photos', 'v kartě je hodně fotek'), bd: L('an idea for this card is lying on the board without a day', 'na boardu leží nápad k téhle kartě bez dne') });
+  function navMove() { const fresh = document.querySelector('#desk .dnav'); if (fresh) { /* v2079: the orb moves over with the nav, so it does not blink out on every repaint */ const orb = document.querySelector('body > .dnav.p7mv .dorb'), sp = fresh.querySelector('[data-k="spaces"]'); if (orb && sp && !fresh.querySelector('.dorb')) sp.after(orb); document.querySelectorAll('body > .dnav.p7mv').forEach(x => x.remove()); fresh.classList.add('p7mv'); document.body.appendChild(fresh); } }
   function decorate() {
     if (BUSY || typeof S === 'undefined' || !S || !S.cards) return; BUSY = true;
     try {
@@ -293,7 +294,7 @@
       });
       /* desktop: own card background in Spaces, the nav at the bottom */
       if (desk()) { document.querySelectorAll('#desk [data-a="openCard"]').forEach(tl => { const c = cardById(tl.dataset.id); if (c && c.bgImg && !tl.dataset.p7 && tl.querySelector('.a3dcn')) { tl.dataset.p7 = 1; tl.style.setProperty('background', 'linear-gradient(180deg,rgb(0 0 0/.1),rgb(0 0 0/.62)),url(' + c.bgImg + ') center/cover', 'important'); } });
-        const fresh = document.querySelector('#desk .dnav'); if (fresh) { document.querySelectorAll('body > .dnav.p7mv').forEach(x => x.remove()); fresh.classList.add('p7mv'); document.body.appendChild(fresh); } }
+        navMove(); }
       else document.querySelectorAll('body > .dnav.p7mv').forEach(x => x.remove());
       /* Settings */
       const st = document.getElementById('s-settings'); if (st && V.settingsOpen && (V.settingsPage || 'main') === 'main') { const anchor = st.querySelector('.k7aig'); const cur = st.querySelector('.p7setg'); const key = lvl() + '|' + lang();
@@ -315,6 +316,9 @@
     /* the Watcher now speaks through the sentence on Home; with the helper off it stays a note as before */
     try { if (typeof HOME_NOTES !== 'undefined' && window.R71 && R71.watch) { const k = HOME_NOTES.indexOf(R71.watch); if (k >= 0) HOME_NOTES[k] = () => lvl() ? null : R71.watch(); } } catch (e) {}
     decorate();
+    try { document.body.classList.add('p7nav'); } catch (e) {}
+    /* v2079: the nav is moved in the same tick as the repaint, so the lit tab never lags behind the click */
+    try { if (typeof deskRender === 'function') { const _d = deskRender; deskRender = function () { const r = _d.apply(this, arguments); try { if (desk()) navMove(); } catch (e) {} return r; }; } } catch (e) {}
     try { const mo = new MutationObserver(() => { if (BUSY) return; clearTimeout(start.t); start.t = setTimeout(decorate, 50); });
       ['app', 'desk', 'nav'].forEach(id => { const e = document.getElementById(id); if (e) mo.observe(e, { childList: true, subtree: true }); }); } catch (e) {}
     setInterval(decorate, 2000);

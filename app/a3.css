@@ -1782,3 +1782,17 @@ body.o7col .p7say.m { background:linear-gradient(155deg,#7d62e6,#5137b8); }
 .p7chip span:last-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @keyframes p7chipin { from { opacity:0; transform:scale(.9); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce) { .p7say.m, .p7chip { animation:none; } }
+
+/* ================= v2079: short desktop windows ================= */
+/* A laptop window is often 650-750px tall. Blocks keep the height they need and the page scrolls, instead of being squeezed into each other. */
+body.desk #desk > main.dmain { overflow-y:auto !important; overflow-x:hidden !important; scrollbar-width:none; overscroll-behavior:contain; }
+body.desk #desk > main.dmain::-webkit-scrollbar { display:none; }
+body.desk .a3dhome > .a3g3 { flex:1 0 0 !important; min-height:548px; }
+body.desk .a3dspaces:not(.scr2) > .a3sp { flex:1 0 auto !important; grid-auto-rows:minmax(250px,1fr); }
+body.desk .a3dplan > .a3pg { flex:1 0 0 !important; min-height:440px; }
+body.desk .a3dplan > .a3pg > .a3col { overflow-y:auto; scrollbar-width:none; border-radius:28px; }
+body.desk .a3dplan > .a3pg > .a3col::-webkit-scrollbar { display:none; }
+body.desk .a3dplan > .a3pg > .a3col > * { flex-shrink:0; }
+body.desk #desk > main.dmain.g12.rows { grid-template-rows:56px minmax(620px,1fr) !important; }
+/* the nav lives at the bottom; the fresh copy in the header is never shown, so it cannot flash there on a repaint */
+body.p7nav #desk .dnav { display:none !important; }
