@@ -39,6 +39,13 @@ SUITES = {
            ('px-after', "()=>{const s=PLUS.state(); s.plan='free'; s.used=15; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); return new Promise(r=>{setTimeout(()=>{document.querySelector('.p8tile[data-a=a75Sum]').click(); const c=(x,t)=>setTimeout(()=>document.querySelector('.px [data-x='+x+']').click(),t); c('plans',300); c('bill',500); c('pay',700); c('confirm',900); setTimeout(r,5200)},500)})}"),
            ('px-lock', "()=>{document.querySelectorAll('.px').forEach(x=>x.remove()); const s=PLUS.state(); s.plan='free'; s.used=4; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu'}})}"),
            ('px-off', "()=>{document.querySelectorAll('.px [data-x=no]').forEach(x=>x.click()); localStorage.removeItem('plus80'); PLUS.reload(); go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}")],
+  'claude': [('c82-set', "()=>{localStorage.setItem('claude82',JSON.stringify({on:true,url:'https://aurora-connect.test.workers.dev',key:'k'})); C82.reload(); openSettings(); setTimeout(()=>{const e=document.querySelector('.c82-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
+             ('c82-poll', "()=>{ACT.c82Now()}"),
+             ('c82-land', "()=>{closeSettings&&closeSettings(); go('home'); C82.apply([{id:'a1',kind:'card',name:'Stehovani',type:'project',steps:[{t:'Spocitat rozpocet',date:T()},{t:'Projit 3 byty'},{t:'Podat zadost'}],ms:['mam klice']},{id:'a2',kind:'steps',card:'Aurora appka',steps:[{t:'Server aurora-connect',date:T(),time:'21:00'}]},{id:'a3',kind:'note',text:'Byt do 18 tisic, Praha 3 nebo 10. Stehovat v dubnu.',card:'Stehovani'}])}"),
+             ('c82-plan', "()=>{V.planMode='list';go('plan')}"),
+             ('c82-card', "()=>openCard('tA')"),
+             ('c82-board', "()=>go('board')"),
+             ('c82-again', "()=>{const n=S.cards.length; C82.apply([{id:'a1',kind:'card',name:'Stehovani',steps:[{t:'x'}]}]); if(S.cards.length!==n) throw new Error('applied twice'); go('spaces')}")],
   'ai': [('ai-board', "()=>go('board')"), ('ai-shot', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
          ('ai-sum', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
          ('ai-find', "()=>{go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}"),
@@ -46,6 +53,20 @@ SUITES = {
          ('ai-talk', "()=>{go('home'); ACT.a75Talk(); setTimeout(()=>{const q=document.getElementById('p8t'); if(q){q.value='chci behat a dodelat portfolio'; q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))}},800)}"),
          ('ai-feedback', "()=>{go('home'); ACT.a75Fb()}")],
 }
+
+CONNECT = {'served': False, 'acked': [], 'cards': 0}
+async def mock_connect(route):
+    """Stands in for aurora-connect: one item in the inbox the first time, then empty."""
+    u = route.request.url; p = '/' + u.split('//', 1)[1].split('/', 1)[1].split('?')[0]
+    if route.request.method == 'OPTIONS':
+        return await route.fulfill(status=204, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-aurora-key', 'access-control-allow-methods': 'GET, POST, OPTIONS'})
+    if route.request.headers.get('x-aurora-key') != 'k': o, st = {'error': 'key'}, 401
+    elif p == '/lab/cards': CONNECT['cards'] = len(json.loads(route.request.post_data or '{}').get('cards', [])); o, st = {'ok': True}, 200
+    elif p == '/lab/inbox':
+        o = {'v': '1', 'items': [] if CONNECT['served'] else [{'id': 'srv1', 'kind': 'note', 'text': 'Ze serveru: zkouska spojeni.', 'card': '', 'url': ''}]}; st = 200; CONNECT['served'] = True
+    elif p == '/lab/ack': CONNECT['acked'] += json.loads(route.request.post_data or '{}').get('ids', []); o, st = {'ok': True}, 200
+    else: o, st = {'error': 'path'}, 404
+    await route.fulfill(status=st, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(o))
 
 async def mock_reader(route):
     """Stands in for aurora-reader v6. Canned answers, so the AI layer can be clicked through without the real server."""
@@ -77,7 +98,7 @@ async def main(a):
         b = await p.chromium.launch(); mob = a.view == 'm'
         ctx = await (b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mob else b.new_context(viewport={'width': int(a.view), 'height': a.h}))
         await ctx.add_init_script(INIT)
-        await ctx.route('**/*workers.dev/**', (mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
+        await ctx.route('**/*workers.dev/**', (mock_connect if a.suite == 'claude' else mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
         await ctx.route('http://127.0.0.1:8795/**', (mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
         for host in ('**/noembed.com/**', '**/www.google.com/s2/**', '**/i.ytimg.com/**'): await ctx.route(host, lambda r: r.abort())
         pg = await ctx.new_page(); errs = []
@@ -99,7 +120,7 @@ async def main(a):
             await pg.screenshot(path=os.path.join(OUT, '%s-%s.png' % (name, tag)))
         await b.close()
     srv.shutdown()
-    print(json.dumps({'run': tag, 'suite': a.suite if not a.steps else 'custom', 'steps': len(steps), 'errors': errs, 'overflow': over, 'out': OUT}, ensure_ascii=False, indent=1))
+    print(json.dumps({'run': tag, 'suite': a.suite if not a.steps else 'custom', 'steps': len(steps), 'errors': errs, 'overflow': over, 'out': OUT, **({'connect': CONNECT} if a.suite == 'claude' else {})}, ensure_ascii=False, indent=1))
     return 1 if errs else 0
 
 if __name__ == '__main__':
