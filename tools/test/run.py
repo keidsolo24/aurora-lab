@@ -46,6 +46,15 @@ SUITES = {
              ('c82-card', "()=>openCard('tA')"),
              ('c82-board', "()=>go('board')"),
              ('c82-again', "()=>{const n=S.cards.length; C82.apply([{id:'a1',kind:'card',name:'Stehovani',steps:[{t:'x'}]}]); if(S.cards.length!==n) throw new Error('applied twice'); go('spaces')}")],
+  'team': [('t83-set', "()=>{localStorage.setItem('claude82',JSON.stringify({on:false,url:'https://aurora-connect.test.workers.dev',key:'k'})); localStorage.setItem('team83',JSON.stringify({on:true})); C82.reload(); T83.reload(); ACT.t83Make(); openSettings(); setTimeout(()=>{const e=document.querySelector('.t83-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
+            ('t83-empty', "()=>{closeSettings(true); go('spaces'); openCard(S.cards.find(c=>c.team==='finance').id)}"),
+            ('t83-callsheet', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); ACT.t83Call({dataset:{r:'finance'}}); setTimeout(()=>{document.getElementById('t83t').value='Spocitej bod nuly pri 100, 300 a 1000 stazenich'},300)}"),
+            ('t83-run', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); ACT.t83Call({dataset:{r:'finance'}}); setTimeout(()=>{document.getElementById('t83t').value='Spocitej bod nuly'; SH.onSave&&SH.onSave()},300)}"),
+            ('t83-progress', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); T83._set([{id:'c0',role:'finance',kind:'call',text:'Spocitej bod nuly pri 100, 300 a 1000 stazenich',state:'running',startedAt:Date.now()-120000,ts:Date.now()-150000,progress:['Prectla Stav firmy a podklady','Pocita 3 scenare']}],7,Date.now())}"),
+            ('t83-results', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); T83._set([{id:'c0',role:'finance',kind:'call',text:'x',state:'done',ts:Date.now()}],7,Date.now()); T83.apply([{id:'r1',kind:'result',role:'finance',title:'Kdy jsme na nule',lines:['100 stazeni mesicne: -5 $','300 stazeni mesicne: +21 $','1000 stazeni mesicne: +110 $'],vault:'06 Vystupy/Bod nuly.md'},{id:'d1',kind:'decision',role:'finance',q:'Rocni Plus: 79,99, nebo 89,99?',opts:['79,99','89,99']},{id:'k1',kind:'task',role:'finance',t:'Zaplatit Cloudflare',date:T()}])}"),
+            ('t83-answer', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); setTimeout(()=>{const b=document.querySelector('.t83dec button'); b&&b.click()},500)}"),
+            ('t83-plan', "()=>{V.planMode='list'; go('plan')}"),
+            ('t83-spaces', "()=>go('spaces')")],
   'ai': [('ai-board', "()=>go('board')"), ('ai-shot', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
          ('ai-sum', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
          ('ai-find', "()=>{go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}"),
@@ -65,6 +74,11 @@ async def mock_connect(route):
     elif p == '/lab/inbox':
         o = {'v': '1', 'items': [] if CONNECT['served'] else [{'id': 'srv1', 'kind': 'note', 'text': 'Ze serveru: zkouska spojeni.', 'card': '', 'url': ''}]}; st = 200; CONNECT['served'] = True
     elif p == '/lab/ack': CONNECT['acked'] += json.loads(route.request.post_data or '{}').get('ids', []); o, st = {'ok': True}, 200
+    elif p == '/lab/team': o, st = {'v': '2', 'left': 8, 'station': CONNECT.get('seen', 0), 'calls': CONNECT.setdefault('calls', []), 'items': CONNECT.pop('titems', [])}, 200
+    elif p == '/lab/team/ack': o, st = {'ok': True}, 200
+    elif p == '/lab/team/call':
+        b = json.loads(route.request.post_data or '{}'); CONNECT.setdefault('calls', []).append({'id': 'c%d' % len(CONNECT['calls']), 'role': b.get('role', 'vedouci'), 'kind': 'meeting' if b.get('roles') else 'call', 'text': b.get('text', ''), 'state': 'queued', 'progress': [], 'ts': 0}); o, st = {'ok': True}, 200
+    elif p == '/lab/team/answer': CONNECT['answered'] = json.loads(route.request.post_data or '{}'); o, st = {'ok': True}, 200
     else: o, st = {'error': 'path'}, 404
     await route.fulfill(status=st, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(o))
 
@@ -98,7 +112,7 @@ async def main(a):
         b = await p.chromium.launch(); mob = a.view == 'm'
         ctx = await (b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mob else b.new_context(viewport={'width': int(a.view), 'height': a.h}))
         await ctx.add_init_script(INIT)
-        await ctx.route('**/*workers.dev/**', (mock_connect if a.suite == 'claude' else mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
+        await ctx.route('**/*workers.dev/**', (mock_connect if a.suite in ('claude', 'team') else mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
         await ctx.route('http://127.0.0.1:8795/**', (mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
         for host in ('**/noembed.com/**', '**/www.google.com/s2/**', '**/i.ytimg.com/**'): await ctx.route(host, lambda r: r.abort())
         pg = await ctx.new_page(); errs = []
@@ -120,7 +134,7 @@ async def main(a):
             await pg.screenshot(path=os.path.join(OUT, '%s-%s.png' % (name, tag)))
         await b.close()
     srv.shutdown()
-    print(json.dumps({'run': tag, 'suite': a.suite if not a.steps else 'custom', 'steps': len(steps), 'errors': errs, 'overflow': over, 'out': OUT, **({'connect': CONNECT} if a.suite == 'claude' else {})}, ensure_ascii=False, indent=1))
+    print(json.dumps({'run': tag, 'suite': a.suite if not a.steps else 'custom', 'steps': len(steps), 'errors': errs, 'overflow': over, 'out': OUT, **({'connect': {k: v for k, v in CONNECT.items() if k != 'calls'}} if a.suite in ('claude', 'team') else {})}, ensure_ascii=False, indent=1))
     return 1 if errs else 0
 
 if __name__ == '__main__':
