@@ -303,9 +303,9 @@ body.lightui .k91wb .k91go { background: var(--k-ink); color: rgb(255 255 255); 
 .k91x { display: none !important; }
 /* data row */
 .k91dr.k91d { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px; flex: 0 0 auto; }
-.k91d .k91tl { border-radius: 20px; background: var(--k-pan); padding: 12px; height: 88px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.k91d .k91tl small { font: 600 12px/1.2 Inter, sans-serif; color: var(--k-t2); }
-.k91d .k91tl b { font: 800 24px/1 Inter, sans-serif; letter-spacing: -.03em; }
+.k91d .k91ti { border-radius: 20px; background: var(--k-pan); padding: 12px; height: 88px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.k91d .k91ti small { font: 600 12px/1.2 Inter, sans-serif; color: var(--k-t2); }
+.k91d .k91ti b { font: 800 24px/1 Inter, sans-serif; letter-spacing: -.03em; }
 .k91d .k91bs.k91s { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; height: 38px; align-items: end; }
 .k91d .k91bs.k91s div { display: flex; align-items: flex-end; height: 100%; }
 .k91d .k91bs.k91s span { display: block; width: 100%; border-radius: 4px; background: var(--k-pan2); }
@@ -408,8 +408,8 @@ body.k88.lightui #s-home .p7say { background: rgb(255 255 255) !important; }
 .k91st { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--k-pan); font: 600 13px/32px Inter, sans-serif; color: var(--k-t2); white-space: nowrap; }
 .k91st i { width: 8px; height: 8px; border-radius: 50%; background: var(--k-t3); }
 .k91st.on i { background: var(--k-ok); box-shadow: 0 0 10px var(--k-ok); }
-.k91mt { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--k-cream); color: var(--k-ink); font: 800 20px/44px Inter, sans-serif; cursor: pointer; }
-body.lightui .k91mt { background: var(--k-ink); color: rgb(255 255 255); }
+.k91pl { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--k-cream); color: var(--k-ink); font: 800 20px/44px Inter, sans-serif; cursor: pointer; }
+body.lightui .k91pl { background: var(--k-ink); color: rgb(255 255 255); }
 .k91decw { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; flex: 0 0 auto; }
 .k91decw::-webkit-scrollbar { display: none; }
 .k91decw .k91dec { flex: 0 0 calc(100% - 26px); scroll-snap-align: center; }
@@ -481,7 +481,7 @@ body.lightui .k91btn { background: var(--k-ink); color: rgb(255 255 255); }
 .k91fr b { display: block; font: 650 14.5px Inter, sans-serif; }
 .k91fr small { color: var(--k-t2); font: 500 12px Inter, sans-serif; }
 .k91fr .a3ck { width: 26px !important; height: 26px !important; }
-.k91mt { padding: 0; display: grid; place-items: center; line-height: 1; }
+.k91pl { padding: 0; display: grid; place-items: center; line-height: 1; }
 /* v2091: the fade under the card no longer takes its own grid row, so the widget gets the full height */
 @media (min-width: 1181px) {
   #dCardMain .k88z { grid-template-rows: minmax(0, 1fr); }
@@ -490,3 +490,11 @@ body.lightui .k91btn { background: var(--k-ink); color: rgb(255 255 255); }
   #dCardMain .k88z > .k88d { grid-row: 1; grid-column: 2; }
 }
 .k91wb > .k7e .a2-glass:has(.a3addi), .k91wb > .k7e .a3tr:has(> .a3addi) { display: none !important; }
+
+/* v2092: fixes after the first real use */
+.k91mm { margin-top: 4px; }
+.k91mm .a3mog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.k91more.shut > :not(.k91mb) { display: none !important; }
+.k91mb { width: 100%; display: flex; justify-content: space-between; align-items: center; height: 42px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: var(--k-t2); font: 700 11.5px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.k91mb i { font-style: normal; font-size: 18px; letter-spacing: 0; }
+@media (min-width: 1181px) { #dCardMain .k88b > .k91w { flex: 0 1 auto; min-height: 220px; } }

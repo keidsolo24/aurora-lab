@@ -38,7 +38,7 @@
       : '<div class="k91m"><span class="k91dt"></span><b>' + esc(m.t) + '</b><small>' + esc(L('milestone', 'milník')) + '</small></div>').join('') + (cur < 0 ? sect(L('Now', 'Teď'), '') : '');
     const msBtn = '<button class="k91ms" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(ms.length ? L('Edit milestones', 'Upravit milníky') : L('Add milestones', 'Přidat milníky')) + '</button>';
     const title = ms.length && cur >= 0 ? L('Path', 'Cesta') + ' · ' + ms[cur].t : L('Steps', 'Kroky') + (its.length ? ' · ' + done.length + ' / ' + its.length : '');
-    return { title, body: '<div class="k91pa">' + path + '</div>' + doneRow + msBtn, empty: !its.length };
+    return { title, body: '<div class="k91pa">' + path + '</div>' + doneRow + moms(c) + msBtn, empty: !its.length };
   }
 
   /* ---------- habit: today and the rhythm ---------- */
@@ -55,11 +55,13 @@
     const today = its.filter(i => occurs(i, d));
     const rows = (today.length ? today : its.filter(i => i.repeat).slice(0, 2)).map(i => '<div class="k91td"><button class="k91tt" data-a="openItem" data-id="' + i.id + '"><b>' + esc(i.t) + '</b><small>' + esc(isDone(i, d) ? L('done today', 'dnes hotovo') : (when(i, d) || L('today', 'dnes'))) + '</small></button>' + chk(i, d, c) + '</div>').join('')
       || (document.querySelector('#s-card .k7e, #dCardMain .k7e') ? '' : '<div class="k91em">' + esc(L('Nothing for today. Add how often, e.g. read 3× a week.', 'Dnes nic. Přidej, jak často, třeba číst 3× týdně.')) + '</div>');
+    const once = its.filter(i => !i.repeat && !i.done && !today.includes(i));
+    const tasks = once.length ? '<div class="k91sub"><span class="lab">' + esc(L('Tasks', 'Úkoly')) + ' · ' + once.length + '</span></div>' + once.map(i => '<div class="k91r"><button class="k91tt" data-a="openItem" data-id="' + i.id + '"><b>' + esc(i.t) + '</b><small>' + esc(when(i, d) || L('no day', 'bez dne')) + '</small></button>' + chk(i, i.date || d, c) + '</div>').join('') : '';
     const now = new Date(d + 'T12:00:00'), y = now.getFullYear(), m = now.getMonth();
     const pm = m ? m - 1 : 11, py = m ? y : y - 1;
     const inMonth = [...set].filter(x => x.slice(0, 7) === d.slice(0, 7)).length;
     const add = A3.addLine ? '<div class="k91add">' + A3.addLine(c, L('Add a habit, e.g. read 3× a week', 'Přidat návyk, např. číst 3× týdně')) + '</div>' : '';
-    return { title: L('Today', 'Dnes'), body: rows + '<div class="k91sub"><span class="lab">' + esc(L('Rhythm', 'Rytmus')) + '</span><small>' + inMonth + ' ' + esc(L('days this month', plural(inMonth, 'den tento měsíc', 'dny tento měsíc', 'dní tento měsíc'))) + '</small></div><div class="k91hms">' + heat(set, y, m, c) + heat(set, py, pm, c) + '</div>' + add, empty: !its.length };
+    return { title: L('Today', 'Dnes'), body: rows + tasks + add + '<div class="k91sub"><span class="lab">' + esc(L('Rhythm', 'Rytmus')) + '</span><small>' + inMonth + ' ' + esc(L('days this month', plural(inMonth, 'den tento měsíc', 'dny tento měsíc', 'dní tento měsíc'))) + '</small></div><div class="k91hms">' + heat(set, y, m, c) + heat(set, py, pm, c) + '</div>' + (c.sh ? '' : moms(c)), empty: !its.length };
   }
 
   /* ---------- monthly: tiles ---------- */
@@ -68,7 +70,7 @@
     const tiles = its.map(i => { const on = isDone(i, d); return '<button class="k91mt' + (on ? ' dn' : '') + '" style="--c:' + c.color + '" data-a="toggle" data-id="' + i.id + '" data-d="' + d + '" aria-pressed="' + on + '"><div class="k91mk"><b>' + esc(i.t) + '</b><span class="k91cm">✓</span></div><small>' + esc(on ? L('done', 'hotovo') : (when(i, d) || L('this month', 'tento měsíc'))) + '</small></button>'; }).join('');
     const n = its.filter(i => isDone(i, d)).length;
     const add = A3.addLine ? '<div class="k91add">' + A3.addLine(c, L('Add an item, e.g. Rent', 'Přidat položku, např. Nájem')) + '</div>' : '';
-    return { title: L('This month', 'Tento měsíc') + (its.length ? ' · ' + n + ' / ' + its.length : ''), body: (its.length ? '<div class="k91mo">' + tiles + '</div>' : '') + add, empty: !its.length };
+    return { title: L('This month', 'Tento měsíc') + (its.length ? ' · ' + n + ' / ' + its.length : ''), body: (its.length ? '<div class="k91mo">' + tiles + '</div>' : '') + add + moms(c), empty: !its.length };
   }
 
   /* ---------- data row on the phone ---------- */
@@ -81,9 +83,15 @@
     else if (c.type === 'month') { const its = cardItems(c.id); t2 = [L('This month', 'Tento měsíc'), its.filter(i => isDone(i, T())).length + '/' + its.length]; }
     else t2 = [L('Last 30 days', '30 dní'), st.last30 + '×'];
     t3 = [L('Moved', 'Přeneseno'), st.moved + '×'];
-    return '<div class="k91dr k91d"><div class="k91tl"><small>' + esc(L('When it goes well', 'Kdy ti to jde') + (st.n ? ' · ' + W[st.best] : '')) + '</small>' + bars + '</div><div class="k91tl"><small>' + esc(t2[0]) + '</small><b>' + esc(t2[1]) + '</b></div><div class="k91tl"><small>' + esc(t3[0]) + '</small><b>' + esc(t3[1]) + '</b></div></div>';
+    return '<div class="k91dr k91d"><div class="k91ti"><small>' + esc(L('When it goes well', 'Kdy ti to jde') + (st.n ? ' · ' + W[st.best] : '')) + '</small>' + bars + '</div><div class="k91ti"><small>' + esc(t2[0]) + '</small><b>' + esc(t2[1]) + '</b></div><div class="k91ti"><small>' + esc(t3[0]) + '</small><b>' + esc(t3[1]) + '</b></div></div>';
   }
 
+  /* moments that belong to the card: shown in the middle whenever there are some */
+  function moms(c) {
+    let n = 0; try { n = cardMoments(c.id).length; } catch (e) {}
+    if (!n || !A3.momGrid) return '';
+    return '<div class="k91sub"><span class="lab">' + esc(t('moments')) + ' · ' + n + '</span></div><div class="k91mm"><div class="a3mog">' + A3.momGrid(c, 6) + '</div></div>';
+  }
   const mid = c => c.type === 'habit' ? habit(c) : c.type === 'month' ? monthly(c) : project(c);
   const widget = (c, m, hold) => '<div class="k91w" style="--c:' + c.color + '"><div class="k91h"><span class="lab">' + esc(m.title) + '</span><span class="k91hr">' + (hold ? '<button class="k91o" data-a="k91Orb" aria-label="' + esc(L('Aurora has an idea', 'Aurora má nápad')) + '"></button>' : '') + '</span></div><div class="k91wb">' + m.body + '</div></div>';
 
@@ -113,6 +121,7 @@
     box.addEventListener('click', e => { if (e.target.closest('[data-a]')) setTimeout(closePop, 0); });
   };
   function closePop() { const p = document.getElementById('k91pop'); if (!p) return; const box = p.querySelector('.k91pb'), hold = p._hold; if (hold && hold.isConnected) [...box.children].slice(1).forEach(n => hold.appendChild(n)); p.remove(); }
+  ACT.k91More = el => { V.k91more = V.k91more === el.dataset.id ? null : el.dataset.id; try { render(); } catch (e) {} };
   ACT.k91Done = el => { V.k91done = V.k91done === el.dataset.id ? null : el.dataset.id; try { if (isDesk()) deskRender(); else render(); } catch (e) {} };
 
   /* ---------- lay the card out ---------- */
@@ -134,7 +143,7 @@
     card.insertAdjacentHTML('beforeend', widget(c, m, false) + dataRow(c));
     const wb = card.querySelector('.k91wb');
     const more = document.createElement('div'); more.className = 'k91more';
-    if ([...bg.querySelectorAll(':scope > .a3bk[data-bk]')].some(b => !b.classList.contains('k91x') && b.offsetHeight !== 0 && b.textContent.trim())) { more.innerHTML = '<span class="lab">' + esc(L('More in this card', 'Víc v kartě')) + '</span>'; more.appendChild(bg); }
+    if ([...bg.querySelectorAll(':scope > .a3bk[data-bk]')].some(b => !b.classList.contains('k91x') && b.offsetHeight !== 0 && b.textContent.trim())) { const open = V.k91more === c.id || !!c.sh; more.classList.toggle('shut', !open); more.innerHTML = '<button class="k91mb" data-a="k91More" data-id="' + c.id + '"><span>' + esc(L('More in this card', 'Víc v kartě')) + '</span><i>' + (open ? '−' : '+') + '</i></button>'; more.appendChild(bg); }
     else more.appendChild(bg);
     card.querySelectorAll(':scope > .p7lnks, :scope > .k88lk').forEach(e => more.appendChild(e));
     wb.appendChild(more);
@@ -163,7 +172,8 @@
   /* a signature of what the middle shows: rebuild only when it changes */
   function sig(c) {
     const its = cardItems(c.id), d = T();
-    return [c.id, c.type, lang(), V.k91done === c.id ? 1 : 0, JSON.stringify(c.ms || []), its.map(i => i.id + (isDone(i, i.repeat ? d : (i.date || d)) ? 1 : 0) + (i.date || '') + (i.time || '') + i.t).join('|'), d].join('~');
+    let mm = ''; try { mm = cardMoments(c.id).map(m => m.id).join(); } catch (e) {}
+    return [c.id, c.type, lang(), mm, V.k91more === c.id ? 1 : 0, V.k91done === c.id ? 1 : 0, JSON.stringify(c.ms || []), its.map(i => i.id + (isDone(i, i.repeat ? d : (i.date || d)) ? 1 : 0) + (i.date || '') + (i.time || '') + i.t).join('|'), d].join('~');
   }
   /* pages: Board and Plan keep their hints behind the orb too (Home stays as it is) */
   function pages() {
