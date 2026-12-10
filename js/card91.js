@@ -50,6 +50,26 @@
     for (let k = 1; k <= n; k++) { const dd = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(k).padStart(2, '0'); h += '<i class="' + (set.has(dd) ? 'on' : '') + (dd === today ? ' td' : '') + (dd > today ? ' fu' : '') + '"' + (set.has(dd) ? ' style="background:' + c.color + '"' : '') + '></i>'; }
     return h + '</div></div>';
   }
+  /* a shared card: who has it today (a filled circle = done), the week side by side, the streak you hold together */
+  function shared(c) {
+    try {
+      if (!c.sh || typeof chOfCard !== 'function' || typeof members !== 'function') return null;
+      const mem = members(chOfCard(c)); if (mem.length < 2) return null;
+      const d = T(), ws = weekDays(d), g = goalOf(c);
+      const setOf = m => m.me ? cardDaySet(c.id) : (typeof memberDaySet === 'function' ? memberDaySet(c.id, m.id) : new Set());
+      const P = mem.slice(0, 5).map(m => ({ m, set: setOf(m) })); P.sort((a, b) => (b.m.me ? 1 : 0) - (a.m.me ? 1 : 0));
+      const nm = m => m.me ? L('You', 'Ty') : (m.name || '?').split(' ')[0];
+      const people = '<div class="k91pp">' + P.map(({ m, set }) => { const ok = set.has(d); return '<div class="k91pr">' + avHTML(m, 30) + '<div><b>' + esc(nm(m)) + '</b><small>' + esc(ok ? L('done today', 'dnes hotovo') : L('not yet today', 'dnes ještě ne')) + '</small></div><span class="k91pc' + (ok ? ' dn' : '') + '" role="img" aria-label="' + esc(ok ? L('done', 'hotovo') : L('waiting', 'čeká')) + '">' + (ok ? '✓' : '') + '</span></div>'; }).join('') + '</div>';
+      const all = P.every(x => x.set.has(d));
+      let st = 0; for (let w = 1; w <= 26; w++) { const s0 = addD(weekStart(d), -7 * w); if (P.every(x => [0, 1, 2, 3, 4, 5, 6].filter(k => x.set.has(addD(s0, k))).length >= g)) st++; else break; }
+      const cnt = P.map(x => ws.filter(y => x.set.has(y)).length); if (cnt.every(n => n >= g)) st++;
+      const duo = '<div class="k91duo"><span></span>' + WD().map(x => '<em>' + x + '</em>').join('') + P.map(({ m, set }) => avHTML(m, 24) + ws.map(y => '<i class="' + (set.has(y) ? 'on' : '') + (y === d ? ' td' : '') + (y > d ? ' fu' : '') + '"' + (set.has(y) ? ' style="background:' + (m.color || c.color) + '"' : '') + '>' + (set.has(y) ? '✓' : '') + '</i>').join('')).join('') + '</div>';
+      const week = '<div class="k91sub"><span class="lab">' + esc(L('This week together', 'Tento týden spolu')) + '</span><small>' + cnt.reduce((a, b) => a + b, 0) + ' ' + L('of', 'z') + ' ' + g * P.length + '</small></div>' + duo
+        + '<div class="k91sk"><b>' + st + '</b><small>' + esc(L(st === 1 ? 'week in a row' : 'weeks in a row', plural(st, 'týden v řadě', 'týdny v řadě', 'týdnů v řadě'))) + '<br>' + esc(L('holds when you all make it', P.length > 2 ? 'drží, když to dáte všichni' : 'drží, když to dáte oba')) + '</small></div>';
+      return { people, week, both: all ? '<div class="k91both">' + esc(L('Today you all have it. The streak holds.', P.length > 2 ? 'Dnes to máte všichni. Série drží.' : 'Dnes to máte oba. Série drží.')) + '</div>' : '', P, cnt, g, nm };
+    } catch (e) { return null; }
+  }
+  ACT.k91People = el => { const c = cardById((el && el.dataset.id) || V.card); if (!c || typeof spoluPeople !== 'function') return; openSheet({ title: L('People', 'Lidé'), cls: 'r7sheet k91psh', body: spoluPeople(c) }); };
   function habit(c) {
     const d = T(), its = cardItems(c.id), set = habitDays(c);
     const today = its.filter(i => occurs(i, d));
@@ -61,7 +81,8 @@
     const pm = m ? m - 1 : 11, py = m ? y : y - 1;
     const inMonth = [...set].filter(x => x.slice(0, 7) === d.slice(0, 7)).length;
     const add = A3.addLine ? '<div class="k91add">' + A3.addLine(c, L('Add a habit, e.g. read 3× a week', 'Přidat návyk, např. číst 3× týdně')) + '</div>' : '';
-    return { title: L('Today', 'Dnes'), body: rows + tasks + add + '<div class="k91sub"><span class="lab">' + esc(L('Rhythm', 'Rytmus')) + '</span><small>' + inMonth + ' ' + esc(L('days this month', plural(inMonth, 'den tento měsíc', 'dny tento měsíc', 'dní tento měsíc'))) + '</small></div><div class="k91hms">' + heat(set, y, m, c) + heat(set, py, pm, c) + '</div>' + (c.sh ? '' : moms(c)), empty: !its.length };
+    const sh = shared(c);
+    return { title: L('Today', 'Dnes'), body: rows + (sh ? sh.people + sh.both : '') + tasks + add + (sh ? sh.week : '') + '<div class="k91sub"><span class="lab">' + esc(L('Rhythm', 'Rytmus')) + '</span><small>' + inMonth + ' ' + esc(L('days this month', plural(inMonth, 'den tento měsíc', 'dny tento měsíc', 'dní tento měsíc'))) + '</small></div><div class="k91hms">' + heat(set, y, m, c) + heat(set, py, pm, c) + '</div>' + (c.sh ? '' : moms(c)), empty: !its.length };
   }
 
   /* ---------- monthly: tiles ---------- */
@@ -83,6 +104,8 @@
     else if (c.type === 'month') { const its = cardItems(c.id); t2 = [L('This month', 'Tento měsíc'), its.filter(i => isDone(i, T())).length + '/' + its.length]; }
     else t2 = [L('Last 30 days', '30 dní'), st.last30 + '×'];
     t3 = [L('Moved', 'Přeneseno'), st.moved + '×'];
+    const sh = c.type === 'habit' ? shared(c) : null;
+    if (sh) { t2 = [sh.nm(sh.P[0].m), sh.cnt[0] + '/' + sh.g]; t3 = [sh.nm(sh.P[1].m), sh.cnt[1] + '/' + sh.g]; }
     return '<div class="k91dr k91d"><div class="k91ti"><small>' + esc(L('When it goes well', 'Kdy ti to jde') + (st.n ? ' · ' + W[st.best] : '')) + '</small>' + bars + '</div><div class="k91ti"><small>' + esc(t2[0]) + '</small><b>' + esc(t2[1]) + '</b></div><div class="k91ti"><small>' + esc(t3[0]) + '</small><b>' + esc(t3[1]) + '</b></div></div>';
   }
 
@@ -143,12 +166,13 @@
     card.insertAdjacentHTML('beforeend', widget(c, m, false) + dataRow(c));
     const wb = card.querySelector('.k91wb');
     const more = document.createElement('div'); more.className = 'k91more';
-    if ([...bg.querySelectorAll(':scope > .a3bk[data-bk]')].some(b => !b.classList.contains('k91x') && b.offsetHeight !== 0 && b.textContent.trim())) { const open = V.k91more === c.id || !!c.sh; more.classList.toggle('shut', !open); more.innerHTML = '<button class="k91mb" data-a="k91More" data-id="' + c.id + '"><span>' + esc(L('More in this card', 'Víc v kartě')) + '</span><i>' + (open ? '−' : '+') + '</i></button>'; more.appendChild(bg); }
+    if ([...bg.querySelectorAll(':scope > .a3bk[data-bk]')].some(b => !b.classList.contains('k91x') && b.offsetHeight !== 0 && b.textContent.trim())) { const open = V.k91more === c.id; more.classList.toggle('shut', !open); more.innerHTML = '<button class="k91mb" data-a="k91More" data-id="' + c.id + '"><span>' + esc(L('More in this card', 'Víc v kartě')) + '</span><i>' + (open ? '−' : '+') + '</i></button>'; more.appendChild(bg); }
     else more.appendChild(bg);
     card.querySelectorAll(':scope > .p7lnks, :scope > .k88lk').forEach(e => more.appendChild(e));
     wb.appendChild(more);
     const guide = card.querySelector(':scope > .k7e'); if (guide) wb.insertBefore(guide, wb.firstChild);
     try { A3.bindAdd && A3.bindAdd(card); } catch (e) {}
+    if (c.sh) card.querySelectorAll('.a3cti .pavs, .v-tn .pavs').forEach(p => { p.dataset.a = 'k91People'; p.dataset.id = c.id; p.setAttribute('role', 'button'); p.setAttribute('aria-label', L('People in this card', 'Lidé v kartě')); p.classList.add('k91pb2'); });
     tuck(card, card.querySelector('.k91w .k91hr'));
     wb.scrollTop = keepY;
   }
@@ -172,7 +196,7 @@
   /* a signature of what the middle shows: rebuild only when it changes */
   function sig(c) {
     const its = cardItems(c.id), d = T();
-    let mm = ''; try { mm = cardMoments(c.id).map(m => m.id).join(); } catch (e) {}
+    let mm = ''; try { mm = cardMoments(c.id).map(m => m.id).join(); const sh = c.type === 'habit' ? shared(c) : null; if (sh) mm += '|' + sh.P.map(x => x.m.id + x.set.size).join(); } catch (e) {}
     return [c.id, c.type, lang(), mm, V.k91more === c.id ? 1 : 0, V.k91done === c.id ? 1 : 0, JSON.stringify(c.ms || []), its.map(i => i.id + (isDone(i, i.repeat ? d : (i.date || d)) ? 1 : 0) + (i.date || '') + (i.time || '') + i.t).join('|'), d].join('~');
   }
   /* pages: Board and Plan keep their hints behind the orb too (Home stays as it is) */
