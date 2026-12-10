@@ -23,11 +23,11 @@ async def main():
             await pg.goto('http://127.0.0.1:8798/index.html?ns=%s'%ns); await pg.wait_for_timeout(3500)
             r=await pg.evaluate("()=>[document.body.classList.contains('k88'),S.b7look,S.k88]"); print(view,'existing',r)
             if r!=[True,'calm',1]: bad.append('existing '+view)
-            # the user picks Colour: it must stay after a reload
-            await pg.evaluate("()=>{ACT.b7Look({dataset:{k:'color'}})}"); await pg.wait_for_timeout(900)
+            # an old saved choice never brings the old look back
+            await pg.evaluate("()=>{S.b7look='color'; save()}"); await pg.wait_for_timeout(900)
             await pg.goto('http://127.0.0.1:8798/index.html?ns=%s'%ns); await pg.wait_for_timeout(3500)
-            r=await pg.evaluate("()=>[document.body.classList.contains('k88'),S.b7look,S.k88]"); print(view,'chose colour',r)
-            if r!=[False,'color',1]: bad.append('colour kept '+view)
+            r=await pg.evaluate("()=>[document.body.classList.contains('k88'),S.b7look,S.k88]"); print(view,'old choice',r)
+            if r!=[True,'calm',1]: bad.append('one look '+view)
             await pg.evaluate("()=>{ACT.b7Look({dataset:{k:'calm'}})}"); await pg.wait_for_timeout(600)
             await pg.screenshot(path='/tmp/boot-%s.png'%view)
             print('ERR',errs); 

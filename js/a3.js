@@ -285,8 +285,8 @@
   const CALM = () => !!S && S.b7look === 'calm';
   const lookName = () => CALM() ? L('Calm', 'Klidný') : BL7() ? L('Colour', 'Barevný') : 'Liquid';
   const lookSeg = () => '<div class="a2-seg">' + [['calm', L('Calm', 'Klidný')], ['color', L('Colour', 'Barevný')], ['glass', 'Liquid']].map(([k, l]) => '<button class="' + ((k === 'calm' ? CALM() : k === 'glass' ? !BL7() : BL7() && !CALM()) ? 'on' : '') + '" data-a="b7Look" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
-  /* the Calm look becomes the default once, as soon as the data are loaded; Colour and Liquid stay one tap away in Appearance */
-  const calmSync = () => { try { if (S && S.cards && !S.k88) { S.k88 = 1; S.b7look = 'calm'; try { save(); } catch (e) {} } document.body.classList.toggle('k88', CALM()); const tc = document.querySelector('meta[name=theme-color]'); if (tc && CALM()) tc.content = S.mode === 'light' ? '#f3efe6' : '#0f1519'; } catch (e) {} };
+  /* v2089 · there is one look now: the calm one. It is not a choice; whatever was saved before is set to it as soon as the data are loaded. */
+  const calmSync = () => { try { if (S && S.cards && S.b7look !== 'calm') { S.k88 = 1; S.b7look = 'calm'; try { save(); } catch (e) {} } document.body.classList.toggle('k88', CALM()); const tc = document.querySelector('meta[name=theme-color]'); if (tc && CALM()) tc.content = S.mode === 'light' ? '#f3efe6' : '#0f1519'; } catch (e) {} };
   const B7 = { pink: '#e46e9b', teal: '#2fb5a8', violet: '#7b5cf0', orange: '#f2a33c', blue: '#4f7df0', moss: '#6f8a7e' };
   const b7bar = (f, extra, key) => '<div class="b7th"><i' + (key ? ' data-b7w="' + Math.round(Math.min(1, f || 0) * 100) + '" data-b7k="' + key + '"' : ' class="a2-grow"') + ' style="width:' + Math.round(Math.min(1, f || 0) * 100) + '%"></i>' + (extra ? '<em style="width:' + Math.min(100, 12 + extra * 14) + '%"></em>' : '') + '</div>';
   const b7m = d => window.R71 ? R71.measure(d) : { plan: 0, done: 0, f: 0, extra: 0 };
@@ -351,6 +351,8 @@
     const ps = projectStats(c.id); const n = Math.min(big ? 10 : 8, ps.total); if (!n) return ''; const on = ps.total ? Math.round(ps.done / ps.total * n) : 0;
     return '<div class="' + (big ? 'a3sg2' : 'a3sg') + '">' + Array.from({ length: n }, (_, k) => '<span style="background:' + (k < on ? c.color : 'rgba(var(--wr),.14)') + '"></span>').join('') + '</div>';
   }
+  const FOLC = '#7d62e6', TEAMC = () => S.cards.filter(c => c.team && !c.serOld);
+  ACT.k88Team = () => { V.deckFilter = 'team'; V.deckIdx = 0; try { haptic(); } catch (e) {} if (desk()) deskRender(); else render(); };
   function spaceList() {
     let ord = []; try { ord = JSON.parse(localStorage.getItem('spOrder') || '[]') || []; } catch (e) {}
     const pos = k => { const i = ord.indexOf(k); return i < 0 ? 1e6 : i; };
@@ -358,6 +360,8 @@
     const ks = f === 'all' || f === 'project' ? keiroCards().map((k, i) => ({ k, key: 'k:' + k.k, i })) : [];
     const cs_ = filteredCards().map((c, i) => ({ c, key: 'c:' + c.id, i: 100 + i }));
     if (S.studioOn && (f === 'all' || f === 'project')) ks.push({ s: true, key: 's:studio', i: 50 });
+    /* v2089 · the team is a folder: one card in Spaces, its cards inside */
+    if (f === 'all' && S.cards.some(c => c.team && !c.serOld)) ks.push({ f: true, key: 'f:team', i: 60 });
     return ks.concat(cs_).sort((a, b) => pos(a.key) - pos(b.key) || a.i - b.i);
   }
   function spacePhoneCard(x, i) {
@@ -381,7 +385,7 @@
   }
   function spacesSeg(act) {
     const f = V.deckFilter || 'all'; const n = S.cards.length + (f === 'all' ? keiroCards().length : 0);
-    return '<div class="a2-seg">' + [['all', t('all') + ' · ' + (S.cards.filter(c => !c.serOld).length + keiroCards().length + (S.studioOn ? 1 : 0))], ['habit', t('habits')], ['project', t('projects')]].map(([k, l]) => '<button class="' + (f === k ? 'on' : '') + '" data-a="' + act + '" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
+    return '<div class="a2-seg">' + [['all', t('all') + ' · ' + (S.cards.filter(c => !c.serOld && !c.team).length + keiroCards().length + (S.studioOn ? 1 : 0))], ['habit', t('habits')], ['project', t('projects')]].concat(S.cards.some(c => c.team) ? [['team', L('Team', 'Tým') + ' · ' + S.cards.filter(c => c.team && !c.serOld).length]] : []).map(([k, l]) => '<button class="' + (f === k ? 'on' : '') + '" data-a="' + act + '" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
   }
   /* phone: our swipe deck, one tall card per space, in the canvas look */
   function spacesPhone() {
@@ -397,6 +401,7 @@
   function urg(x) {
     try {
       if (x.s) { const f = studioFacts(); return f.ready.length ? 0 : f.busy.length || f.ups.length ? 1 : 2; }
+      if (x.f) return 2;
       if (x.k) { const fa = keiroFacts(x.k); return fa.send || fa.rv ? 0 : 2; }
       const c = x.c, d = T();
       if (c.type === 'month' && monthDone(c)) return 3;
@@ -411,6 +416,7 @@
   function walletCard(x, r) {
     const tag = '<span class="a3wbg">' + esc(URG()[r]) + '</span>';
     const nxl = (txt, w) => '<div class="a3wnx"><span class="a2-lab">' + esc(t('nextStep')) + '</span><span>' + esc(txt) + (w ? ' · ' + esc(w) : '') + '</span></div>';
+    if (x.f) { const tc = TEAMC(); return '<div class="a3wc u' + r + '" style="--c:' + FOLC + '" data-a="k88Team"><div class="a3wch"><b>' + esc(L('Team', 'Tým')) + '</b><span class="a2-num">' + tc.length + '</span></div><div class="a3wcb"><span class="a3wbg">' + esc(L('Folder', 'Složka')) + '</span><b class="a2-d a3wbig">' + tc.length + ' <small>' + esc(L(tc.length === 1 ? 'card inside' : 'cards inside', plural(tc.length, 'karta uvnitř', 'karty uvnitř', 'karet uvnitř'))) + '</small></b>' + '<div class="k88fo">' + tc.slice(0, 8).map(c => '<span><i style="background:' + c.color + '"></i>' + esc(c.name) + '</span>').join('') + '</div>' + '</div></div>'; }
     if (x.s) { const f = studioFacts();
       return '<div class="a3wc u' + r + '" style="--c:' + STC + '" data-a="a3StOpen"><div class="a3wch"><b>Aurora Studio</b><span class="a2-num">' + f.left + '/' + f.daily + '</span></div><div class="a3wcb">' + tag + '<b class="a2-d a3wbig">' + (f.ups.length + f.busy.length) + ' <small>' + esc(L('in progress', 'rozpracováno')) + '</small></b>' + nxl(studioNext(f)) + '</div></div>'; }
     if (x.k) { const k = x.k, fa = keiroFacts(k);
@@ -476,7 +482,7 @@
     let raf = 0; d.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const mid = d.scrollLeft + d.clientWidth / 2; let best = 0, bd = 1e9; [...d.children].forEach((c, k) => { const dd = Math.abs(c.offsetLeft + c.clientWidth / 2 - mid); if (dd < bd) { bd = dd; best = k; } }); if (best !== V.deckIdx) { V.deckIdx = best; dots && [...dots.children].forEach((x, k) => x.classList.toggle('on', k === best)); } }); }, { passive: true });
   }
   function spaceDeskCard(x, i) {
-    const col = x.s ? STC : x.k ? x.k.color : x.c.color; let h = spaceDeskCard0(x, i);
+    const col = x.f ? FOLC : x.s ? STC : x.k ? x.k.color : x.c.color; let h = spaceDeskCard0(x, i);
     if (!col || h.indexOf('a3dc"') < 0) return h;
     h = h.split(col).join('#fff').split('--c:#fff').join('--c:' + col).split('rgba(var(--wr),.12)').join('rgba(255,255,255,.24)').split('rgba(var(--wr),.14)').join('rgba(255,255,255,.24)');
     const img = x.c && x.c.bgImg ? ' img" style="--img:url(' + x.c.bgImg + ');' : null;
@@ -484,6 +490,7 @@
     return h;
   }
   function spaceDeskCard0(x, i) {
+    if (x.f) { const tc = TEAMC(); return '<div class="a2-glass a2-tint a2-in a3dc" role="button" style="--i:' + i + ';--c:' + FOLC + '" data-a="k88Team"><div class="a3dch">' + kick(L('Folder', 'Složka') + ' · ' + tc.length, FOLC) + '</div><div class="a3dcn"><b class="a2-d">' + esc(L('Team', 'Tým')) + '</b></div>' + '<div class="k88fo">' + tc.slice(0, 8).map(c => '<span><i style="background:' + c.color + '"></i>' + esc(c.name) + '</span>').join('') + '</div>' + '</div>'; }
     if (x.s) return studioPhoneCard(i);
     const nxt = (lab, txt, w, col) => '<div class="a3nxs"><span class="a2-lab" style="color:color-mix(in oklab,' + col + ' 55%,var(--mw))">' + esc(lab) + '</span><span>' + esc(txt) + (w ? ' <span class="a2-t2">· ' + esc(w) + '</span>' : '') + '</span></div>';
     if (x.k) { const k = x.k, fa = keiroFacts(k);
@@ -1030,7 +1037,7 @@
   ACT.a3Motion = el => { if (ACT.a2Motion) ACT.a2Motion(el); else { S.a2motion = el.dataset.k; save(); } renderSettings(); };
   ACT.a3Wall = el => { const k = el.dataset.k; if (k === 'photo') { const again = S.a3wall === 'photo'; S.a3wall = 'photo'; save(); if (!S.wallKey || again) { $('#wallIn').click(); return; } S.wall = 'photo'; applyLook(); wall(); renderSettings(); return; } S.a3wall = k; if (S.wall === 'photo') S.wall = 'aurora'; save(); applyLook(); wall(); renderSettings(); };
   ACT.a3Still = () => { S.a3still = !S.a3still; save(); wall(); renderSettings(); };
-  ACT.b7Look = el => { S.b7look = el.dataset.k; save(); haptic(); calmSync(); try { renderSettings(); } catch (e) {} try { if (desk()) deskRender(); else render(); } catch (e) {} };
+  ACT.b7Look = el => { S.b7look = 'calm'; save(); haptic(); calmSync(); try { renderSettings(); } catch (e) {} try { if (desk()) deskRender(); else render(); } catch (e) {} };
   ACT.b7Addons = () => { if (window.P5) P5.addOns(); };
   ACT.none = () => {};
   ACT.a3Set = el => { V.a3set = el.dataset.k; V.settingsPage = 'main'; renderSettings(); };
@@ -1043,7 +1050,6 @@
   function lookRows(isDesk) {
     const wk = wallKey(); const w = WL.find(x => x[0] === wk);
     if (!isDesk) return srow2('lookPage', '<span class="a3wsw" style="background:' + (w ? w[2] : 'url(' + (S.wallKey ? mediaNow(S.wallKey) : 'wall.jpg') + ') center/cover') + '"></span><span class="a3srt">' + esc(t('appearance')) + '<small class="a2-t2">' + esc((S.mode === 'light' ? L('Light', 'Světlý') : L('Dark', 'Tmavý')) + ' · ' + (w ? w[1] : L('Photo', 'Fotka'))) + '</small></span>', chev)
-      + '<div class="a3sr col"><span class="a3srl">' + esc(L('Look of the app', 'Vzhled appky')) + '</span>' + lookSeg() + '</div>'
       + '<div class="a3sr col"><span class="a3srl">' + esc(L('Motion', 'Pohyb')) + '</span>' + motionSeg() + '</div>';
     return lookPanel();
   }
@@ -1053,10 +1059,12 @@
       + '<button class="a3wt" data-a="a3Wall" data-k="photo"><span class="a2-pop" style="--i:4;' + (S.wallKey ? 'background:url(' + mediaNow(S.wallKey) + ') center/cover' : 'background:rgba(var(--wr),.08)') + (wk === 'photo' ? ';box-shadow:0 0 0 3px var(--cream)' : '') + '">' + (S.wallKey ? '' : ico('plus', 20, 1.8)) + '</span><span class="' + (wk === 'photo' ? '' : 'a2-t2') + '">' + esc(L('Your photo', 'Vlastní fotka')) + '</span></button>';
     const bl = S.blur ?? 12, bk = bl <= 4 ? 0 : bl <= 24 ? 12 : 40;
     const blurRow = wk === 'photo' ? '<div class="a2-well a3lw"><div><b>' + esc(L('Photo blur', 'Rozmazání fotky')) + '</b></div><div class="a2-seg">' + [[0, L('Sharp', 'Ostré')], [12, L('Soft', 'Jemné')], [40, L('Strong', 'Silné')]].map(([k, l]) => '<button class="' + (bk === k ? 'on' : '') + '" data-a="a3Blur" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div></div>' : '';
-    return (CALM() ? '' : '<div class="a3lk"><span class="a2-lab">' + esc(t('wallpaper')) + '</span><div class="a3wts">' + tiles + '</div></div>' + blurRow)
+    const ph = wk === 'photo' && !!S.wallKey;
+    const ctiles = '<button class="a3wt" data-a="a3Wall" data-k="clean"><span class="a2-pop k88cl" style="--i:0' + (!ph ? ';box-shadow:0 0 0 3px var(--cream)' : '') + '"></span><span class="' + (!ph ? '' : 'a2-t2') + '">' + esc(L('Clean', 'Čisté')) + '</span></button>'
+      + '<button class="a3wt" data-a="a3Wall" data-k="photo"><span class="a2-pop" style="--i:1;' + (S.wallKey ? 'background:url(' + mediaNow(S.wallKey) + ') center/cover' : 'background:rgba(var(--wr),.08)') + (ph ? ';box-shadow:0 0 0 3px var(--cream)' : '') + '">' + (S.wallKey ? '' : ico('plus', 20, 1.8)) + '</span><span class="' + (ph ? '' : 'a2-t2') + '">' + esc(L('Your photo', 'Vlastní fotka')) + '</span></button>';
+    return (CALM() ? '<div class="a3lk"><span class="a2-lab">' + esc(L('Background', 'Pozadí')) + '</span><div class="a3wts">' + ctiles + '</div></div>' + blurRow : '<div class="a3lk"><span class="a2-lab">' + esc(t('wallpaper')) + '</span><div class="a3wts">' + tiles + '</div></div>' + blurRow)
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Motion', 'Pohyb')) + '</b></div>' + motionSeg() + '</div>'
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Mode', 'Režim')) + '</b></div><div class="a2-seg"><button class="' + (S.mode !== 'light' ? 'on' : '') + '" data-a="setMode" data-k="dark">' + esc(L('Dark', 'Tmavý')) + '</button><button class="' + (S.mode === 'light' ? 'on' : '') + '" data-a="setMode" data-k="light">' + esc(L('Light', 'Světlý')) + '</button></div></div>'
-      + '<div class="a2-well a3lw"><div><b>' + esc(L('Look of the app', 'Vzhled appky')) + '</b></div>' + lookSeg() + '</div>'
       + (CALM() ? '' : '<button class="a2-well a3lw" data-a="a3Still"><div><b>' + esc(L('Living wallpaper', 'Živá tapeta')) + '</b></div>' + tg(!S.a3still) + '</button>'
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Grain', 'Zrno')) + '</b></div><input type="range" class="a3rng" id="a3grain" min="0" max="0.4" step="0.02" value="' + grain + '" aria-label="' + esc(L('Grain', 'Zrno')) + '"></div>') + orbPanel();
   }
@@ -1078,7 +1086,7 @@
     const g = setGroups(); let h = '<div class="a2 a3p a3setp">' + '<div class="a3hd a2-in" style="--i:0;justify-content:flex-start;gap:14px;padding:0 4px"><button class="a2-icon" data-a="closeSettings" aria-label="' + esc(L('Back', 'Zpět')) + '">' + ico('back', 20, 2.2) + '</button><b class="a2-d" style="font-size:40px">' + esc(t('settings')) + '</b></div>' + accRow(false);
     if (!BL7()) { g.forEach(([k, lab, rows], i) => { h += (k === 'ai' ? '<span class="a3sl2" style="height:6px"></span>' : '<span class="a2-lab a3sl2">' + esc(lab) + '</span>') + '<div class="a2-glass a2-in a3grp' + (k === 'ai' ? ' k7aig' : '') + '" style="--i:' + (2 + i) + '">' + (k === 'look' ? lookRows(false) : rows) + '</div>'; });
       return h + '<button class="a2-in a3foot" style="--i:8" data-a="a3LabPage">Aurora 2.0 · Lab ' + esc(L('tools', 'nástroje')) + ' ›</button></div>'; }
-    h += '<div class="a2-in b7g4 b7set" style="--i:2">' + b7tile(B7.pink, t('appearance'), lookName(), L('tap to switch', 'ťukni a přepni'), 'lookPage')
+    h += '<div class="a2-in b7g4 b7set" style="--i:2">' + b7tile(B7.pink, t('appearance'), S.mode === 'light' ? L('Light', 'Světlý') : L('Dark', 'Tmavý'), L('mode, motion, orb', 'režim, pohyb, orb'), 'lookPage')
       + b7tile(B7.teal, L('Reminders', 'Připomínky'), S.push && S.push.on ? L('On', 'Zap') : L('Off', 'Vyp'), '', 'notifPage')
       + b7tile(B7.orange, L('Sunday', 'Neděle'), S.weekly !== false ? L('On', 'Zap') : L('Off', 'Vyp'), L('your week', 'tvůj týden'), 'toggleWeekly')
       + b7tile(B7.blue, 'Add-ons', S.cards.filter(c => c.src).length + (KX() && KX().C.on ? 1 : 0), L('connected', 'napojeno'), 'b7Addons') + '</div>';

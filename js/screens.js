@@ -139,7 +139,7 @@ ACT.homeDone = el => {
 ACT.nudgeAdd = el => { const c = cardById(el.dataset.id); if (!c) return; S.items.push({ id: uid(), t: '10 min · ' + c.name, card: c.id, date: T(), created: T() }); save(); render(); toast(esc(t('planned', t('today')))); };
 
 /* ---------------- SPACES ---------------- */
-function filteredCards() { return S.cards.filter(c => !c.serOld).filter(c => V.deckFilter === 'all' || (V.deckFilter === 'shared' ? !!c.sh : V.deckFilter === 'habit' ? c.type === 'habit' : c.type === 'project')); }
+function filteredCards() { /* v2089: the team has its own section, so the everyday list stays short */ if (V.deckFilter === 'team') return S.cards.filter(c => !c.serOld && c.team); return S.cards.filter(c => !c.serOld && !c.team).filter(c => V.deckFilter === 'all' || (V.deckFilter === 'shared' ? !!c.sh : V.deckFilter === 'habit' ? c.type === 'habit' : c.type === 'project')); }
 function deckCardHTML(c, idx, total) {
   const d = T();
   let ring, ringTx, sub, nextHTML, rows = '';

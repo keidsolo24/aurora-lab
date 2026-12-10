@@ -5,7 +5,8 @@
 body.k88 { --k-bg: rgb(15 21 25); --k-pan: rgb(255 255 255 / .06); --k-pan2: rgb(255 255 255 / .1); --k-hair: rgb(255 255 255 / .09); --k-sheet: rgb(26 35 42); --k-bar: rgb(21 28 33); }
 body.k88.lightui { --k-bg: rgb(243 239 230); --k-pan: rgb(255 255 255 / .78); --k-pan2: rgb(27 34 40 / .1); --k-hair: rgb(27 34 40 / .1); --k-sheet: rgb(255 255 255); --k-bar: rgb(250 247 241); }
 body.k88 #bg { background: var(--k-bg) !important; }
-body.k88 #bg > * { display: none !important; }
+body.k88:not(.a3photo) #bg > * { display: none !important; }
+body.k88.a3photo #bg > *:not(#wallImg):not(#wallDim) { display: none !important; }
 body.k88 { background-color: var(--k-bg); }
 
 /* ---- panels: flat, no glass, no shine ---- */
@@ -171,3 +172,41 @@ body.lightui .k88m3 .k88t b.up { color: rgb(22 140 88); }
 #sheet .k88rs .k88r + .k88r { margin-top: 8px; }
 #s-card .a3card > .a3cti .k88sp button.on { color: rgb(27 34 40) !important; }
 body.k88.lightui #sheet, body.a3.k88.lightui #sheet.frost { background: var(--k-sheet) !important; }
+
+/* ---- v2089 · the card on the computer, tightened: the panel always fills the window (also when the desk is zoomed),
+   steps and data scroll together beside it, the bar below is solid so nothing shows through ---- */
+.a3top .a3tr { border-top: 0 !important; }
+body.k88card #desk #dCardMain, body.k88card #desk #dCardMain.k88nod, body.k88card #desk #dCardMain.k88mir { grid-template-columns: minmax(300px, .82fr) minmax(0, 3.3fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; align-items: stretch; }
+#dCardMain .k88a { position: relative; top: auto; height: auto; min-height: 0; align-self: stretch; overflow-y: auto; scrollbar-width: none; padding: 26px 28px 32px; }
+#dCardMain .k88a::-webkit-scrollbar { display: none; }
+#dCardMain .k88a .a3ctit > b.lg { font-size: 34px !important; line-height: 1.04 !important; }
+#dCardMain .k88z { display: grid !important; grid-column: 2; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 0 !important; margin: 0 !important; min-height: 0; height: 100%; overflow-y: auto; align-items: stretch; }
+#dCardMain.k88nod .k88z { grid-template-columns: minmax(0, 1fr); }
+#dCardMain.k88mir .k88z { display: none !important; }
+#dCardMain .k88z::after { content: ""; grid-column: 1 / -1; position: sticky; bottom: 0; height: 120px; margin-top: -120px; pointer-events: none; background: linear-gradient(transparent, var(--k-bg) 78%); }
+#dCardMain .k88b { max-width: 980px; padding: 92px 34px 150px; }
+#dCardMain .k88d { min-height: 100%; padding: 92px 26px 150px; }
+#dCardMain > .k88m { grid-column: 2; min-height: 0; overflow-y: auto; max-width: none; padding: 92px max(34px, calc((100% - 1080px) / 2)) 150px; }
+@media (max-width: 1400px) { #dCardMain .k88a { padding-bottom: 110px; } }
+@media (max-width: 1180px) {
+  body.k88card #desk #dCardMain, body.k88card #desk #dCardMain.k88nod, body.k88card #desk #dCardMain.k88mir { grid-template-columns: 300px minmax(0, 1fr); }
+  #dCardMain .k88z { grid-template-columns: minmax(0, 1fr); }
+  #dCardMain .k88b { padding-bottom: 24px; }
+  #dCardMain .k88d { grid-column: 1; min-height: 0; padding-top: 0; background: none !important; }
+}
+body.k88.desk > .dnav, body.k88 #desk .dnav { background: var(--k-bar) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: inset 0 0 0 1px var(--k-hair), 0 16px 34px -16px rgb(0 0 0 / .55) !important; }
+body.k88.desk > .dnav::before, body.k88.desk > .dnav::after { display: none !important; }
+body.k88 .dnav button:not(.on):not(.aorb):not(.plus):not(.dorb) { background: transparent !important; box-shadow: none !important; }
+
+/* the team folder in Spaces */
+.k88fo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.k88fo span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgb(0 0 0 / .22); color: rgb(255 255 255); font: 600 13px/30px Inter, sans-serif; }
+.k88fo i { width: 8px; height: 8px; border-radius: 50%; }
+/* your own photo as the background: panels get solid enough to read on it */
+body.k88.a3photo { --k-pan: rgb(15 21 25 / .74); --k-pan2: rgb(255 255 255 / .16); }
+body.k88.a3photo.lightui { --k-pan: rgb(255 255 255 / .86); --k-pan2: rgb(27 34 40 / .12); }
+body.k88.a3photo #app::after { background: none !important; }
+body.k88.a3photo #dCardMain .k88z::after { display: none; }
+body.k88.a3photo #dCardMain .k88d { background: none; }
+.k88cl { background: rgb(15 21 25) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+body.lightui .k88cl { background: rgb(243 239 230) !important; box-shadow: inset 0 0 0 1px rgb(27 34 40 / .14); }
