@@ -380,7 +380,7 @@
   }
   function spacesSeg(act) {
     const f = V.deckFilter || 'all'; const n = S.cards.length + (f === 'all' ? keiroCards().length : 0);
-    return '<div class="a2-seg">' + [['all', t('all') + ' · ' + (S.cards.length + keiroCards().length + (S.studioOn ? 1 : 0))], ['habit', t('habits')], ['project', t('projects')]].map(([k, l]) => '<button class="' + (f === k ? 'on' : '') + '" data-a="' + act + '" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
+    return '<div class="a2-seg">' + [['all', t('all') + ' · ' + (S.cards.filter(c => !c.serOld).length + keiroCards().length + (S.studioOn ? 1 : 0))], ['habit', t('habits')], ['project', t('projects')]].map(([k, l]) => '<button class="' + (f === k ? 'on' : '') + '" data-a="' + act + '" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
   }
   /* phone: our swipe deck, one tall card per space, in the canvas look */
   function spacesPhone() {
