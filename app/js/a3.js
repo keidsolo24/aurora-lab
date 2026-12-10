@@ -285,7 +285,8 @@
   const CALM = () => !!S && S.b7look === 'calm';
   const lookName = () => CALM() ? L('Calm', 'Klidný') : BL7() ? L('Colour', 'Barevný') : 'Liquid';
   const lookSeg = () => '<div class="a2-seg">' + [['calm', L('Calm', 'Klidný')], ['color', L('Colour', 'Barevný')], ['glass', 'Liquid']].map(([k, l]) => '<button class="' + ((k === 'calm' ? CALM() : k === 'glass' ? !BL7() : BL7() && !CALM()) ? 'on' : '') + '" data-a="b7Look" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
-  const calmSync = () => { try { document.body.classList.toggle('k88', CALM()); const tc = document.querySelector('meta[name=theme-color]'); if (tc && CALM()) tc.content = S.mode === 'light' ? '#f3efe6' : '#0f1519'; } catch (e) {} };
+  /* the Calm look becomes the default once, as soon as the data are loaded; Colour and Liquid stay one tap away in Appearance */
+  const calmSync = () => { try { if (S && S.cards && !S.k88) { S.k88 = 1; S.b7look = 'calm'; try { save(); } catch (e) {} } document.body.classList.toggle('k88', CALM()); const tc = document.querySelector('meta[name=theme-color]'); if (tc && CALM()) tc.content = S.mode === 'light' ? '#f3efe6' : '#0f1519'; } catch (e) {} };
   const B7 = { pink: '#e46e9b', teal: '#2fb5a8', violet: '#7b5cf0', orange: '#f2a33c', blue: '#4f7df0', moss: '#6f8a7e' };
   const b7bar = (f, extra, key) => '<div class="b7th"><i' + (key ? ' data-b7w="' + Math.round(Math.min(1, f || 0) * 100) + '" data-b7k="' + key + '"' : ' class="a2-grow"') + ' style="width:' + Math.round(Math.min(1, f || 0) * 100) + '%"></i>' + (extra ? '<em style="width:' + Math.min(100, 12 + extra * 14) + '%"></em>' : '') + '</div>';
   const b7m = d => window.R71 ? R71.measure(d) : { plan: 0, done: 0, f: 0, extra: 0 };
@@ -1165,7 +1166,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2088 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2089 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
@@ -1449,8 +1450,6 @@
     const _oc = openCard; openCard = function () { CNAV++; V.blkEdit = null; V.stv = false; if (V.studio) { V.studio = false; } return _oc.apply(this, arguments); };
     if (ACT.stNew && !ACT.stNew._a3) { const _sn = ACT.stNew; ACT.stNew = function (el) { S.studioOn = true; save(); return _sn.apply(this, arguments); }; ACT.stNew._a3 = 1; }
     setTimeout(() => { const st = STD(); if (st && S && S.studioOn && st.signed()) st.load(true); }, 1500);
-    /* v2088 · the Calm look becomes the default once; Colour and Liquid stay one tap away in Appearance */
-    try { if (S && !S.k88) { S.k88 = 1; S.b7look = 'calm'; save(); } } catch (e) {}
     wall();
     if (S && S.onboarded) { if (desk()) deskRender(); else render(); }
   }

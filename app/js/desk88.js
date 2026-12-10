@@ -167,6 +167,7 @@
   function zones() {
     if (busy || typeof S === 'undefined' || !S || !S.cards) return; busy = true;
     try {
+      if (window.A3 && A3.calmSync) A3.calmSync(); /* the look follows the data even when they are swapped after the start (sample, restore, sync) */
       const m = document.getElementById('dCardMain'), c = V.card && cardById(V.card);
       const on = !!(calm() && m && c && typeof DESK !== 'undefined' && DESK.on && V.blkEdit !== c.id);
       document.body.classList.toggle('k88card', on);
