@@ -18,7 +18,7 @@
     more: sv(20, '<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>', true),
     search: sv(20, '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
     home: sv(22, '<path d="M4 10.5 12 4l8 6.5V20H15v-6H9v6H4z"/>'),
-    spaces: sv(22, '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'),
+    spaces: sv(22, '<rect x="3.5" y="8" width="13.5" height="12.5" rx="2.6"/><path d="M7.5 4.5h10a3 3 0 0 1 3 3v9.5"/>'),
     board: sv(22, '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
     plan: sv(22, '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
     play: sv(14, '<path d="M8 5v14l11-7z"/>', true),

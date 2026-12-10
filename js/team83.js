@@ -178,7 +178,7 @@
       onSave: () => { const v = (document.getElementById('t83b').value || '').trim(); if (!v) return toast(esc(L('Write what is wrong.', 'Napiš, co nesedí.'))); closeSheet(true); call({ role: card.team, text: 'Matej vrací „' + r.title + '“: ' + v + ' Oprav to a zapiš do Co Matej opravil.' }, L('Sent back', 'Vráceno')); } });
   };
 
-  window.T83 = { poll, apply, state: () => ({ on: ON, calls: CALLS.length, err }), reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
+  window.T83 = { poll, apply, roles: ROLES, calls: () => CALLS.slice(), left: () => LEFT, seen: () => SEEN, panel: c => panel(c), stationLine, state: () => ({ on: ON, calls: CALLS.length, err }), reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || typeof ACT === 'undefined' || !window.C82) return setTimeout(start, 250);
     load(); paint(true); let t = 0;

@@ -444,9 +444,10 @@
     const wal = scr.querySelector('#a3wal'); if (!wal) return; const st = wal.querySelector('.a3wst'), deck = wal.querySelector('.a3wdeck'); const cs = [...deck.querySelectorAll('.a3wc')]; const n = cs.length; if (!n) return;
     const STEP = 96; let H = 0, T0 = 0, sH = 44, PK = 7;
     const size = () => {
+      if (!wal.isConnected || !st.querySelector('.a3wseg')) return;
       const segH = st.querySelector('.a3wseg').offsetHeight + 10;
       const top = parseFloat(getComputedStyle(st).top) || 0; T0 = top;
-      H = Math.max(300, scr.clientHeight - top - segH - (parseFloat(getComputedStyle(scr.querySelector('.a3p')).paddingBottom) || 92));
+      const pp = scr.querySelector('.a3p'); H = Math.max(300, scr.clientHeight - top - segH - ((pp && parseFloat(getComputedStyle(pp).paddingBottom)) || 92));
       deck.style.height = H + 'px'; wal.style.height = (H + segH + (n - 1) * STEP) + 'px';
       sH = Math.max(14, Math.min(58, (H - 300 - 3 * PK) / Math.max(1, n - 1)));
     };
@@ -1177,7 +1178,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2090 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2091 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
@@ -1310,11 +1311,21 @@
     for (let i = 0; i < 6; i++) o.sats.push({ a: Math.random() * 6.28, w: (.3 + Math.random() * .5) * (i % 2 ? 1 : -1), base: 9 + Math.random() * 8, amp: 4 + Math.random() * 12, f: .5 + Math.random() * 1.1, ph: Math.random() * 6.28, r: 7 + Math.random() * 5, x: 50, y: 50, el: mk(9) });
     SYM.list.push(o); if (!SYM.raf) SYM.raf = requestAnimationFrame(symTick);
   }
+  /* v2091 · the orb is a soft, blurred light: drawing it every screen frame kept the phone busy even at rest.
+     It now draws about 24 times a second, only while it is on screen, and stops when the app is hidden or motion is off. */
+  const SYM_RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) { return { matches: false }; } })();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && SYM.list.length && !SYM.raf) SYM.raf = requestAnimationFrame(symTick); });
   function symTick(now) {
     SYM.raf = 0; SYM.list = SYM.list.filter(o => o.host.isConnected); if (!SYM.list.length) return;
+    if (document.hidden) return;
+    const still = SYM_RM.matches || document.body.classList.contains('a2-off') || (S && S.a2motion === 'off');
+    if (still && SYM.drawn) return;
+    if (now - (SYM.last || 0) < 41 && SYM.drawn) { SYM.raf = requestAnimationFrame(symTick); return; }
+    SYM.last = now; SYM.drawn = 1;
+    const vis = o => { const r = o.host.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
     const off = document.body.classList.contains('a2-off') || document.hidden; const mv = { calm: .55, live: 1, wild: 1.8 }[(S && S.orbMove) || 'live'] || 1;
     const think = document.body.classList.contains('thinking') ? 2.3 : 1; const t = (now - SYM.t0) / 1000 * mv * (off ? 0 : 1);
-    SYM.list.forEach(o => { const big = o.host.classList.contains('big'), sp = think * (big ? 1 : 1);
+    SYM.list.forEach(o => { if (!vis(o)) return; const big = o.host.classList.contains('big'), sp = think * (big ? 1 : 1);
       const cx = 50 + Math.sin(t * .35) * 2, cy = 50 + Math.cos(t * .42) * 2, mr = 27 + Math.sin(t * 1.4 * sp) * 1.8 + Math.sin(t * .6) * 1.2;
       o.main.setAttribute('cx', cx); o.main.setAttribute('cy', cy); o.main.setAttribute('r', mr);
       o.sats.forEach(q => { q.a += q.w * .012 * mv * think * (off ? 0 : 1); const d = q.base + Math.max(0, Math.sin(t * q.f * sp + q.ph)) * q.amp * (big ? 1.35 : 1);
@@ -1322,7 +1333,7 @@
         q.el.setAttribute('cx', q.x); q.el.setAttribute('cy', q.y); q.el.setAttribute('r', q.r * (1 + .22 * Math.sin(t * q.f * 1.7 + q.ph))); });
       o.hl.setAttribute('cx', cx - 9 + Math.sin(t * .8) * 3); o.hl.setAttribute('cy', cy - 11 + Math.cos(t * .7) * 3);
       o.grad.setAttribute('gradientTransform', 'rotate(' + (t * 28 % 360) + ' .5 .5)'); });
-    SYM.raf = requestAnimationFrame(symTick);
+    if (!still) SYM.raf = requestAnimationFrame(symTick);
   }
   function symScan() { document.querySelectorAll('.orbv').forEach(symMake); }
   ACT.a3OrbPre = el => { const p = ORB_PRE.find(x => x[0] === el.dataset.k); if (!p) return; S.orbCols = p[2].slice(); save(); orbPaint(); renderSettings(); };

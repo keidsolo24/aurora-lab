@@ -50,14 +50,16 @@
   const rowOf = c => c && c.ser ? S.cards.filter(x => x.ser === c.ser).sort((a, b) => (a.per || '').localeCompare(b.per || '')) : [];
   const typeName = c => c.type === 'habit' ? L('Habit', 'Návyk') : c.type === 'month' ? L('Monthly', 'Měsíčně') : L('Project', 'Projekt');
   function perStats(c) { const s = stats(c), total = s.total + (c.car || 0); return { c, n: s.n, done: s.done, total, pct: total ? Math.round(s.done / total * 100) : null, moved: s.moved, wd: s.wd }; }
+  /* v2091 · a row shows its periods as tiles on the phone and as a time axis in the computer panel; the Mirror sits beside the label */
   function rowHtml(c) {
     const row = rowOf(c); if (!row.length) return '';
-    return '<div class="k88s" data-h="' + row.map(x => x.id + x.per).join(',') + c.id + lang() + '"><span class="a2-lab">' + esc(L('Row', 'Řada')) + '</span><div class="k88sp">'
-      + row.map(x => '<button class="' + (x.id === c.id ? 'on' : '') + '" data-a="k88Go" data-id="' + x.id + '">' + esc(perName(x.per)) + '</button>').join('')
-      + '<button class="k88sm" data-a="k88Row" data-id="' + c.id + '" aria-label="' + esc(L('Row settings', 'Nastavení řady')) + '">···</button></div>'
-      + (row.length > 1 ? '<button class="k88zb" data-a="k88Mir" data-id="' + c.id + '">' + esc(L('Mirror', 'Zrcadlo')) + ' ›</button>' : '<span class="k88sh">' + esc(L('The Mirror appears with the second period.', 'Zrcadlo se objeví s druhým obdobím.')) + '</span>') + '</div>';
+    const P = row.map(perStats), nxt = row[row.length - 1].serAuto ? (() => { const n = new Date(T() + 'T12:00:00'); n.setDate(1); n.setMonth(n.getMonth() + 1); return perName(ds(n).slice(0, 7)); })() : '';
+    const val = x => x.pct != null ? x.pct + ' %' : x.n + '×', fill = x => x.pct != null ? x.pct : Math.min(100, x.n * 10);
+    const tiles = '<div class="k91per">' + P.map(x => '<button class="k91pt' + (x.c.id === c.id ? ' on' : '') + '" data-a="k88Go" data-id="' + x.c.id + '"><span class="k91pf"><i style="height:' + fill(x) + '%"></i></span><b>' + esc(val(x)) + '</b><em>' + esc(perName(x.c.per).slice(0, 3)) + '</em></button>').join('') + (nxt ? '<span class="k91pt gh"><em>+ ' + esc(nxt.slice(0, 3)) + '</em></span>' : '') + '</div>';
+    const axis = '<div class="k91tl">' + P.map(x => '<button class="k91tr' + (x.c.id === c.id ? ' on' : '') + '" data-a="k88Go" data-id="' + x.c.id + '"><b>' + esc(perName(x.c.per)) + '</b><span><i style="width:' + fill(x) + '%"></i></span><b class="v">' + esc(val(x)) + '</b></button>').join('') + (nxt ? '<div class="k91tr gh">+ ' + esc(nxt) + ' · ' + esc(L('starts by itself', 'založí se samo')) + '</div>' : '') + '</div>';
+    return '<div class="k88s k91row" data-h="' + P.map(x => x.c.id + x.c.per + val(x)).join(',') + c.id + lang() + (nxt ? 'a' : '') + '"><div class="k91rh"><span class="a2-lab">' + esc(L('Row', 'Řada')) + '</span><span class="k91ra">' + (row.length > 1 ? '<button class="k91zb" data-a="k88Mir" data-id="' + c.id + '">' + esc(L('Mirror', 'Zrcadlo')) + ' ›</button>' : '') + '<button class="k91zb k91dots" data-a="k88Row" data-id="' + c.id + '" aria-label="' + esc(L('Row settings', 'Nastavení řady')) + '">···</button></span></div>' + tiles + axis + '</div>';
   }
-  const makeHtml = c => '<div class="k88s k88s0" data-h="0' + c.id + lang() + '"><button class="k88zb" data-a="k88Row" data-id="' + c.id + '">' + esc(L('Make a row from this card', 'Udělat z karty řadu')) + '</button></div>';
+  const makeHtml = c => '<div class="k88s k88s0" data-h="0' + c.id + lang() + '"><button class="k91lnk" data-a="k88Row" data-id="' + c.id + '">' + esc(L('Link to a row…', 'Navázat do řady…')) + '</button></div>';
   function paintRow(host, c, where) {
     const h = c.ser ? rowHtml(c) : makeHtml(c), cur = host.querySelector(':scope > .k88s'), key = (h.match(/data-h="([^"]*)"/) || [])[1];
     if (cur && cur.dataset.h === key) return; if (cur) cur.remove();
@@ -162,16 +164,80 @@
       SAID = { k: c.ser + P.map(x => x.done + '.' + x.total + '.' + x.moved).join('|'), lines: j.lines.slice(0, 4) }; reMirror(c); };
     const w = window.PLUS && PLUS.on() ? PLUS.check('say') : ''; if (w) return PLUS.offer(w, 'say', go); go(); };
 
+
+  /* v2091 · Aurora notices a card she already knows: a new card with the same name and kind is offered as the next period of a row */
+  const norm = x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  let KNOWN = null;
+  function spot() {
+    if (!S || !S.cards) return; if (!KNOWN) { KNOWN = new Set(S.cards.map(c => c.id)); return; }
+    const fresh = S.cards.filter(c => !KNOWN.has(c.id)); fresh.forEach(c => KNOWN.add(c.id));
+    const c = fresh.find(x => !x.team && !x.ser && x.created === T()); if (!c) return;
+    const twins = S.cards.filter(x => x.id !== c.id && !x.team && x.type === c.type && norm(x.name) === norm(c.name) && !(x.ser && rowOf(x).some(y => y.id === c.id)));
+    if (!twins.length) return;
+    const p = twins.sort((a, b) => ((b.per || b.created || '')).localeCompare(a.per || a.created || ''))[0];
+    setTimeout(() => {
+      if (!cardById(c.id) || c.ser) return;
+      const when = p.per ? perName(p.per).toLowerCase() : (p.created ? dayShort(p.created) : '');
+      openSheet({ title: L('One more ' + c.name + '?', 'Další ' + c.name + '?'), cls: 'r7sheet', right: '', body: '<div class="p7s k88rs"><div class="k91sug"><span class="k91po"></span><div><b>' + esc(L('You already have ' + c.name + (when ? ' from ' + when : ''), c.name + ' už máš' + (when ? ' z ' + when.replace(/^(\S+)ec$/, '$1ce').replace(/^listopad$/, 'listopadu').replace(/^říjen$/, 'října') : ''))) + '</b><span>' + esc(L('Link it as the next period? The older one tucks under it and you see how it goes month by month.', 'Navázat jako další období? Starší se schová pod ni a uvidíš, jak se ti daří měsíc po měsíci.')) + '</span></div></div>'
+        + '<button class="k88r p" data-a="k88Link" data-id="' + c.id + '" data-p="' + p.id + '"><b>' + esc(L('Link into a row', 'Navázat do řady')) + '</b></button><button class="k88r" data-a="k91Alone"><b>' + esc(L('Keep it on its own', 'Nechat samostatně')) + '</b></button></div>' });
+    }, 450);
+  }
+  ACT.k91Alone = () => { try { closeSheet(true); } catch (e) {} };
+  /* computer: drag a card onto another one to link them (the newer one stays in front) */
+  function dnd() {
+    if (!isDesk()) return;
+    document.querySelectorAll('#desk .a3dc[data-a="openCard"][data-id]:not([data-k91d])').forEach(t => {
+      t.dataset.k91d = 1; t.draggable = true;
+      t.addEventListener('dragstart', e => { e.dataTransfer.setData('text/k91', t.dataset.id); e.dataTransfer.effectAllowed = 'link'; t.classList.add('k91drag'); });
+      t.addEventListener('dragend', () => { t.classList.remove('k91drag'); document.querySelectorAll('.k91drop').forEach(x => x.classList.remove('k91drop')); });
+      t.addEventListener('dragover', e => { if (![...e.dataTransfer.types].includes('text/k91')) return; e.preventDefault(); t.classList.add('k91drop'); });
+      t.addEventListener('dragleave', () => t.classList.remove('k91drop'));
+      t.addEventListener('drop', e => { e.preventDefault(); t.classList.remove('k91drop'); const a = cardById(e.dataTransfer.getData('text/k91')), b = cardById(t.dataset.id); if (!a || !b || a.id === b.id || a.team || b.team) return;
+        if (a.type !== b.type) return toast(esc(L('Only cards of the same kind make a row.', 'Do řady jdou jen karty stejného druhu.')));
+        const newer = (a.per || a.created || '') >= (b.per || b.created || '') ? a : b, older = newer === a ? b : a;
+        ACT.k88Link({ dataset: { id: newer.id, p: older.id } }); });
+    });
+  }
+  /* phone: hold a card in Spaces to link it to another one */
+  function hold() {
+    if (isDesk()) return;
+    document.querySelectorAll('#s-spaces .a3wc[data-a="openCard"][data-id]:not([data-k91h])').forEach(t => {
+      t.dataset.k91h = 1; let tm = 0, x0 = 0, y0 = 0;
+      const stop = () => { clearTimeout(tm); tm = 0; };
+      t.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; stop(); tm = setTimeout(() => { tm = 0; const c = cardById(t.dataset.id); if (!c || c.team) return; try { haptic(); } catch (er) {} t._k91held = Date.now(); pickSheet(c); }, 560); });
+      t.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => t.addEventListener(k, stop));
+      t.addEventListener('click', e => { if (t._k91held && Date.now() - t._k91held < 900) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    });
+  }
+  /* Spaces: a row is one card with a quiet badge and its months as small bars */
+  function spacesRows() {
+    document.querySelectorAll('#s-spaces .a3wc[data-id], #desk .a3dc[data-id]').forEach(t => {
+      const c = cardById(t.dataset.id); const row = c && c.ser ? rowOf(c) : [];
+      const want = row.length > 1 ? row.map(x => x.id + perStats(x).pct).join(',') : '';
+      if ((t.dataset.k91r || '') === want) return; t.dataset.k91r = want;
+      t.querySelectorAll('.k91rb').forEach(x => x.remove()); t.classList.toggle('k91rw', !!want); if (!want) return;
+      const P = row.slice(-3).map(perStats);
+      const html = '<div class="k91rb"><span class="k91bd">' + esc(L('Row · ' + row.length + ' periods', 'Řada · ' + row.length + ' ' + plural(row.length, 'období', 'období', 'období'))) + '</span><div class="k91mb">' + P.map(x => '<div class="' + (x.c.id === c.id ? 'on' : '') + '"><span style="height:' + Math.max(4, Math.round((x.pct != null ? x.pct : Math.min(100, x.n * 10)) * .4)) + 'px"></span><em>' + esc(perName(x.c.per).slice(0, 3) + ' ' + (x.pct != null ? x.pct + ' %' : x.n + '×')) + '</em></div>').join('') + '</div></div>';
+      const host = t.querySelector('.a3wcb') || t; host.insertAdjacentHTML('beforeend', html);
+    });
+  }
   /* ---- zones on the computer ---- */
   let busy = false;
   function zones() {
     if (busy || typeof S === 'undefined' || !S || !S.cards) return; busy = true;
     try {
       if (window.A3 && A3.calmSync) A3.calmSync(); /* the look follows the data even when they are swapped after the start (sample, restore, sync) */
+      spot(); if (calm()) { dnd(); hold(); spacesRows(); }
       /* v2090 · phone bar: Settings is the last icon in the bar, the orb stands on its own to the right */
       const bar = document.querySelector('#nav .bar');
       if (bar && calm() && !bar.querySelector('.k90set')) bar.insertAdjacentHTML('beforeend', '<button class="tab k90set" data-a="openSettings" aria-label="' + esc(t('settings')) + '">' + ico('gear', 22, 1.9) + '</button>');
       const gs = bar && bar.querySelector('.k90set'); if (gs) { const on = !!V.settingsOpen; if (gs.classList.contains('on') !== on) gs.classList.toggle('on', on); }
+      /* v2091 · computer bar: icons like on the phone (the name stays as a tooltip), Settings last */
+      const dn = calm() && document.querySelector('body > .dnav');
+      if (dn) { dn.querySelectorAll('button.a2-chip[data-k]:not(.k91i)').forEach(b => { const k = b.dataset.k, n = b.textContent.trim(); b.classList.add('k91i'); b.title = n; b.setAttribute('aria-label', n); b.innerHTML = ico(k, 20, 1.9); });
+        if (!dn.querySelector('.k91set')) dn.insertAdjacentHTML('beforeend', '<button class="a2-chip k91i k91set" data-a="openSettings" title="' + esc(t('settings')) + '" aria-label="' + esc(t('settings')) + '">' + ico('gear', 20, 1.9) + '</button>');
+        const st = dn.querySelector('.k91set'); if (st && st.classList.contains('on') !== !!V.settingsOpen) st.classList.toggle('on', !!V.settingsOpen); }
       const m = document.getElementById('dCardMain'), c = V.card && cardById(V.card);
       const on = !!(calm() && m && c && typeof DESK !== 'undefined' && DESK.on && V.blkEdit !== c.id);
       document.body.classList.toggle('k88card', on);

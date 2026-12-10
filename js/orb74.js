@@ -321,7 +321,7 @@
     try { if (typeof deskRender === 'function') { const _d = deskRender; deskRender = function () { const r = _d.apply(this, arguments); try { if (desk()) navMove(); } catch (e) {} return r; }; } } catch (e) {}
     try { const mo = new MutationObserver(() => { if (BUSY) return; clearTimeout(start.t); start.t = setTimeout(decorate, 50); });
       ['app', 'desk', 'nav'].forEach(id => { const e = document.getElementById(id); if (e) mo.observe(e, { childList: true, subtree: true }); }); } catch (e) {}
-    setInterval(decorate, 2000);
+    setInterval(() => { if (!document.hidden) decorate(); }, 2000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 500)); else setTimeout(start, 500);
 })();
