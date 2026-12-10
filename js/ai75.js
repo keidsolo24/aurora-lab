@@ -28,6 +28,8 @@
   }
   const can = f => on() && !!cfg().pin && !!FEATS && FEATS.includes(f);
   A.can = can;
+  /* v2088: the card mirror asks for the same counted facts in human words */
+  A.say = (kind, counted) => call('/say', { kind, facts: { counted: String(counted || '').slice(0, 3000) } });
   const errText = (j, st) => j && j.error === 'limit' ? L('Today’s AI limit is used up (' + j.limit + '). Everything else works, it resets tomorrow.', 'Dnešní AI limit je vyčerpaný (' + j.limit + '). Všechno ostatní funguje, zítra se obnoví.')
     : j && j.error === 'pin' ? L('Wrong PIN, check Settings → Link reader.', 'Špatný PIN, zkontroluj Nastavení → Čtečka odkazů.')
     : j && j.error === 'unsupported' ? L('This service does not let anyone read its pages.', 'Tahle služba nedovolí své stránky číst.')

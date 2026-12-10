@@ -80,9 +80,10 @@
     if (i.repeat || i.rep || i.days || i.sys) { clean(); toast(esc(L('This one repeats, it cannot move.', 'Tohle se opakuje, odložit nejde.'))); return; }
     const old = i.date || null, base = new Date(); base.setDate(base.getDate() + 1); const nd = ds(base);
     if (old && old >= nd) { const b2 = new Date(old + 'T12:00:00'); b2.setDate(b2.getDate() + 1); i.date = ds(b2); } else i.date = nd;
+    i.mv = (i.mv || 0) + 1; /* v2088: the card's Data block counts how often a step was moved */
     r.style.transform = 'translateX(-110%)'; r.style.opacity = 0; try { haptic(); } catch (e) {}
     setTimeout(() => { save(); try { render(); } catch (e) {} try { if (typeof DESK !== 'undefined' && DESK.on && typeof deskRender === 'function') deskRender(); } catch (e) {}
-      toast(esc(L('Moved to ', 'Odloženo na ') + dayShort(i.date)), { label: t('undo'), fn: () => { i.date = old; save(); render(); } }); }, 240);
+      toast(esc(L('Moved to ', 'Odloženo na ') + dayShort(i.date)), { label: t('undo'), fn: () => { i.date = old; i.mv = Math.max(0, (i.mv || 1) - 1); save(); render(); } }); }, 240);
   }
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
 

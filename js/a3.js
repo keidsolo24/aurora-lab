@@ -144,7 +144,7 @@
   const tileSub = c => c.type === 'habit' ? L('this week', 'tento týden') : c.type === 'month' ? L('this month', 'tento měsíc') : c.deadline ? L('days left', 'dní zbývá') : L('open', 'otevřené');
   function homeTiles(max) {
     const out = keiroCards().slice(0, 2).map(k => ({ k, html: (i) => '<button class="a2-glass a2-tint a2-in a3tile" style="--i:' + i + ';--c:' + k.color + '" data-a="krOpen" data-k="' + esc(k.k) + '">' + ring(46, k.f, k.color, i, k.n, 14) + '<i class="a3tsub">' + esc(L('to review', 'ke schválení')) + '</i><span>' + esc(k.name) + '</span></button>' }));
-    S.cards.slice().sort((a, b) => score(b) - score(a)).slice(0, max - out.length).forEach(c => { const v = cardVal(c); out.push({ c, html: i => '<button class="a2-glass a2-tint a2-in a3tile" style="--i:' + i + ';--c:' + c.color + '" data-a="openCard" data-id="' + c.id + '">' + ring(46, v.f, c.color, i, v.v, v.v.length > 4 ? 10 : 12) + '<i class="a3tsub">' + esc(tileSub(c)) + '</i><span>' + esc(c.name) + '</span></button>' }); });
+    S.cards.filter(c => !c.serOld).sort((a, b) => score(b) - score(a)).slice(0, max - out.length).forEach(c => { const v = cardVal(c); out.push({ c, html: i => '<button class="a2-glass a2-tint a2-in a3tile" style="--i:' + i + ';--c:' + c.color + '" data-a="openCard" data-id="' + c.id + '">' + ring(46, v.f, c.color, i, v.v, v.v.length > 4 ? 10 : 12) + '<i class="a3tsub">' + esc(tileSub(c)) + '</i><span>' + esc(c.name) + '</span></button>' }); });
     return out;
   }
 
@@ -177,7 +177,7 @@
   }
   function b7cards() {
     const ks = keiroCards().slice(0, 2).map(k => b7tile(k.color, k.name, k.n, L('to review', 'k review'), 'krOpen', ' data-k="' + esc(k.k) + '"'));
-    const cs_ = S.cards.slice().sort((a, b) => score(b) - score(a)).slice(0, 4 - ks.length).map(c => { const v = cardVal(c); return b7tile(c.color, c.name, v.big, v.unit.trim(), 'openCard', ' data-id="' + c.id + '"'); });
+    const cs_ = S.cards.filter(c => !c.serOld).sort((a, b) => score(b) - score(a)).slice(0, 4 - ks.length).map(c => { const v = cardVal(c); return b7tile(c.color, c.name, v.big, v.unit.trim(), 'openCard', ' data-id="' + c.id + '"'); });
     const all = ks.concat(cs_); if (all.length < 4) all.push('<button class="b7c b7tl b7new" style="--c:#3a4652" data-a="newCard"><span class="b7tt">' + esc(t('newCard')) + '</span><b class="b7big">+</b></button>');
     return '<div class="a3wp b7wp"><div class="b7g4">' + all.join('') + '</div></div>';
   }
@@ -243,7 +243,7 @@
   }
   function cardRows(max) {
     const ks = keiroCards().map(k => '<button class="a3kr" data-a="krOpen" data-k="' + esc(k.k) + '">' + ring(30, k.f, k.color, 5) + '<b>' + esc(k.name) + '</b><span class="a2-t2 a2-num"><b class="a2-d">' + k.n + '</b> ' + esc(L('wait', 'čeká')) + '</span></button>');
-    const cs_ = S.cards.slice().sort((a, b) => score(b) - score(a)).slice(0, Math.max(2, max - ks.length)).map(c => { const v = cardVal(c); return '<button class="a3kr" data-a="openCard" data-id="' + c.id + '">' + ring(30, v.f, c.color, 5) + '<b>' + esc(c.name) + '</b><span class="a2-t2 a2-num"><b class="a2-d">' + v.big + '</b> ' + esc(v.unit.trim()) + '</span></button>'; });
+    const cs_ = S.cards.filter(c => !c.serOld).sort((a, b) => score(b) - score(a)).slice(0, Math.max(2, max - ks.length)).map(c => { const v = cardVal(c); return '<button class="a3kr" data-a="openCard" data-id="' + c.id + '">' + ring(30, v.f, c.color, 5) + '<b>' + esc(c.name) + '</b><span class="a2-t2 a2-num"><b class="a2-d">' + v.big + '</b> ' + esc(v.unit.trim()) + '</span></button>'; });
     return ks.concat(cs_).slice(0, max);
   }
   function homeDesk() {
@@ -281,6 +281,11 @@
   }
   /* v2071 · B look: solid colour cards, big numbers, thick bars; the day measure and the extra day in gold */
   const BL7 = () => !S || S.b7look !== 'glass';
+  /* v2088 · Calm look: flat quiet background, colour only on cards. It is the colour look on a plain ground, so BL7 stays true. */
+  const CALM = () => !!S && S.b7look === 'calm';
+  const lookName = () => CALM() ? L('Calm', 'Klidný') : BL7() ? L('Colour', 'Barevný') : 'Liquid';
+  const lookSeg = () => '<div class="a2-seg">' + [['calm', L('Calm', 'Klidný')], ['color', L('Colour', 'Barevný')], ['glass', 'Liquid']].map(([k, l]) => '<button class="' + ((k === 'calm' ? CALM() : k === 'glass' ? !BL7() : BL7() && !CALM()) ? 'on' : '') + '" data-a="b7Look" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
+  const calmSync = () => { try { document.body.classList.toggle('k88', CALM()); const tc = document.querySelector('meta[name=theme-color]'); if (tc && CALM()) tc.content = S.mode === 'light' ? '#f3efe6' : '#0f1519'; } catch (e) {} };
   const B7 = { pink: '#e46e9b', teal: '#2fb5a8', violet: '#7b5cf0', orange: '#f2a33c', blue: '#4f7df0', moss: '#6f8a7e' };
   const b7bar = (f, extra, key) => '<div class="b7th"><i' + (key ? ' data-b7w="' + Math.round(Math.min(1, f || 0) * 100) + '" data-b7k="' + key + '"' : ' class="a2-grow"') + ' style="width:' + Math.round(Math.min(1, f || 0) * 100) + '%"></i>' + (extra ? '<em style="width:' + Math.min(100, 12 + extra * 14) + '%"></em>' : '') + '</div>';
   const b7m = d => window.R71 ? R71.measure(d) : { plan: 0, done: 0, f: 0, extra: 0 };
@@ -1024,7 +1029,7 @@
   ACT.a3Motion = el => { if (ACT.a2Motion) ACT.a2Motion(el); else { S.a2motion = el.dataset.k; save(); } renderSettings(); };
   ACT.a3Wall = el => { const k = el.dataset.k; if (k === 'photo') { const again = S.a3wall === 'photo'; S.a3wall = 'photo'; save(); if (!S.wallKey || again) { $('#wallIn').click(); return; } S.wall = 'photo'; applyLook(); wall(); renderSettings(); return; } S.a3wall = k; if (S.wall === 'photo') S.wall = 'aurora'; save(); applyLook(); wall(); renderSettings(); };
   ACT.a3Still = () => { S.a3still = !S.a3still; save(); wall(); renderSettings(); };
-  ACT.b7Look = el => { S.b7look = el.dataset.k; save(); haptic(); try { renderSettings(); } catch (e) {} try { if (desk()) deskRender(); else render(); } catch (e) {} };
+  ACT.b7Look = el => { S.b7look = el.dataset.k; save(); haptic(); calmSync(); try { renderSettings(); } catch (e) {} try { if (desk()) deskRender(); else render(); } catch (e) {} };
   ACT.b7Addons = () => { if (window.P5) P5.addOns(); };
   ACT.none = () => {};
   ACT.a3Set = el => { V.a3set = el.dataset.k; V.settingsPage = 'main'; renderSettings(); };
@@ -1037,7 +1042,7 @@
   function lookRows(isDesk) {
     const wk = wallKey(); const w = WL.find(x => x[0] === wk);
     if (!isDesk) return srow2('lookPage', '<span class="a3wsw" style="background:' + (w ? w[2] : 'url(' + (S.wallKey ? mediaNow(S.wallKey) : 'wall.jpg') + ') center/cover') + '"></span><span class="a3srt">' + esc(t('appearance')) + '<small class="a2-t2">' + esc((S.mode === 'light' ? L('Light', 'Světlý') : L('Dark', 'Tmavý')) + ' · ' + (w ? w[1] : L('Photo', 'Fotka'))) + '</small></span>', chev)
-      + '<div class="a3sr col"><span class="a3srl">' + esc(L('Look of the app', 'Vzhled appky')) + '</span><div class="a2-seg"><button class="' + (BL7() ? 'on' : '') + '" data-a="b7Look" data-k="color">' + esc(L('Colour', 'Barevný')) + '</button><button class="' + (!BL7() ? 'on' : '') + '" data-a="b7Look" data-k="glass">Liquid</button></div></div>'
+      + '<div class="a3sr col"><span class="a3srl">' + esc(L('Look of the app', 'Vzhled appky')) + '</span>' + lookSeg() + '</div>'
       + '<div class="a3sr col"><span class="a3srl">' + esc(L('Motion', 'Pohyb')) + '</span>' + motionSeg() + '</div>';
     return lookPanel();
   }
@@ -1047,12 +1052,12 @@
       + '<button class="a3wt" data-a="a3Wall" data-k="photo"><span class="a2-pop" style="--i:4;' + (S.wallKey ? 'background:url(' + mediaNow(S.wallKey) + ') center/cover' : 'background:rgba(var(--wr),.08)') + (wk === 'photo' ? ';box-shadow:0 0 0 3px var(--cream)' : '') + '">' + (S.wallKey ? '' : ico('plus', 20, 1.8)) + '</span><span class="' + (wk === 'photo' ? '' : 'a2-t2') + '">' + esc(L('Your photo', 'Vlastní fotka')) + '</span></button>';
     const bl = S.blur ?? 12, bk = bl <= 4 ? 0 : bl <= 24 ? 12 : 40;
     const blurRow = wk === 'photo' ? '<div class="a2-well a3lw"><div><b>' + esc(L('Photo blur', 'Rozmazání fotky')) + '</b></div><div class="a2-seg">' + [[0, L('Sharp', 'Ostré')], [12, L('Soft', 'Jemné')], [40, L('Strong', 'Silné')]].map(([k, l]) => '<button class="' + (bk === k ? 'on' : '') + '" data-a="a3Blur" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div></div>' : '';
-    return '<div class="a3lk"><span class="a2-lab">' + esc(t('wallpaper')) + '</span><div class="a3wts">' + tiles + '</div></div>' + blurRow
+    return (CALM() ? '' : '<div class="a3lk"><span class="a2-lab">' + esc(t('wallpaper')) + '</span><div class="a3wts">' + tiles + '</div></div>' + blurRow)
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Motion', 'Pohyb')) + '</b></div>' + motionSeg() + '</div>'
       + '<div class="a2-well a3lw"><div><b>' + esc(L('Mode', 'Režim')) + '</b></div><div class="a2-seg"><button class="' + (S.mode !== 'light' ? 'on' : '') + '" data-a="setMode" data-k="dark">' + esc(L('Dark', 'Tmavý')) + '</button><button class="' + (S.mode === 'light' ? 'on' : '') + '" data-a="setMode" data-k="light">' + esc(L('Light', 'Světlý')) + '</button></div></div>'
-      + '<div class="a2-well a3lw"><div><b>' + esc(L('Look of the app', 'Vzhled appky')) + '</b></div><div class="a2-seg"><button class="' + (BL7() ? 'on' : '') + '" data-a="b7Look" data-k="color">' + esc(L('Colour', 'Barevný')) + '</button><button class="' + (!BL7() ? 'on' : '') + '" data-a="b7Look" data-k="glass">Liquid</button></div></div>'
-      + '<button class="a2-well a3lw" data-a="a3Still"><div><b>' + esc(L('Living wallpaper', 'Živá tapeta')) + '</b></div>' + tg(!S.a3still) + '</button>'
-      + '<div class="a2-well a3lw"><div><b>' + esc(L('Grain', 'Zrno')) + '</b></div><input type="range" class="a3rng" id="a3grain" min="0" max="0.4" step="0.02" value="' + grain + '" aria-label="' + esc(L('Grain', 'Zrno')) + '"></div>' + orbPanel();
+      + '<div class="a2-well a3lw"><div><b>' + esc(L('Look of the app', 'Vzhled appky')) + '</b></div>' + lookSeg() + '</div>'
+      + (CALM() ? '' : '<button class="a2-well a3lw" data-a="a3Still"><div><b>' + esc(L('Living wallpaper', 'Živá tapeta')) + '</b></div>' + tg(!S.a3still) + '</button>'
+      + '<div class="a2-well a3lw"><div><b>' + esc(L('Grain', 'Zrno')) + '</b></div><input type="range" class="a3rng" id="a3grain" min="0" max="0.4" step="0.02" value="' + grain + '" aria-label="' + esc(L('Grain', 'Zrno')) + '"></div>') + orbPanel();
   }
   function setGroups() {
     const k = typeof KCFG === 'function' ? KCFG() : (KX() ? KX().C : {}); const kOn = k && k.on;
@@ -1072,7 +1077,7 @@
     const g = setGroups(); let h = '<div class="a2 a3p a3setp">' + '<div class="a3hd a2-in" style="--i:0;justify-content:flex-start;gap:14px;padding:0 4px"><button class="a2-icon" data-a="closeSettings" aria-label="' + esc(L('Back', 'Zpět')) + '">' + ico('back', 20, 2.2) + '</button><b class="a2-d" style="font-size:40px">' + esc(t('settings')) + '</b></div>' + accRow(false);
     if (!BL7()) { g.forEach(([k, lab, rows], i) => { h += (k === 'ai' ? '<span class="a3sl2" style="height:6px"></span>' : '<span class="a2-lab a3sl2">' + esc(lab) + '</span>') + '<div class="a2-glass a2-in a3grp' + (k === 'ai' ? ' k7aig' : '') + '" style="--i:' + (2 + i) + '">' + (k === 'look' ? lookRows(false) : rows) + '</div>'; });
       return h + '<button class="a2-in a3foot" style="--i:8" data-a="a3LabPage">Aurora 2.0 · Lab ' + esc(L('tools', 'nástroje')) + ' ›</button></div>'; }
-    h += '<div class="a2-in b7g4 b7set" style="--i:2">' + b7tile(B7.pink, t('appearance'), L('Colour', 'Barevný'), L('tap to switch', 'ťukni a přepni'), 'lookPage')
+    h += '<div class="a2-in b7g4 b7set" style="--i:2">' + b7tile(B7.pink, t('appearance'), lookName(), L('tap to switch', 'ťukni a přepni'), 'lookPage')
       + b7tile(B7.teal, L('Reminders', 'Připomínky'), S.push && S.push.on ? L('On', 'Zap') : L('Off', 'Vyp'), '', 'notifPage')
       + b7tile(B7.orange, L('Sunday', 'Neděle'), S.weekly !== false ? L('On', 'Zap') : L('Off', 'Vyp'), L('your week', 'tvůj týden'), 'toggleWeekly')
       + b7tile(B7.blue, 'Add-ons', S.cards.filter(c => c.src).length + (KX() && KX().C.on ? 1 : 0), L('connected', 'napojeno'), 'b7Addons') + '</div>';
@@ -1160,7 +1165,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2087 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2088 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
@@ -1269,11 +1274,11 @@
     const bg = document.getElementById('bg'); if (!bg) return;
     let w = document.getElementById('a3wall');
     if (!w) { w = document.createElement('div'); w.id = 'a3wall'; w.className = 'a2-wall'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<i class="b1"></i><i class="b2"></i><i class="b4"></i><i class="b3"></i><i class="b5"></i><i class="grain"></i>'; bg.appendChild(w); }
-    const k = S && S.a3wall || 'aurora'; w.dataset.k = k; document.body.classList.toggle('a3photo', k === 'photo' && !!(S && S.wallKey));
+    calmSync(); const k = S && S.a3wall || 'aurora'; w.dataset.k = k; document.body.classList.toggle('a3photo', k === 'photo' && !!(S && S.wallKey));
     document.body.classList.toggle('a3still', !!(S && S.a3still));
     w.style.setProperty('--grain', S && S.a3grain != null ? S.a3grain : .16);
   }
-  A3.wall = wall;
+  A3.wall = wall; A3.calm = CALM; A3.calmSync = calmSync;
 
   /* ================= AI orb · v2059: soft light that moves like a symbiont (liquid, reaches out, melts back) ================= */
   const ORB_PRE = [['aurora', 'Aurora', ['#ff3fd2', '#4d5cff', '#46e6ff']], ['sunset', L('Sunset', 'Západ'), ['#f2a541', '#e9557c', '#8b6cf0']], ['forest', L('Forest', 'Les'), ['#3ecf8e', '#1d7a8c', '#c8f2a0']], ['ice', L('Ice', 'Led'), ['#cfe9ff', '#7aa8ff', '#ffffff']], ['sym', L('Symbiote', 'Symbiont'), ['#0b0b10', '#3a3a48', '#f4f4f8']], ['fire', L('Fire', 'Oheň'), ['#ff2a2a', '#ff8a3d']]];
@@ -1444,6 +1449,8 @@
     const _oc = openCard; openCard = function () { CNAV++; V.blkEdit = null; V.stv = false; if (V.studio) { V.studio = false; } return _oc.apply(this, arguments); };
     if (ACT.stNew && !ACT.stNew._a3) { const _sn = ACT.stNew; ACT.stNew = function (el) { S.studioOn = true; save(); return _sn.apply(this, arguments); }; ACT.stNew._a3 = 1; }
     setTimeout(() => { const st = STD(); if (st && S && S.studioOn && st.signed()) st.load(true); }, 1500);
+    /* v2088 · the Calm look becomes the default once; Colour and Liquid stay one tap away in Appearance */
+    try { if (S && !S.k88) { S.k88 = 1; S.b7look = 'calm'; save(); } } catch (e) {}
     wall();
     if (S && S.onboarded) { if (desk()) deskRender(); else render(); }
   }

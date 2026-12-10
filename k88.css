@@ -1,0 +1,173 @@
+/* Aurora Lab · v2088 · the Calm look (body.k88): a flat quiet ground, colour only on cards and on what matters.
+   It sits on top of the colour look, so cards keep their own colour and their own edit. Home widgets stay as they are. */
+
+/* ---- ground: one plain colour, no wallpaper, no blobs ---- */
+body.k88 { --k-bg: rgb(15 21 25); --k-pan: rgb(255 255 255 / .06); --k-pan2: rgb(255 255 255 / .1); --k-hair: rgb(255 255 255 / .09); --k-sheet: rgb(26 35 42); --k-bar: rgb(21 28 33); }
+body.k88.lightui { --k-bg: rgb(243 239 230); --k-pan: rgb(255 255 255 / .78); --k-pan2: rgb(27 34 40 / .1); --k-hair: rgb(27 34 40 / .1); --k-sheet: rgb(255 255 255); --k-bar: rgb(250 247 241); }
+body.k88 #bg { background: var(--k-bg) !important; }
+body.k88 #bg > * { display: none !important; }
+body.k88 { background-color: var(--k-bg); }
+
+/* ---- panels: flat, no glass, no shine ---- */
+body.k88 .a2-glass:not(.b7c):not(.a3fc):not(#s-home *):not(.a3today):not(.a3today *) {
+  background: var(--k-pan) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+body.k88 .a2-glass:not(.b7c):not(.a3fc):not(#s-home *):not(.a3today):not(.a3today *)::before,
+body.k88 .a2-glass:not(.b7c):not(.a3fc):not(#s-home *):not(.a3today):not(.a3today *)::after { display: none !important; }
+body.k88 .a2-well { background: var(--k-pan) !important; box-shadow: none !important; }
+
+/* ---- Home keeps its widgets: the Today card stays in its colour, the orb sentence stays violet ---- */
+body.k88 .p7say { background:linear-gradient(155deg,#7d62e6,#5137b8); box-shadow:inset 0 1px 0 rgb(255 255 255 / .25), 0 14px 28px -18px #5137b8; color:#fff; }
+body.k88 .p7hero.p7hero { background:linear-gradient(160deg, color-mix(in oklab, var(--c) 62%, #000 38%), color-mix(in oklab, var(--c) 36%, #000 64%)) !important; color:#fff !important; border:0 !important; box-shadow:inset 0 1px 0 rgb(255 255 255 / .2), 0 16px 30px -20px color-mix(in oklab, var(--c) 60%, #000) !important; }
+body.k88 .p7hero .a2-d, body.k88 .p7hero .a2-t2, body.k88 .p7hero .a2-t3, body.k88 .p7hero .a2-lab, body.k88 .p7hero .a3fm, body.k88 .p7hero .a3fm span, body.k88 .p7hero .a3big, body.k88 .p7hero .a3row1 b, body.k88 .p7hero .a3slt { color:#fff !important; }
+body.k88 .p7hero .a2-dot { background:#fff !important; }
+body.k88 .p7hero .a3sl { background:rgb(0 0 0 / .22) !important; }
+body.k88 .p7say.m { background:linear-gradient(155deg,#7d62e6,#5137b8); }
+
+/* ---- bottom bar (phone): icons only, shorter and narrower, flat ---- */
+body.k88 #nav .bar { background: var(--k-bar) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: inset 0 0 0 1px var(--k-hair), 0 14px 30px -18px rgb(0 0 0 / .5) !important; }
+body.k88 #nav .bar::before, body.k88 #nav .bar::after { display: none !important; }
+body.k88 #nav .tab > span { display: none !important; }
+body.k88 #nav { justify-content: center; align-items: center; }
+body.k88 #nav .bar { flex: 0 0 auto !important; width: 288px; height: 60px !important; padding: 0 8px !important; justify-content: flex-start; align-items: center; }
+body.k88 #nav .tab { flex: 0 0 52px !important; width: 52px !important; height: 44px !important; border-radius: 22px !important; }
+body.k88 #nav .tab:nth-child(3) { margin-left: 64px !important; }
+body.k88 #nav .tab.on { box-shadow: none !important; }
+
+/* ---- old glass pieces (week and month in Plan, sheets, small round buttons): flat too ---- */
+body.k88 #app::after { background: linear-gradient(transparent, var(--k-bg)) !important; }
+body.k88 .frost:not(.bar) { background: var(--k-pan) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+body.k88 .frost:not(.bar)::before, body.k88 .frost:not(.bar)::after { display: none !important; }
+body.k88 #sheet.frost, body.k88 #sheet { background: var(--k-sheet) !important; box-shadow: 0 -20px 60px -30px rgb(0 0 0 / .6) !important; }
+body.k88.lightui .wnav > span { color: rgb(27 34 40 / .7) !important; }
+
+/* ---- the card on the computer: three zones (card · steps · data) ---- */
+body.k88card #desk #dCardMain { top: 0 !important; height: 100% !important; padding: 0 !important; display: grid; grid-template-columns: 340px minmax(0, 1fr) 340px; align-items: start; overflow-y: auto; }
+body.k88card #desk #dCardMain.k88nod { grid-template-columns: 340px minmax(0, 1fr); }
+body.k88card #desk .dtop { position: absolute; left: 0; right: 0; top: 0; z-index: 6; pointer-events: none; background: none !important; }
+body.k88card #desk .dtop > * { pointer-events: auto; }
+body.k88card #desk .dtop .a3back { visibility: hidden; }
+#dCardMain .k88z { display: contents !important; margin: 0 !important; }
+#dCardMain .k88a { position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; box-sizing: border-box; padding: 26px 26px 110px; display: flex; flex-direction: column; gap: 18px; color: #fff; overflow: hidden;
+  background: linear-gradient(165deg, color-mix(in oklab, var(--cc) 88%, #fff 12%), color-mix(in oklab, var(--cc) 52%, #000)); }
+#dCardMain .k88tb .a2-icon { background: rgb(0 0 0 / .22) !important; color: #fff !important; box-shadow: none !important; }
+#dCardMain .k88a .a3ctit { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; margin: 18px 0 0 !important; padding: 0 !important; }
+#dCardMain .k88a .a3ctit > b { font-size: 44px !important; line-height: 1 !important; letter-spacing: -.04em; color: #fff !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; max-width: 100%; }
+#dCardMain .k88a .a3ctit .a3kk, #dCardMain .k88a .a3ctit .a3kk * { color: rgb(255 255 255 / .82) !important; }
+#dCardMain .k88a .a3ctit .a2-dot { background: #fff !important; box-shadow: none !important; }
+#dCardMain .k88a > .a3bk { width: auto !important; margin: 0 !important; }
+#dCardMain .k88a > .a3bk > .b7c { background: rgb(0 0 0 / .18) !important; box-shadow: none !important; border-radius: 22px; }
+#dCardMain .k88a > .p7lnks { margin: auto 0 0 !important; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+#dCardMain .k88a > .p7lnks .p7lnk { color: #fff !important; }
+#dCardMain .k88b { display: flex; flex-direction: column; gap: 16px; min-width: 0; width: 100%; max-width: 780px; box-sizing: border-box; padding: 92px 30px 130px; justify-self: center; }
+#dCardMain .k88d { display: flex; flex-direction: column; gap: 16px; min-width: 0; box-sizing: border-box; padding: 92px 24px 130px; min-height: 100vh; background: rgb(255 255 255 / .025); }
+body.lightui #dCardMain .k88d { background: rgb(27 34 40 / .035); }
+#dCardMain.k88nod .k88d { display: none; }
+#dCardMain .k88b > *, #dCardMain .k88d > * { margin: 0 !important; }
+@media (max-width: 1180px) {
+  body.k88card #desk #dCardMain, body.k88card #desk #dCardMain.k88nod { grid-template-columns: 300px minmax(0, 1fr); }
+  #dCardMain .k88d { grid-column: 2; min-height: 0; padding-top: 0; background: none !important; }
+  #dCardMain .k88b { padding-bottom: 24px; }
+}
+
+/* ---- Data block (computer and phone) ---- */
+.k88dt { display: flex; flex-direction: column; gap: 10px; }
+.k88dg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.k88t { border-radius: 20px; padding: 14px; background: var(--k-pan); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.k88t.w2 { grid-column: 1 / -1; }
+.k88t small { font: 600 12px/1.2 Inter, sans-serif; opacity: .62; }
+.k88t b { font: 800 26px/1 Inter, sans-serif; letter-spacing: -.03em; }
+.k88bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 96px; align-items: end; }
+.k88bars > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.k88bars i { display: block; width: 100%; max-width: 26px; border-radius: 7px; background: var(--k-pan2); }
+.k88bars .on i { background: var(--c); }
+.k88bars em { font: 600 11px/1 Inter, sans-serif; font-style: normal; opacity: .6; }
+.k88bars .on em { opacity: 1; }
+#s-card .k88dt { margin: 6px 0 0; grid-column: 1 / -1; }
+
+/* ---- light mode repairs ---- */
+body.lightui .b7c .b7wkb > span i { background: rgb(255 255 255 / .3) !important; }
+body.lightui .b7c .b7wkb > span.on i { background: rgb(255 255 255) !important; }
+body.k88.lightui #desk .hcard .a2-btn { background: rgb(27 34 40) !important; color: rgb(255 255 255) !important; box-shadow: none !important; }
+
+/* ---- a row of cards: period pills on the card, the offer to make a row ---- */
+.k88s { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.k88s > .a2-lab { color: rgb(255 255 255 / .8) !important; }
+.k88sp { display: flex; flex-wrap: wrap; gap: 6px; }
+.k88sp button, .k88zb { height: 38px; padding: 0 16px; border: 0; border-radius: 19px; font: 700 14px/38px Inter, sans-serif; color: rgb(255 255 255); background: rgb(0 0 0 / .24); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background .2s ease; }
+.k88sp button:active, .k88zb:active { transform: scale(.96); }
+.k88sp button.on { background: rgb(244 236 220); color: rgb(27 34 40); }
+.k88sp .k88sm { padding: 0 12px; letter-spacing: .08em; opacity: .85; }
+.k88zb { height: 44px; border-radius: 22px; line-height: 44px; padding: 0 20px; }
+.k88sh { font: 500 13px/1.35 Inter, sans-serif; color: rgb(255 255 255 / .75); }
+#s-card .a3cti > .k88s { margin-top: 14px; }
+#dCardMain .k88a > .k88s { margin-top: auto; }
+#dCardMain .k88a > .p7lnks + .k88s, #dCardMain .k88a > .k88s + .p7lnks { margin-top: 0 !important; }
+#dCardMain .k88a > .p7lnks { order: 9; margin-top: 0 !important; }
+#dCardMain .k88a > .k88s { order: 8; }
+.k88lk { display: flex; justify-content: center; padding: 8px 0 4px; }
+.k88lk .k88zb { background: var(--k-pan); color: inherit; font-weight: 600; font-size: 13px; height: 38px; line-height: 38px; }
+
+/* sheet rows */
+.k88rs { display: flex; flex-direction: column; gap: 8px; }
+.k88r { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 16px 18px; border: 0; border-radius: 20px; text-align: left; background: var(--k-pan, rgb(255 255 255 / .07)); color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.k88r:active { transform: scale(.98); }
+.k88r b { font: 700 16px/1.2 Inter, sans-serif; display: flex; align-items: center; gap: 8px; }
+.k88r small { font: 500 13px/1.35 Inter, sans-serif; opacity: .7; }
+.k88r.p { background: rgb(244 236 220); color: rgb(27 34 40); }
+body.lightui .k88r.p { background: rgb(27 34 40); color: rgb(255 255 255); }
+body.lightui .k88r:not(.p) { background: rgb(27 34 40 / .06); }
+.k88dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* ---- Mirror ---- */
+.k88m { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#dCardMain > .k88m { grid-column: 2 / -1; padding: 92px 30px 130px; max-width: 1040px; width: 100%; box-sizing: border-box; }
+#dCardMain.k88mir .k88b, #dCardMain.k88mir .k88d { display: none; }
+body.k88card #desk #dCardMain.k88mir { grid-template-columns: 340px minmax(0, 1fr); }
+.k88mh { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 38px; }
+.k88mx { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--k-pan); color: inherit; font: 600 13px/36px Inter, sans-serif; cursor: pointer; }
+.k88m3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.k88m3 .k88t b { font-size: 34px; }
+.k88m3 .k88t b.up { color: rgb(63 207 142); }
+body.lightui .k88m3 .k88t b.up { color: rgb(22 140 88); }
+.k88mp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.k88p { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 0; border-radius: 24px; background: var(--k-pan); color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; box-shadow: inset 0 0 0 2px transparent; transition: transform .15s ease; }
+.k88p:active { transform: scale(.98); }
+.k88p.on { box-shadow: inset 0 0 0 2px currentColor; }
+.k88ph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.k88ph b { font: 800 22px/1 Inter, sans-serif; letter-spacing: -.03em; }
+.k88ph small, .k88pm small { font: 600 13px/1 Inter, sans-serif; opacity: .6; }
+.k88pf { display: flex; align-items: flex-end; height: 130px; border-radius: 16px; background: var(--k-pan2); overflow: hidden; }
+.k88pf i { display: block; width: 100%; border-radius: 16px; background: linear-gradient(180deg, color-mix(in oklab, var(--c) 92%, #fff 8%), color-mix(in oklab, var(--c) 58%, #000)); }
+.k88pn { font: 800 38px/1 Inter, sans-serif; letter-spacing: -.04em; }
+.k88pm { display: flex; justify-content: space-between; align-items: baseline; }
+.k88pm b { font: 700 14px/1 Inter, sans-serif; }
+.k88pd { display: flex; gap: 5px; }
+.k88pd i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); }
+.k88o { display: flex; gap: 16px; padding: 22px; border-radius: 26px; color: rgb(255 255 255); background: linear-gradient(155deg, rgb(62 44 122), rgb(38 28 84)); }
+.k88o > .px-orb { background: radial-gradient(circle at 34% 30%, rgb(214 200 255), rgb(125 98 230) 50%, rgb(60 40 150)); box-shadow: 0 0 18px rgb(125 98 230 / .5); }
+.k88o > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.k88o b { font: 700 17px/1.2 Inter, sans-serif; display: flex; align-items: center; gap: 8px; }
+.k88o b em { font: 700 11px/20px Inter, sans-serif; font-style: normal; padding: 0 8px; border-radius: 7px; background: rgb(125 98 230); }
+.k88o p { margin: 0; font: 500 15px/1.4 Inter, sans-serif; color: rgb(255 255 255 / .9); }
+.k88o small { font: 500 12px/1.3 Inter, sans-serif; color: rgb(255 255 255 / .6); }
+.k88ob { margin-top: 6px; height: 46px; padding: 0 22px; border: 0; border-radius: 23px; background: rgb(244 236 220); color: rgb(27 34 40); font: 700 15px/46px Inter, sans-serif; cursor: pointer; }
+.k88ob:disabled { opacity: .6; }
+.k88m.ins .k88m3 { grid-template-columns: 1fr 1fr; }
+.k88m.ins .k88m3 .k88t:first-child { grid-column: 1 / -1; }
+.k88m.ins .k88m3 .k88t b { font-size: 28px; }
+.k88m.ins .k88mp { grid-template-columns: 1fr 1fr; }
+.k88m.ins .k88pf { height: 84px; }
+.k88m.ins .k88pn { font-size: 28px; }
+.k88m.ins .k88pd i { width: 12px; height: 12px; }
+.k88m.ins .k88t, .k88m.ins .k88p { background: rgb(127 127 127 / .14); }
+.k88m.ins .k88pf, .k88m.ins .k88bars i { background: rgb(127 127 127 / .2); }
+
+.k88sp button.on { background: rgb(244 236 220) !important; color: rgb(27 34 40) !important; }
+.k88sp button, .k88s .k88zb { color: rgb(255 255 255) !important; }
+.k88lk .k88zb { color: inherit !important; }
+.k88sp .k88sm { width: 38px; padding: 0; text-align: center; }
+#sheet .k88msh, #sheet .k88rs { display: block; width: 100%; box-sizing: border-box; }
+#sheet .k88msh .k88m { width: 100%; }
+#sheet .k88rs .k88r + .k88r { margin-top: 8px; }
+#s-card .a3card > .a3cti .k88sp button.on { color: rgb(27 34 40) !important; }
+body.k88.lightui #sheet, body.a3.k88.lightui #sheet.frost { background: var(--k-sheet) !important; }
