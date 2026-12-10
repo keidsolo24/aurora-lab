@@ -1178,7 +1178,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2093 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2094 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
@@ -1482,7 +1482,7 @@
       const on = s.scrollTop > 4, cut = hd.getBoundingClientRect().bottom + 2;
       for (const k of p.children) {
         if (k === hd || k.classList.contains('a3edge') || k.classList.contains('a3wal')) continue;
-        const r = on ? k.getBoundingClientRect() : null;
+        const r = on && !p.dataset.k91c ? k.getBoundingClientRect() : null;
         if (r && r.height && r.top < cut && r.bottom > 0) { const n = Math.round(cut - r.top), m = 'linear-gradient(to bottom, transparent ' + n + 'px, #000 ' + (n + 18) + 'px)'; k.style.webkitMaskImage = m; k.style.maskImage = m; k._ufm = 1; }
         else if (k._ufm) { k.style.webkitMaskImage = ''; k.style.maskImage = ''; k._ufm = 0; }
       }

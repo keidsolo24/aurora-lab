@@ -79,12 +79,12 @@
     if (!on) { if (sp.dataset.k91t) delete sp.dataset.k91t; return; }
     const A = all(), s = V.t92seg || 'tasks', sig = sigOf(A);
     if (sp.dataset.k91t === sig && sp.querySelector('.t92room')) return;
-    const keep = (sp.querySelector('.t92wb') || {}).scrollTop || 0;
+    const keep = (sp.querySelector('.t92room') || {}).scrollTop || 0;
     sp.dataset.k91t = sig;
     try { sp._walOff && sp._walOff(); } catch (e) {} sp._walHtml = '';
     const w = s === 'ideas' ? wid(L('Ideas · ', 'Nápady · ') + ideas().length, ideasBody(2), 't92Idea', 'grow') : s === 'dec' ? wid(L('Decisions · ', 'Rozhodnutí · ') + A.dec.length + L(' open', ' otevřená'), decBody(A), '', 'grow') : wid(L('Tasks · ', 'Úkoly · ') + nOpen(A) + L(' open', ' otevřené'), tasksBody(A), 't92Mem', 'grow');
-    sp.innerHTML = '<div class="t92room">' + head() + seg(A, s) + w + tiles(A) + '</div>';
-    const wb = sp.querySelector('.t92wb'); if (wb) wb.scrollTop = keep;
+    sp.innerHTML = '<div class="t92room"><div class="t92pin">' + head() + seg(A, s) + '</div>' + tiles(A) + w + '</div>';
+    const rm = sp.querySelector('.t92room'); if (rm) rm.scrollTop = keep;
   }
 
   /* ---------- computer ---------- */

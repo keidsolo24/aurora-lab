@@ -155,15 +155,16 @@
     const card0 = sc && sc.querySelector(':scope > .a3card'); if (card0) { if (on) card0.dataset.k91c = '1'; else delete card0.dataset.k91c; }
     if (!on) return;
     const card = card0;
+    const cti = card.querySelector(':scope > .a3cti'); if (cti) { const h = cti.offsetHeight; if (h && card._k91h !== h) { card._k91h = h; card.style.setProperty('--k91h', h + 'px'); } }
     if (card.dataset.k91 === sig(c)) { tuck(card, card.querySelector('.k91w .k91hr')); return; }
     card.dataset.k91 = sig(c);
-    const keepY = (card.querySelector('.k91wb') || {}).scrollTop || 0;
+    const keepY = sc.scrollTop || 0;
     card.querySelectorAll(':scope > .k91w, :scope > .k91d').forEach(e => e.remove());
     const bg = card.querySelector(':scope > .a3bg') || document.createElement('div'), hide = HIDE[c.type] || HIDE.project;
     bg.querySelectorAll(':scope > .a3bk[data-bk]').forEach(b => b.classList.toggle('k91x', !!hide[b.dataset.bk]));
     bg.querySelectorAll('.k88dt').forEach(e => e.remove());
     const m = mid(c);
-    card.insertAdjacentHTML('beforeend', widget(c, m, false) + dataRow(c));
+    card.insertAdjacentHTML('beforeend', dataRow(c) + widget(c, m, false));
     const wb = card.querySelector('.k91wb');
     const more = document.createElement('div'); more.className = 'k91more';
     if ([...bg.querySelectorAll(':scope > .a3bk[data-bk]')].some(b => !b.classList.contains('k91x') && b.offsetHeight !== 0 && b.textContent.trim())) { const open = V.k91more === c.id; more.classList.toggle('shut', !open); more.innerHTML = '<button class="k91mb" data-a="k91More" data-id="' + c.id + '"><span>' + esc(L('More in this card', 'Víc v kartě')) + '</span><i>' + (open ? '−' : '+') + '</i></button>'; more.appendChild(bg); }
@@ -174,7 +175,7 @@
     try { A3.bindAdd && A3.bindAdd(card); } catch (e) {}
     if (c.sh) card.querySelectorAll('.a3cti .pavs, .v-tn .pavs').forEach(p => { p.dataset.a = 'k91People'; p.dataset.id = c.id; p.setAttribute('role', 'button'); p.setAttribute('aria-label', L('People in this card', 'Lidé v kartě')); p.classList.add('k91pb2'); });
     tuck(card, card.querySelector('.k91w .k91hr'));
-    wb.scrollTop = keepY;
+    if (keepY) sc.scrollTop = keepY;
   }
   function desk() {
     const mn = document.getElementById('dCardMain'), c = V.card && cardById(V.card);
