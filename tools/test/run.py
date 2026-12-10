@@ -66,6 +66,8 @@ SUITES = {
             ('f84-sec', "()=>{openSettings(); setTimeout(()=>{const b=document.querySelectorAll('.s85r')[1]; b&&b.click()},500)}"),
             ('f84-labs', "()=>{localStorage.setItem('team83',JSON.stringify({on:true})); T83.reload(); openSettings(); SET85.open(null); setTimeout(()=>{const b=[...document.querySelectorAll('.s85r')].pop(); b&&b.click()},500)}"),
             ('f84-plan', "()=>{SET85.open(null); V.planMode='list'; go('plan')}")],
+  'card': [('c85-proj', "()=>openCard('tA')"), ('c85-habit', "()=>openCard(S.cards.find(c=>c.type==='habit').id)"), ('c85-month', "()=>{const m=S.cards.find(c=>c.type==='month'); m&&openCard(m.id)}"),
+            ('c85-long', "()=>{const c={id:uid(),name:'Hodne dlouhy nazev karty na dva radky',type:'project',color:'#e0843a',deadline:null,note:'',created:T(),ms:[]}; S.cards.push(c); save(); openCard(c.id)}"), ('c85-board', "()=>go('board')")],
   'ai': [('ai-board', "()=>go('board')"), ('ai-shot', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
          ('ai-sum', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
          ('ai-find', "()=>{go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}"),
