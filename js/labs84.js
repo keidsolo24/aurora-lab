@@ -15,7 +15,7 @@
     } catch (e) { console.error(e); }
   }
   ACT.lab84 = () => { open = !open; try { haptic(); } catch (e) {} paint(); };
-  window.LAB84 = { open: v => { open = !!v; paint(); } };
+  window.LAB84 = { open: v => { const ch = open !== !!v; open = !!v; paint(); if (ch && window.SET85) SET85.sync(open); } };
   function start() {
     if (typeof S === 'undefined' || !S || typeof ACT === 'undefined') return setTimeout(start, 250);
     paint(); let t = 0;

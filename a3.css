@@ -1937,3 +1937,21 @@ body.t83c .k7e, body.t83c .k7lay:has(.k7gh) { display:none !important; }
 .t83body .a2-t2 { font-size:11.5px; color:rgb(244 236 220 / .6); }
 .t83body button { align-self:flex-start; height:32px; padding:0 12px; border-radius:16px; border:0; background:rgb(255 255 255 / .12); color:rgb(244 236 220); font:700 12px/32px Inter, sans-serif; }
 body.desk .t83 { max-width:560px; }
+
+/* v2084 · calmer Settings (phone) and swipe on steps */
+.s85h { display:none !important; }
+.s85 { margin:14px 0 6px; border-radius:26px; padding:2px 16px; background:rgb(18 30 40 / .5); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1); }
+.s85r { all:unset; box-sizing:border-box; cursor:pointer; display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; min-height:56px; border-top:1px solid rgb(255 255 255 / .09); font:600 17px/1.2 Inter, sans-serif; color:rgb(244 236 220); }
+.s85r:first-child { border-top:0; }
+.s85r i { font-style:normal; font-weight:500; color:rgb(244 236 220 / .55); }
+.s85r.s85b { justify-content:flex-start; }
+.s85r:active { opacity:.7; }
+.s85r:focus-visible { outline:2px solid rgb(154 131 246); outline-offset:2px; border-radius:8px; }
+body.lightui .s85 { background:rgb(255 255 255 / .62); box-shadow:inset 0 0 0 1px rgb(27 34 40 / .08); }
+body.lightui .s85r { color:rgb(27 34 40); border-top-color:rgb(27 34 40 / .1); }
+body.lightui .s85r i { color:rgb(27 34 40 / .5); }
+.a3dr { touch-action:pan-y; }
+.a3dr.f84d { transition:none !important; user-select:none; -webkit-user-select:none; }
+.a3dr[data-f84="done"] { background:rgb(63 208 127 / .22); border-radius:14px; }
+.a3dr[data-f84="later"] { background:rgb(242 193 78 / .22); border-radius:14px; }
+.f84p { position:fixed; width:8px; height:8px; border-radius:50%; pointer-events:none; z-index:9999; }
