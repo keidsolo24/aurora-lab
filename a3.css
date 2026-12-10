@@ -1973,3 +1973,16 @@ body.lightui .b7c .b7seg i.on { background:rgb(255 255 255) !important; }
 #s-card .a3card > .a3cti { position:relative; margin:0 -16px 16px; padding:14px 24px 26px; border-radius:0; background:none; box-shadow:none; }
 #s-card .a3card > .a3cti::before { content:''; position:absolute; left:0; right:0; top:-400px; bottom:0; z-index:-1; border-radius:0 0 36px 36px; background:linear-gradient(170deg, var(--cc), color-mix(in oklab, var(--cc) 50%, rgb(0 0 0))); box-shadow:0 16px 34px rgb(0 0 0 / .25); }
 #s-card .a3card > .a3hd .a2-icon, #s-card .a3card > .a3hd .a2-chip { background:rgb(0 0 0 / .24) !important; color:rgb(244 236 220) !important; box-shadow:none !important; }
+
+/* v2087 · progress line in the card header; the week in Plan shows bars in card colours instead of chips with text */
+.f87 { display:flex; align-items:center; gap:12px; margin-top:6px; }
+.f87 span { flex:1; height:6px; border-radius:3px; background:rgb(255 255 255 / .28); overflow:hidden; }
+.f87 span i { display:block; height:100%; border-radius:3px; background:rgb(244 236 220) !important; transition:width .6s cubic-bezier(.2,.8,.2,1); }
+.f87 b { font:700 13px/1 Inter, sans-serif; }
+body:not(.desk) #s-card .a3card:has(.f87) .a3bg > .a3bk:first-child:has(> .b7pj) { display:none; }
+body:not(.desk) .wk2 .wk2r { align-items:center; min-height:52px; }
+body:not(.desk) .wk2 .wk2c { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+body:not(.desk) .wk2 .wk2c .chip { all:unset; box-sizing:border-box; cursor:pointer; display:block; padding:8px 0; font-size:0; line-height:0; }
+body:not(.desk) .wk2 .wk2c .chip > :not(.dot) { display:none; }
+body:not(.desk) .wk2 .wk2c .chip .dot { display:block; width:26px; height:7px; border-radius:4px; background:var(--c); margin:0; box-shadow:none; }
+body:not(.desk) .wk2 .wk2c .chip.dn .dot { opacity:.3; }

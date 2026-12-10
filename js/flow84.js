@@ -34,6 +34,16 @@
       }
     } catch (e) { console.error(e); }
   }
+  /* v2087 · a thin progress line in the full header of a project card */
+  function head() {
+    try {
+      const c = V.card && cardById(V.card), h = document.querySelector('#s-card.on .a3card > .a3cti'); if (!h) return; let p = h.querySelector('.f87');
+      const ps = c && c.type === 'project' && !c.team && typeof projectStats === 'function' ? projectStats(c.id) : null;
+      if (!ps || !ps.total) { if (p) p.remove(); return; }
+      const key = ps.done + '/' + ps.total; if (p && p.dataset.h === key) return; if (p) p.remove();
+      h.insertAdjacentHTML('beforeend', '<div class="f87" data-h="' + key + '" role="img" aria-label="' + key + '"><span><i style="width:' + Math.round(ps.done / ps.total * 100) + '%"></i></span><b>' + ps.done + ' / ' + ps.total + '</b></div>');
+    } catch (e) { console.error(e); }
+  }
   ACT.s85 = el => { const k = el.dataset.k; open = k === '' ? null : k; try { haptic(); } catch (e) {} if (window.LAB84) LAB84.open(open === 'labs'); paint(); const st = document.getElementById('s-settings'); if (st && open === null) st.scrollTop = 0; };
   window.SET85 = { sync: v => { if (v) open = 'labs'; else if (open === 'labs') open = null; paint(); }, open: k => { open = k; paint(); } };
 
@@ -78,8 +88,8 @@
 
   function start() {
     if (typeof S === 'undefined' || !S || typeof ACT === 'undefined') return setTimeout(start, 250);
-    paint(); let tm = 0;
-    try { new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = 0; paint(); }, 50); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    paint(); head(); let tm = 0;
+    try { new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = 0; paint(); head(); }, 50); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
   start();
 })();
