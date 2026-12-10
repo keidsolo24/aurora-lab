@@ -352,7 +352,10 @@
     return '<div class="' + (big ? 'a3sg2' : 'a3sg') + '">' + Array.from({ length: n }, (_, k) => '<span style="background:' + (k < on ? c.color : 'rgba(var(--wr),.14)') + '"></span>').join('') + '</div>';
   }
   const FOLC = '#7d62e6', TEAMC = () => S.cards.filter(c => c.team && !c.serOld);
-  ACT.k88Team = () => { V.deckFilter = 'team'; V.deckIdx = 0; try { haptic(); } catch (e) {} if (desk()) deskRender(); else render(); };
+  /* v2090 · switching the section is a deliberate tap: rebuild the deck at once (the wallet otherwise waits ~1 s after any touch) and start it from its first card */
+  const deckNow = k => { V.deckFilter = k; V.deckIdx = 0; try { haptic(); } catch (e) {} if (desk()) return deskRender(); const sc = document.getElementById('s-spaces'); if (sc) { sc._walBusy = 0; clearTimeout(sc._walLater); sc.scrollTop = 0; } renderSpaces(); if (sc) sc.scrollTop = 0; };
+  ACT.k88Team = () => deckNow('team');
+  ACT.deckFilter = el => deckNow(el.dataset.k);
   function spaceList() {
     let ord = []; try { ord = JSON.parse(localStorage.getItem('spOrder') || '[]') || []; } catch (e) {}
     const pos = k => { const i = ord.indexOf(k); return i < 0 ? 1e6 : i; };
@@ -467,7 +470,7 @@
     if (scr._walOff) scr._walOff();
     let raf = 0; const onS = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }; scr.addEventListener('scroll', onS, { passive: true });
     /* a strip is a way to get there; only the open card opens */
-    deck.addEventListener('click', e => { const el = e.target.closest('.a3wc'); if (!el || el.classList.contains('act')) return; e.stopPropagation(); e.preventDefault();
+    deck.addEventListener('click', e => { const el = e.target.closest('.a3wc'); if (!el || el.classList.contains('act')) return; if (el.dataset.a === 'k88Team') return; /* v2090: a folder opens on the first tap, also from a strip */ e.stopPropagation(); e.preventDefault();
       const i = cs.indexOf(el); const top = Math.max(0, wal.offsetTop - T0) + ((n - 1) - i) * STEP; scr.scrollTo({ top, behavior: RM ? 'auto' : 'smooth' }); haptic && haptic(); }, true);
     /* settle on a card after a fling */
     let st2 = 0; const onE = () => { clearTimeout(st2); if (scr._tch) return; st2 = setTimeout(() => { const base = Math.max(0, wal.offsetTop - T0); const p = (scr.scrollTop - base) / STEP; if (p < -.2 || p > n - .8) return; const k = Math.round(p); if (Math.abs(p - k) > .02) scr.scrollTo({ top: base + k * STEP, behavior: RM ? 'auto' : 'smooth' }); }, 160); }; scr.addEventListener('scroll', onE, { passive: true });
@@ -1174,7 +1177,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2089 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2090 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }

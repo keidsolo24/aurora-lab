@@ -168,6 +168,10 @@
     if (busy || typeof S === 'undefined' || !S || !S.cards) return; busy = true;
     try {
       if (window.A3 && A3.calmSync) A3.calmSync(); /* the look follows the data even when they are swapped after the start (sample, restore, sync) */
+      /* v2090 · phone bar: Settings is the last icon in the bar, the orb stands on its own to the right */
+      const bar = document.querySelector('#nav .bar');
+      if (bar && calm() && !bar.querySelector('.k90set')) bar.insertAdjacentHTML('beforeend', '<button class="tab k90set" data-a="openSettings" aria-label="' + esc(t('settings')) + '">' + ico('gear', 22, 1.9) + '</button>');
+      const gs = bar && bar.querySelector('.k90set'); if (gs) { const on = !!V.settingsOpen; if (gs.classList.contains('on') !== on) gs.classList.toggle('on', on); }
       const m = document.getElementById('dCardMain'), c = V.card && cardById(V.card);
       const on = !!(calm() && m && c && typeof DESK !== 'undefined' && DESK.on && V.blkEdit !== c.id);
       document.body.classList.toggle('k88card', on);

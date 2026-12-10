@@ -210,3 +210,9 @@ body.k88.a3photo #dCardMain .k88z::after { display: none; }
 body.k88.a3photo #dCardMain .k88d { background: none; }
 .k88cl { background: rgb(15 21 25) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
 body.lightui .k88cl { background: rgb(243 239 230) !important; box-shadow: inset 0 0 0 1px rgb(27 34 40 / .14); }
+
+/* ---- v2090 · phone bar: five icons (Settings last), the orb on its own to the right ---- */
+body.k88 #nav { justify-content: center; align-items: center; gap: 10px; }
+body.k88 #nav .bar { width: 276px; }
+body.k88 #nav .tab:nth-child(3) { margin-left: 0 !important; }
+body.k88 #nav #plusBtn { position: relative !important; left: auto !important; top: auto !important; right: auto !important; flex: 0 0 58px; margin: 0 !important; }
