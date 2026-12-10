@@ -1920,3 +1920,20 @@ body.a2-off .px *, body.a2-off .px *::before { animation-duration:.01s !importan
 .t83b .orb { width:9px; height:9px; box-shadow:none; }
 .t83pick button.on { background:rgb(244 236 220); color:rgb(27 34 40); }
 body.lightui .t83b { color:color-mix(in oklab, var(--c) 70%, rgb(20 24 28)); background:color-mix(in oklab, var(--c) 18%, transparent); }
+
+/* v2083 · Úklid: less text, no empty sections, tests behind Labs, team results collapsed */
+#s-settings:not(.lab84-open) .px-set, #s-settings:not(.lab84-open) .c82-set, #s-settings:not(.lab84-open) .t83-set { display:none !important; }
+.k7e .k7eg, .k7e > .k7lnk, .k7e .k7eh > span, .k7e .k7es ~ .k7es { display:none !important; }
+.k7lay:has(> .k7v0), .k7lay:has(> .k7he) { display:none !important; }
+body.t83c .k7e, body.t83c .k7lay:has(.k7gh) { display:none !important; }
+.p8tile { font-size:0 !important; gap:0 !important; width:30px; padding:0 7px !important; }
+.t83list { border-radius:18px; background:rgb(255 255 255 / .07); padding:0 12px; }
+.t83row { all:unset; box-sizing:border-box; cursor:pointer; display:flex; width:100%; justify-content:space-between; gap:10px; align-items:center; min-height:48px; padding:8px 0; border-top:1px solid rgb(255 255 255 / .09); font:600 14.5px/1.25 Inter, sans-serif; color:rgb(244 236 220); }
+.t83row:first-child { border-top:0; }
+.t83row span { flex:none; font-weight:500; font-size:12px; color:rgb(244 236 220 / .65); }
+.t83row:focus-visible { outline:2px solid rgb(154 131 246); outline-offset:2px; }
+.t83body { padding:0 0 12px; display:flex; flex-direction:column; gap:6px; }
+.t83body ul { margin:0; padding-left:18px; font-size:13px; line-height:1.5; color:rgb(244 236 220 / .85); }
+.t83body .a2-t2 { font-size:11.5px; color:rgb(244 236 220 / .6); }
+.t83body button { align-self:flex-start; height:32px; padding:0 12px; border-radius:16px; border:0; background:rgb(255 255 255 / .12); color:rgb(244 236 220); font:700 12px/32px Inter, sans-serif; }
+body.desk .t83 { max-width:560px; }

@@ -132,7 +132,7 @@
     try {
       wrap();
       const st = document.getElementById('s-settings');
-      if (st && V.settingsOpen && (V.settingsPage || 'main') === 'main') { const anchor = st.querySelector('.p7setg:not(.px-set)') || st.querySelector('.k7aig'), cur = st.querySelector('.px-set'), key = [ST.on, ST.plan, ST.used, ST.mUsed, lang()].join('|');
+      if (st && V.settingsOpen && (V.settingsPage || 'main') === 'main') { const anchor = st.querySelector('.lab84') || st.querySelector('.p7setg:not(.px-set)') || st.querySelector('.k7aig'), cur = st.querySelector('.px-set'), key = [ST.on, ST.plan, ST.used, ST.mUsed, lang()].join('|');
         if (anchor && (!cur || cur.dataset.h !== key || cur.previousElementSibling !== anchor)) { if (cur) cur.remove(); anchor.insertAdjacentHTML('afterend', setBlock(key)); } }
       /* how many are left, under an AI answer */
       const sh = document.querySelector('#sheet .p8s'); if (sh) { let c = sh.querySelector('.px-left'); const want = on() && !paid() && !sh.querySelector('.p8busy') ? leftText() : '';

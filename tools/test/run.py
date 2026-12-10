@@ -29,7 +29,7 @@ SUITES = {
            ('focus', "()=>{go('home'); ACT.o7Focus({dataset:{}})}"), ('helper', "()=>{document.querySelectorAll('.p7focus').forEach(x=>x.remove()); go('home'); O74.ai({type:'now'})}"),
            ('weekplan', "()=>{go('plan'); O74.run('week')}"), ('notebook', "()=>{go('home'); ACT.o7Notes({dataset:{}})}"),
            ('plan-in', "()=>{go('home'); P76.run('%s')}" % PLAN), ('settings', "()=>{openSettings(); setTimeout(()=>{const e=document.querySelector('.p7setg'); e&&e.scrollIntoView({block:'center'})},600)}")],
-  'plus': [('px-set', "()=>{localStorage.setItem('plus80',JSON.stringify({on:true,plan:'free',used:13,steps:27,sums:5})); PLUS.reload(); openSettings(); setTimeout(()=>{const e=document.querySelector('.px-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
+  'plus': [('px-set', "()=>{localStorage.setItem('plus80',JSON.stringify({on:true,plan:'free',used:13,steps:27,sums:5})); PLUS.reload(); openSettings(); window.LAB84&&LAB84.open(true); setTimeout(()=>{const e=document.querySelector('.px-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
            ('px-left', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
            ('px-wall', "()=>{const s=PLUS.state(); s.used=15; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
            ('px-plans', "()=>{PLUS.offer('out','sum',()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()}); setTimeout(()=>document.querySelector('.px [data-x=plans]').click(),500)}"),
@@ -39,14 +39,14 @@ SUITES = {
            ('px-after', "()=>{const s=PLUS.state(); s.plan='free'; s.used=15; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); return new Promise(r=>{setTimeout(()=>{document.querySelector('.p8tile[data-a=a75Sum]').click(); const c=(x,t)=>setTimeout(()=>document.querySelector('.px [data-x='+x+']').click(),t); c('plans',300); c('bill',500); c('pay',700); c('confirm',900); setTimeout(r,5200)},500)})}"),
            ('px-lock', "()=>{document.querySelectorAll('.px').forEach(x=>x.remove()); const s=PLUS.state(); s.plan='free'; s.used=4; localStorage.setItem('plus80',JSON.stringify(s)); PLUS.reload(); go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu'}})}"),
            ('px-off', "()=>{document.querySelectorAll('.px [data-x=no]').forEach(x=>x.click()); localStorage.removeItem('plus80'); PLUS.reload(); go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}")],
-  'claude': [('c82-set', "()=>{localStorage.setItem('claude82',JSON.stringify({on:true,url:'https://aurora-connect.test.workers.dev',key:'k'})); C82.reload(); openSettings(); setTimeout(()=>{const e=document.querySelector('.c82-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
+  'claude': [('c82-set', "()=>{localStorage.setItem('claude82',JSON.stringify({on:true,url:'https://aurora-connect.test.workers.dev',key:'k'})); C82.reload(); openSettings(); window.LAB84&&LAB84.open(true); setTimeout(()=>{const e=document.querySelector('.c82-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
              ('c82-poll', "()=>{ACT.c82Now()}"),
              ('c82-land', "()=>{closeSettings&&closeSettings(); go('home'); C82.apply([{id:'a1',kind:'card',name:'Stehovani',type:'project',steps:[{t:'Spocitat rozpocet',date:T()},{t:'Projit 3 byty'},{t:'Podat zadost'}],ms:['mam klice']},{id:'a2',kind:'steps',card:'Aurora appka',steps:[{t:'Server aurora-connect',date:T(),time:'21:00'}]},{id:'a3',kind:'note',text:'Byt do 18 tisic, Praha 3 nebo 10. Stehovat v dubnu.',card:'Stehovani'}])}"),
              ('c82-plan', "()=>{V.planMode='list';go('plan')}"),
              ('c82-card', "()=>openCard('tA')"),
              ('c82-board', "()=>go('board')"),
              ('c82-again', "()=>{const n=S.cards.length; C82.apply([{id:'a1',kind:'card',name:'Stehovani',steps:[{t:'x'}]}]); if(S.cards.length!==n) throw new Error('applied twice'); go('spaces')}")],
-  'team': [('t83-set', "()=>{localStorage.setItem('claude82',JSON.stringify({on:false,url:'https://aurora-connect.test.workers.dev',key:'k'})); localStorage.setItem('team83',JSON.stringify({on:true})); C82.reload(); T83.reload(); ACT.t83Make(); openSettings(); setTimeout(()=>{const e=document.querySelector('.t83-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
+  'team': [('t83-set', "()=>{localStorage.setItem('claude82',JSON.stringify({on:false,url:'https://aurora-connect.test.workers.dev',key:'k'})); localStorage.setItem('team83',JSON.stringify({on:true})); C82.reload(); T83.reload(); ACT.t83Make(); openSettings(); window.LAB84&&LAB84.open(true); setTimeout(()=>{const e=document.querySelector('.t83-set'); e&&e.scrollIntoView({block:'center'})},700)}"),
             ('t83-empty', "()=>{closeSettings(true); go('spaces'); openCard(S.cards.find(c=>c.team==='finance').id)}"),
             ('t83-callsheet', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); ACT.t83Call({dataset:{r:'finance'}}); setTimeout(()=>{document.getElementById('t83t').value='Spocitej bod nuly pri 100, 300 a 1000 stazenich'},300)}"),
             ('t83-run', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); ACT.t83Call({dataset:{r:'finance'}}); setTimeout(()=>{document.getElementById('t83t').value='Spocitej bod nuly'; SH.onSave&&SH.onSave()},300)}"),
@@ -55,6 +55,13 @@ SUITES = {
             ('t83-answer', "()=>{const F=()=>openCard(S.cards.find(c=>c.team==='finance').id);F(); setTimeout(()=>{const b=document.querySelector('.t83dec button'); b&&b.click()},500)}"),
             ('t83-plan', "()=>{V.planMode='list'; go('plan')}"),
             ('t83-spaces', "()=>go('spaces')")],
+  'clean': [('cl-set', "()=>{localStorage.setItem('claude82',JSON.stringify({on:false,url:'https://aurora-connect.test.workers.dev',key:'k'})); localStorage.setItem('team83',JSON.stringify({on:true})); T83.reload(); ACT.t83Make(); openSettings(); setTimeout(()=>{const e=document.querySelector('.lab84'); e&&e.scrollIntoView({block:'center'})},700)}"),
+             ('cl-labs', "()=>{openSettings(); LAB84.open(true); setTimeout(()=>{const e=document.querySelector('.lab84'); e&&e.scrollIntoView({block:'start'})},700)}"),
+             ('cl-team', "()=>{LAB84.open(false); const c=S.cards.find(c=>c.team==='finance'); openCard(c.id); T83._set([],7,Date.now()); T83.apply([{id:'r1',kind:'result',role:'finance',title:'Kdy jsme na nule',lines:['100 stazeni mesicne: -5 $','300 stazeni mesicne: +21 $'],vault:'06 Vystupy/Bod nuly.md'},{id:'r2',kind:'result',role:'finance',title:'Mesicni prehled',lines:['Naklady 14,5 $']},{id:'d1',kind:'decision',role:'finance',q:'Rocni Plus: 79,99, nebo 89,99?',opts:['79,99','89,99']}])}"),
+             ('cl-open', "()=>{openCard(S.cards.find(c=>c.team==='finance').id); setTimeout(()=>{const b=document.querySelector('.t83row'); b&&b.click()},600)}"),
+             ('cl-empty', "()=>{const c={id:uid(),name:'Nova karta',type:'project',color:'#6f8cf0',deadline:null,note:'',created:T(),ms:[]}; S.cards.push(c); save(); openCard(c.id)}"),
+             ('cl-card', "()=>openCard('tA')"),
+             ('cl-board', "()=>go('board')")],
   'ai': [('ai-board', "()=>go('board')"), ('ai-shot', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Shot]'); b&&b.click()},500)}"),
          ('ai-sum', "()=>{go('board'); setTimeout(()=>{const b=document.querySelector('.p8tile[data-a=a75Sum]'); b&&b.click()},500)}"),
          ('ai-find', "()=>{go('board'); ACT.a75Find({dataset:{q:'ten odkaz o strihu videa'}})}"),
@@ -112,7 +119,7 @@ async def main(a):
         b = await p.chromium.launch(); mob = a.view == 'm'
         ctx = await (b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mob else b.new_context(viewport={'width': int(a.view), 'height': a.h}))
         await ctx.add_init_script(INIT)
-        await ctx.route('**/*workers.dev/**', (mock_connect if a.suite in ('claude', 'team') else mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
+        await ctx.route('**/*workers.dev/**', (mock_connect if a.suite in ('claude', 'team', 'clean') else mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
         await ctx.route('http://127.0.0.1:8795/**', (mock_reader if a.suite in ('ai', 'plus') else (lambda r: r.abort())))
         for host in ('**/noembed.com/**', '**/www.google.com/s2/**', '**/i.ytimg.com/**'): await ctx.route(host, lambda r: r.abort())
         pg = await ctx.new_page(); errs = []

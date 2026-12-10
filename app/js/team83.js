@@ -1,4 +1,4 @@
-/* Aurora Lab · v2082 · Tým z Aurory (test, only for Matej, off by default)
+/* Aurora Lab · v2082–83 · Tým z Aurory (test, only for Matej, off by default)
    Role cards (ordinary project / habit / monthly cards with a team role) get a panel: Call, Meeting, what the role is doing now,
    decisions for Matej (A/B) and the latest results. The call goes to the "aurora-connect" server, the Station on Matej's PC runs
    the role in Claude Code inside the vault, and the role reports back in four shapes: stav, výsledek, rozhodnutí, úkol.
@@ -19,7 +19,7 @@
   ];
   const RB = r => ROLES.find(x => x.r === r);
   const rer = () => { try { render(); } catch (e) {} try { if (typeof DESK !== 'undefined' && DESK.on && typeof deskRender === 'function') deskRender(); } catch (e) {} };
-  let ON = false, CALLS = [], LEFT = null, SEEN = 0, busy = false, last = 0, err = '';
+  let ON = false, CALLS = [], LEFT = null, SEEN = 0, busy = false, last = 0, err = ''; const OPEN = new Set();
   function load() { try { ON = !!(JSON.parse(localStorage.getItem(KEY) || '{}').on); } catch (e) {} }
   function keep() { try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} }
   function conn() { try { const c = JSON.parse(localStorage.getItem('claude82') || '{}'); return { url: String(c.url || '').trim().replace(/\/+$/, '').replace(/\/mcp\/.*$/, ''), key: c.key || '' }; } catch (e) { return { url: '', key: '' }; } }
@@ -99,14 +99,14 @@
       const sl = run.state === 'queued' ? stationLine() : '';
       h += '<div class="t83run"><i class="t83o"></i><span><b>' + esc(st) + '</b><small>' + esc(clip(run.text, 90)) + '</small>' + (run.progress && run.progress.length ? '<em>' + run.progress.slice(-3).map(p => '· ' + esc(p)).join('<br>') + '</em>' : '') + (sl ? '<em class="w">' + esc(sl) + '</em>' : '') + '</span></div>';
     } else {
-      const bad = mine.find(c => c.state === 'error' && Date.now() - (c.doneAt || 0) < 86400000);
+      const bad = mine[0] && mine[0].state === 'error' && Date.now() - (mine[0].doneAt || 0) < 86400000 ? mine[0] : null;
       if (bad) h += '<div class="t83err">' + esc(L('Last call failed: ', 'Poslední volání selhalo: ') + clip(bad.err, 120)) + '</div>';
     }
     if (open.length) h += '<span class="t83sec">' + esc(L('For you · ', 'Pro tebe · ') + open.length) + '</span>' + open.map(d => '<div class="t83dec"><span class="t83k">' + esc(L('Decision', 'Rozhodnutí')) + '</span><b>' + esc(d.q) + '</b>'
       + d.opts.map((o, k) => '<button data-a="t83Ans" data-c="' + card.id + '" data-d="' + d.id + '" data-k="' + k + '"><i>' + 'ABC'[k] + '</i>' + esc(o) + '</button>').join('') + '</div>').join('');
-    const res = (tm.res || []).slice(0, 2);
-    if (res.length) h += '<span class="t83sec">' + esc(L('Latest work', 'Poslední práce')) + '</span>' + res.map(r => '<div class="t83res"><b>' + esc(r.title) + '</b><span class="a2-t2">' + esc(dayShort(new Date(r.ts).toISOString().slice(0, 10))) + (r.vault ? ' · ' + esc(r.vault) : '') + '</span>'
-      + '<ul>' + r.lines.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul><button data-a="t83Back" data-c="' + card.id + '" data-id="' + r.id + '">' + esc(L('Send back', 'Vrátit s poznámkou')) + '</button></div>').join('');
+    const res = (tm.res || []).slice(0, 4);
+    if (res.length) h += '<span class="t83sec">' + esc(L('Results', 'Výsledky')) + '</span><div class="t83list">' + res.map(r => { const o = OPEN.has(r.id); return '<button class="t83row" data-a="t83Open" data-id="' + r.id + '" aria-expanded="' + o + '"><b>' + esc(r.title) + '</b><span>' + esc(dayShort(new Date(r.ts).toISOString().slice(0, 10))) + (o ? ' ⌃' : ' ›') + '</span></button>'
+      + (o ? '<div class="t83body"><ul>' + r.lines.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (r.vault ? '<span class="a2-t2">' + esc(r.vault) + '</span>' : '') + '<button data-a="t83Back" data-c="' + card.id + '" data-id="' + r.id + '">' + esc(L('Send back', 'Vrátit s poznámkou')) + '</button></div>' : ''); }).join('') + '</div>';
     if (!run && !open.length && !res.length) h += '<span class="a2-t2 t83empty">' + esc(L('Nothing yet. Call ' + R.n + ' and the result lands here.', 'Zatím nic. Zavolej ' + R.n + ' a výsledek přistane tady.')) + '</span>';
     return h + '</div>';
   }
@@ -120,11 +120,12 @@
         if (!anchor && cur) cur.remove();
       }
       /* role card */
-      const sc = document.getElementById('s-card'); const card = V.card && cardById(V.card);
-      if (sc && card && card.team && ON) {
-        const head = sc.querySelector('.a3cti, .a3ctit'); let p = sc.querySelector('.t83');
+      const card = V.card && cardById(V.card); const isT = !!(card && card.team && ON);
+      if (document.body.classList.contains('t83c') !== isT) document.body.classList.toggle('t83c', isT);
+      if (isT) {
+        const head = document.querySelector('#s-card.on .a3cti, #desk .a3ctit'); const sc = head && head.parentElement; let p = sc && sc.querySelector('.t83');
         const html = panel(card);
-        if (head && (!p || force || p.dataset.h !== String(html.length))) { if (p) p.remove(); head.insertAdjacentHTML('afterend', html); p = sc.querySelector('.t83'); if (p) p.dataset.h = String(html.length); }
+        if (head && (!p || force || p.dataset.h !== String(html.length) + [...OPEN].join())) { if (p) p.remove(); head.insertAdjacentHTML('afterend', html); p = sc.querySelector('.t83'); if (p) p.dataset.h = String(html.length) + [...OPEN].join(); }
       }
       /* "od Finance" on team steps */
       document.querySelectorAll('[data-a="openItem"][data-id]:not([data-t83]),[data-a="toggle"][data-id]:not([data-t83])').forEach(el => { el.dataset.t83 = '1';
@@ -139,6 +140,7 @@
     + '<button class="p7setr" data-a="t83Toggle" role="switch" aria-checked="' + ON + '"><span>' + esc(L('Team from Aurora', 'Tým z Aurory')) + '</span><span class="p7bd' + (ON ? ' px-on' : '') + '">' + esc(ON ? L('on', 'zapnuto') : L('off', 'vypnuto')) + '</span></button>'
     + (ON ? '<button class="p7setr" data-a="t83Make"><span>' + esc(L('Team cards', 'Karty týmu')) + '</span><span class="a2-t2">' + esc(S.cards.some(c => c.team) ? L('ready', 'hotové') + ' ›' : L('create 6', 'vytvořit 6') + ' ›') + '</span></button>' : '') + '</div>';
 
+  ACT.t83Open = el => { const id = el.dataset.id; if (OPEN.has(id)) OPEN.delete(id); else OPEN.add(id); try { haptic(); } catch (e) {} paint(true); };
   ACT.t83Toggle = () => { ON = !ON; keep(); try { haptic(); } catch (e) {} paint(true); if (ON) { if (!conn().key) toast(esc(L('Set up Claude · test first (address and key).', 'Nejdřív nastav Claude · test (adresa a klíč).'))); else poll(true); } };
   ACT.t83Make = () => {
     let n = 0;
