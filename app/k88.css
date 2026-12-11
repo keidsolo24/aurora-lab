@@ -686,3 +686,112 @@ body.lightui .t92zd { background: rgb(27 34 40 / .035); }
 .k95ab button.pri { background: var(--k-cream); color: var(--k-ink); }
 body.lightui .k95ab button.pri { background: var(--k-ink); color: rgb(255 255 255); }
 #desk main.dmain > .k95inv { max-width: 520px; }
+
+/* ================= v2096 · phone card: one skeleton (card91.js) ================= */
+#s-card > .a3card[data-k91c] > .k7e { display: none !important; }
+#s-card > .a3card[data-k91c] > .k93now, #s-card > .a3card[data-k91c] > .k93d, #s-card > .a3card[data-k91c] > .k93seg, #s-card > .a3card[data-k91c] > .k93body, #s-card > .a3card[data-k91c] > .k93more { color: var(--k-tx); margin: 0 0 10px; }
+.k93now { position: relative; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 10px; min-height: 84px; box-sizing: border-box; background: color-mix(in oklab, var(--c) 30%, rgb(20 27 32)); box-shadow: inset 3px 0 0 var(--c); }
+body.lightui .k93now { background: color-mix(in oklab, var(--c) 16%, rgb(255 255 255)); }
+.k93nt { flex: 1; min-width: 0; border: 0; background: none; padding: 0; color: inherit; text-align: left; font: inherit; }
+button.k93nt { cursor: pointer; }
+.k93nt span { display: block; font: 700 11.5px/1.2 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in oklab, var(--c) 55%, var(--k-tx)); margin-bottom: 4px; }
+.k93nt b { display: block; font: 750 18px/1.2 Inter, sans-serif; overflow-wrap: anywhere; }
+.k93nt small { display: block; margin-top: 2px; color: var(--k-t2); font: 500 13px/1.3 Inter, sans-serif; }
+.k93btn { height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--k-cream); color: var(--k-ink); font: 700 15px/1 Inter, sans-serif; cursor: pointer; flex: 0 0 auto; }
+body.lightui .k93btn { background: var(--k-ink); color: rgb(255 255 255); }
+.k93btn.k93sec { background: var(--k-pan2); color: var(--k-tx); }
+.k93now .a3ck { width: 30px !important; height: 30px !important; flex: 0 0 30px; }
+.k93orb { position: absolute; right: -4px; top: -8px; }
+.k93d { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+.k93big { border: 0; border-radius: 22px; background: var(--k-pan); color: inherit; padding: 12px 14px; display: flex; align-items: center; gap: 14px; height: 116px; text-align: left; cursor: pointer; min-width: 0; letter-spacing: 0; }
+.k93big svg { width: 88px; height: 88px; flex: 0 0 88px; }
+.k93big small { display: block; font: 600 12px/1.2 Inter, sans-serif; color: var(--k-t2); }
+.k93big b { display: block; font: 800 27px/1.05 Inter, sans-serif; letter-spacing: -.03em; white-space: nowrap; }
+.k93lg { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.k93lg div { display: flex; align-items: center; gap: 7px; font: 700 14px/1.1 Inter, sans-serif; white-space: nowrap; }
+.k93lg i { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+.k93col { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-width: 0; }
+.k93ti { border: 0; border-radius: 18px; background: var(--k-pan); color: inherit; padding: 9px 12px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: left; min-width: 0; font: inherit; }
+button.k93ti { cursor: pointer; }
+.k93ti small { font: 600 11.5px/1.2 Inter, sans-serif; color: var(--k-t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k93ti b { font: 800 19px/1.1 Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+.k93ti.s { background: var(--k-pan2); padding: 14px; gap: 8px; min-height: 76px; }
+.k93ti.s b { font-size: 24px; }
+.k93bs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; height: 22px; align-items: end; }
+.k93bs div { height: 100%; display: flex; align-items: flex-end; }
+.k93bs span { display: block; width: 100%; border-radius: 4px; background: var(--k-pan2); }
+#s-card > .a3card[data-k91c] > .k93seg { position: sticky; top: calc(var(--st, 0px) + 70px); z-index: 7; display: flex; gap: 4px; padding: 4px; border-radius: 22px; background: var(--k-bar); box-shadow: 0 10px 18px -10px rgb(0 0 0 / .7); }
+.k93seg button { flex: 1; min-width: 0; height: 44px; border: 0; border-radius: 18px; background: none; font: 700 14px/1 Inter, sans-serif; color: var(--k-t2); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.k93seg button.on { background: var(--k-cream); color: var(--k-ink); }
+body.lightui .k93seg button.on { background: var(--k-ink); color: rgb(255 255 255); }
+.k93seg em { font-style: normal; font-size: 12px; opacity: .7; }
+.k93body { display: flex; flex-direction: column; gap: 10px; }
+.k93p { border-radius: 24px; background: var(--k-pan); padding: 4px 16px; }
+.k93p.np { padding: 14px; }
+.k93p.ce { padding: 8px 16px 16px; display: flex; flex-direction: column; align-items: center; }
+.k93p:empty { display: none; }
+.k93r { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--k-hair); }
+.k93r:last-child { border-bottom: 0; }
+.k93tt { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 0; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.k93tt b { display: block; font: 650 16px/1.25 Inter, sans-serif; overflow-wrap: anywhere; }
+.k93tt small { color: var(--k-t2); font: 500 13px/1.3 Inter, sans-serif; }
+.k93r.dn .k93tt b { opacity: .5; text-decoration: line-through; }
+.k93r .a3ck { width: 28px !important; height: 28px !important; flex: 0 0 28px; }
+.k93add { padding: 6px 0; }
+.k93add > * { background: none !important; box-shadow: none !important; border: 0 !important; padding-left: 0 !important; padding-right: 0 !important; margin: 0 !important; }
+.k93fold { width: 100%; min-height: 52px; border: 0; background: none; color: var(--k-t2); display: flex; justify-content: space-between; align-items: center; font: 700 13px/1 Inter, sans-serif; cursor: pointer; padding: 0; }
+.k93fold i { font-style: normal; font-size: 18px; }
+.k93fold > span { background: none !important; height: auto !important; width: auto !important; flex: 0 0 auto !important; }
+.k93em { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 8px; text-align: center; }
+.k93em b { font: 750 17px/1.2 Inter, sans-serif; }
+.k93em small { color: var(--k-t2); font: 500 14px/1.4 Inter, sans-serif; }
+.k93ms { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--k-hair); }
+.k93ms:last-child { border-bottom: 0; }
+.k93ms i { width: 16px; height: 16px; border-radius: 50%; margin-top: 3px; flex: 0 0 16px; box-shadow: inset 0 0 0 2px var(--k-t3); }
+.k93ms.dn i { background: var(--k-ok); box-shadow: none; }
+.k93ms.nw i { background: var(--c); box-shadow: 0 0 0 5px color-mix(in oklab, var(--c) 30%, transparent); }
+.k93ms b { display: block; font: 700 16px/1.25 Inter, sans-serif; }
+.k93ms small { color: var(--k-t2); font: 500 13px Inter, sans-serif; }
+.k93lnk { width: 100%; min-height: 52px; border: 0; background: none; color: var(--k-t2); font: 700 14px Inter, sans-serif; cursor: pointer; text-align: left; padding: 0; }
+.k93g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k93m { border: 0; border-radius: 18px; background: var(--k-pan2); color: inherit; padding: 12px; min-height: 78px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; min-width: 0; }
+.k93m .k { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.k93m b { font: 700 15px/1.2 Inter, sans-serif; overflow-wrap: anywhere; }
+.k93m small { color: var(--k-t2); font: 500 12.5px Inter, sans-serif; }
+.k93m.dn { background: color-mix(in oklab, var(--c) 38%, var(--k-pan2)); }
+.k93ck { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--k-t3); display: grid; place-items: center; font: 800 12px/1 Inter, sans-serif; color: rgb(15 21 25); }
+.k93ck.dn { background: var(--k-ok); box-shadow: none; }
+.k93mg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.k93p .k91hmo { margin: 0; }
+.k93p .k91sub { margin-top: 0 !important; }
+.k93p .k91pp { margin: 0; }
+.k93p .k91pp .k91pr:first-child { border-top: 0; }
+.k93host > .a3bk { margin: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+.k93more.none { display: none; }
+.k93more.shut > :not(.k93fold) { display: none !important; }
+.k93more > .a3bg { margin-top: 6px; }
+/* the data sheet */
+.k93ds { display: flex; flex-direction: column; gap: 10px; color: var(--k-tx); }
+.k93bx { border-radius: 20px; background: var(--k-pan2); padding: 14px; }
+.k93bx.duo { display: flex; align-items: center; gap: 16px; }
+.k93bx.duo svg { flex: 0 0 120px; }
+.k93bx .lab { font: 700 11.5px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--k-t2); }
+.k93pl { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.k93pl b { font: 700 16px Inter, sans-serif; }
+.k93bb { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; height: 120px; align-items: end; margin-top: 12px; }
+.k93bb div { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+.k93bb span { display: block; width: 100%; max-width: 26px; border-radius: 6px; background: var(--k-pan); }
+.k93bb em { font: 600 10.5px Inter, sans-serif; font-style: normal; color: var(--k-t2); }
+.k93g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k93r.off .k93tt b { opacity: .6; }
+.k93p .k91hm { margin: 10px 0 8px; font: 700 12px Inter, sans-serif; color: var(--k-t2); }
+.k93p .k91ht { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.k93p .k91ht em { font: 600 10.5px Inter, sans-serif; font-style: normal; color: var(--k-t3); text-align: center; }
+.k93p .k91ht i { aspect-ratio: 1 / 1; border-radius: 9px; background: var(--k-pan2); }
+.k93p .k91ht i.no { background: none; }
+.k93p .k91ht i.fu { background: none; box-shadow: inset 0 0 0 1px var(--k-hair); }
+.k93p .k91ht i.td { box-shadow: inset 0 0 0 2px var(--k-tx); }
+.k93host > .k88dt { display: none !important; }
+.k93p.k93host { background: none; padding: 0; }
+body #s-card .a3card .k93host > .a3bk > [data-blk] { border-radius: 24px !important; margin: 0 !important; }
+.k93p.k93host:not(:has(> .a3bk)) { background: var(--k-pan); padding: 14px; }
