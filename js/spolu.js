@@ -394,7 +394,8 @@ async function giveKey(ch, memId) {
   via.keys = (via.keys || []).filter(k => k.sp !== ch.sp);
   const title = card ? card.name : it ? it.t : '';
   via.keys.push({ sp: ch.sp, secret: ch.secret, kind: ch.kind, ref: ch.ref, for: [memId], by: meId(), title });
-  save(); await chSyncNow(via);
+  save(); await chSyncNow(via); await chSyncNow(ch);
+  if (via.err || ch.err) return false; // nothing reached the server: no notification, the caller says so
   try { await chApi(via, '/s/notify', { mem: meId(), title: 'Aurora', body: ((S.name || '').trim() || '?') + (lang() === 'cs' ? ' sdílí: ' : ' shares: ') + title, url: './', tag: 'key' + ch.sp.slice(0, 8) }); } catch (e) {}
   return true;
 }

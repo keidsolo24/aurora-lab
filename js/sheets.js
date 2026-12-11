@@ -337,7 +337,7 @@ async function saveAdd(o = {}) {
     save(); closeSheet(true); render();
     if (pid && !cardSh && !it.ish && typeof shareItem === 'function') setTimeout(() => needName(async () => {
       const cs = lang() === 'cs';
-      try { const ch = await shareItem(it); if (pid === 'invite') openInvite(ch); else { const ok = await giveKey(ch, pid); render(); toast(esc(ok ? (cs ? 'Sdíleno ' : 'Shared ') + withNames(partners().filter(p => p.id === pid)) : (cs ? 'Nepovedlo se sdílet' : 'Could not share'))); } }
+      try { const ch = await shareItem(it); if (pid === 'invite') openInvite(ch); else { const ok = await giveKey(ch, pid); render(); toast(esc(ok ? (cs ? 'Sdíleno ' : 'Shared ') + withNames(partners().filter(p => p.id === pid)) : (cs ? 'Nepovedlo se odeslat. Zkus to znovu.' : 'Could not send. Try again.'))); } }
       catch (e) { toast(esc(cs ? 'Bez spojení. Položka je zatím jen tvoje.' : 'Offline. The item is just yours for now.')); }
     }), 380);
     if (isNew) toast(esc(it.repeat ? t('saved') + ' · ' + repText(it) : it.date ? t('planned', dayName(it.date) + (it.time ? ' ' + it.time : '')) : t('undated')), { label: t('undo'), fn: () => { S.items = S.items.filter(x => x !== it); S.moments.forEach(m => { if (m.planned === it.id) delete m.planned; }); save(); render(); } });

@@ -1,6 +1,7 @@
 /* Aurora Lab · keidsolo24.github.io/aurora-lab/
    A private test copy of the beta. Storage is already separate (see the AUR_NS block in index.html).
-   - Logging in pulls your beta data once. Nothing is ever sent back: no sync push, no writes to shared cards.
+   - Logging in pulls your beta data once. Your own beta data is never written back (no sync push).
+     Shared cards and plans (Spolu) are read and written since v2095.
    - "Pull again" in Settings refreshes the copy from the beta.
    - DLC: Keiro (js/keiro.js) is loaded only once it is switched on. Its data lives in its own key ("keiro"). */
 (function () {
@@ -78,8 +79,8 @@
     try { return await _att(sp, secret, mode); }
     finally { SY.labAllow = false; S.labPulled = Date.now(); save(); }
   };
-  const _ch = chApi;
-  chApi = async function (ch, path, body) { if (path === '/s/push') return {}; return _ch(ch, path, body); };
+  /* v2095: the Lab is the app people use now, so shared cards and plans are written to like in the beta.
+     Until v2094 every push into a shared space was dropped here; inv95.js sends those once. */
   ACT.labPull = async () => {
     if (!syncOn()) { toast(esc(L('Log in with your beta account first', 'Nejdřív se přihlas účtem z bety'))); return; }
     toast(esc(L('Pulling from the beta…', 'Stahuju z bety…')));

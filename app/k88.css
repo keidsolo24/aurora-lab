@@ -667,3 +667,22 @@ body.lightui .t92zd { background: rgb(27 34 40 / .035); }
 .t92room > .t92w > .t92wh { padding: 0 0 8px 2px; }
 .t92room > .t92w > .t92wb { overflow: visible; padding: 0; }
 .k91mb > span { background: none !important; height: auto !important; border-radius: 0 !important; flex: 0 0 auto !important; width: auto !important; box-shadow: none !important; }
+
+/* ================= v2095 · invitations (inv95.js) ================= */
+.k95prev { border-radius: 24px; padding: 16px 18px; color: rgb(255 255 255); display: flex; flex-direction: column; gap: 6px; background: linear-gradient(165deg, color-mix(in oklab, var(--c, #6f8cf0) 88%, #fff 12%), color-mix(in oklab, var(--c, #6f8cf0) 52%, #000)); }
+.k95prev.pl { background: var(--k-pan2, rgb(255 255 255 / .08)); color: inherit; }
+.k95prev small { font: 700 11.5px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.k95prev b { font: 800 28px/1.05 Inter, sans-serif; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.k95prev span { font: 500 13.5px/1.3 Inter, sans-serif; opacity: .9; }
+.k95p { margin: 12px 4px 0; font: 500 13.5px/1.45 Inter, sans-serif; opacity: .7; }
+.k95inv { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
+.k95b { border-radius: 22px; padding: 14px; background: color-mix(in oklab, #e0568f 22%, var(--k-pan, rgb(30 38 46))); display: flex; flex-direction: column; gap: 10px; color: var(--k-tx); }
+.k95top { display: flex; gap: 10px; align-items: center; }
+.k95top > div { flex: 1; min-width: 0; }
+.k95top > div span { display: block; font: 700 11.5px/1.2 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--k-t2); margin-bottom: 3px; }
+.k95top > div b { font: 750 16px/1.25 Inter, sans-serif; overflow-wrap: anywhere; }
+.k95ab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k95ab button { min-height: 46px; border: 0; border-radius: 18px; background: var(--k-pan2); color: var(--k-tx); font: 700 15px Inter, sans-serif; cursor: pointer; text-align: center; }
+.k95ab button.pri { background: var(--k-cream); color: var(--k-ink); }
+body.lightui .k95ab button.pri { background: var(--k-ink); color: rgb(255 255 255); }
+#desk main.dmain > .k95inv { max-width: 520px; }
