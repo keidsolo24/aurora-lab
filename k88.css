@@ -795,3 +795,63 @@ body.lightui .k93seg button.on { background: var(--k-ink); color: rgb(255 255 25
 .k93p.k93host { background: none; padding: 0; }
 body #s-card .a3card .k93host > .a3bk > [data-blk] { border-radius: 24px !important; margin: 0 !important; }
 .k93p.k93host:not(:has(> .a3bk)) { background: var(--k-pan); padding: 14px; }
+
+/* ---------- v2097 · team on the phone: the card skeleton (members strip, Now, switch, panels) ---------- */
+.t92room.t97 > * + * { margin-top: 10px; }
+.t97pin { position: sticky; top: 0; z-index: 6; height: var(--t97h, 150px); margin: 0 -14px; pointer-events: none; }
+.t97pin > .t92hd { position: relative; margin: 0; pointer-events: auto; }
+.t97hr { display: inline-flex; align-items: center; gap: 8px; }
+.t97mb { position: relative; height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: rgb(244 236 220); color: rgb(27 34 40); font: 700 13.5px/1 Inter, sans-serif; cursor: pointer; }
+.t97mb::after { content: ""; position: absolute; inset: -4px 0; }
+.t92room.t97.scd .t92hd { padding-bottom: 12px; box-shadow: 0 10px 22px -12px rgb(0 0 0 / .6); }
+.t92room.t97.scd .t92hd .t92kk { display: none; }
+.t92room.t97.scd .t92hd .t92nm { position: absolute; left: 74px; top: calc(env(safe-area-inset-top, 0px) + 14px); height: 44px; }
+.t92room.t97.scd .t92hd .t92nm > b { font-size: 20px; letter-spacing: -.02em; }
+.t97mem { display: flex; gap: 8px; overflow-x: auto; margin-left: -14px; margin-right: -14px; padding: 2px 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.t97mem::-webkit-scrollbar { display: none; }
+.t97mem button { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 7px; border: 0; border-radius: 22px; background: var(--k-pan); color: var(--k-tx); font: 700 14px/1 Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.t97mem button:first-child { padding: 0 16px; }
+.t97mem button.on { background: var(--k-cream); color: var(--k-ink); }
+body.lightui .t97mem button.on { background: var(--k-ink); color: rgb(255 255 255); }
+.t97mem .t92av { width: 30px; height: 30px; flex-basis: 30px; font-size: 12px; box-shadow: none; color: rgb(27 34 40); }
+.t97mem .t92av.ai::after { display: none; }
+.t97mem em { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+.t97mem em.r { background: var(--k-ok); box-shadow: 0 0 8px var(--k-ok); }
+.t97mem em.w { background: rgb(233 160 90); }
+.t97now { margin-top: 10px; }
+.t97who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.t97who .t92av { width: 40px; height: 40px; flex-basis: 40px; font-size: 15px; box-shadow: none; }
+.t97who > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.t97who span { font: 700 11.5px/1.2 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in oklab, var(--c) 55%, var(--k-tx)); }
+.t97who b { font: 750 18px/1.2 Inter, sans-serif; }
+.t97who small { font: 500 13px/1.3 Inter, sans-serif; color: var(--k-t2); }
+.t97mt { border-radius: 24px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: color-mix(in oklab, var(--c) 30%, rgb(20 27 32)); box-shadow: inset 3px 0 0 var(--c); }
+body.lightui .t97mt { background: color-mix(in oklab, var(--c) 16%, rgb(255 255 255)); }
+.t97mh { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.t97mh > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.t97mh span:first-child { font: 700 11.5px/1.2 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in oklab, var(--c) 55%, var(--k-tx)); }
+.t97mh b { font: 750 17px/1.25 Inter, sans-serif; overflow-wrap: anywhere; }
+.t97mh .t92avs { padding: 0; min-height: 0; flex: 0 0 auto; }
+.t97mh .t92av { width: 28px; height: 28px; flex-basis: 28px; font-size: 11.5px; }
+.t97mt > small { font: 500 13px/1.3 Inter, sans-serif; color: var(--k-t2); }
+.t97pg { height: 6px; border-radius: 3px; background: var(--k-pan2); overflow: hidden; }
+.t97pg i { display: block; width: 34%; height: 100%; border-radius: 3px; background: var(--c); opacity: .5; }
+.t97pg.go i { opacity: 1; animation: t97go 1.8s ease-in-out infinite alternate; }
+@keyframes t97go { from { transform: translateX(0); } to { transform: translateX(194%); } }
+@media (prefers-reduced-motion: reduce) { .t97pg.go i { animation: none; } }
+.t92room.t97 > .t97seg { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 78px); z-index: 4; background: var(--k-bar); box-shadow: 0 10px 18px -10px rgb(0 0 0 / .7); }
+.t97body { display: flex; flex-direction: column; gap: 10px; }
+.t97hs { display: flex; flex-direction: column; gap: 10px; }
+.t97hs .t92hin { margin: 0; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.t97hs .t92dec { background: var(--k-pan); border-radius: 24px; }
+.t97body .t92r.me { margin: 6px -6px; }
+.t97add { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 14px; border: 0; background: none; padding: 0; color: var(--k-t2); font: 500 16px/1.3 Inter, sans-serif; text-align: left; cursor: pointer; }
+.t97add i { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 16px; box-shadow: inset 0 0 0 1.5px var(--k-hair); border: 1px dashed var(--k-t3, rgb(255 255 255 / .35)); box-shadow: none; }
+.t92room.t97 > .t92d { margin-top: 10px; margin-bottom: 0; }
+.t97sh { display: flex; flex-direction: column; gap: 8px; }
+.t97lb { font: 700 11.5px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--k-t2, rgb(255 255 255 / .6)); margin-top: 6px; }
+.t97ch button { gap: 8px; padding-left: 8px !important; }
+.t97ch .t92av { width: 24px; height: 24px; flex: 0 0 24px; font-size: 10.5px; box-shadow: none; color: rgb(27 34 40); display: grid; place-items: center; border-radius: 50%; }
+.t97ch .t92av.ai::after { display: none; }
+.t97who .t92av, .t97mh .t92av { color: rgb(27 34 40); }
+body.lightui .t97sh .t83pick button.on { background: rgb(27 34 40); color: rgb(255 255 255); }

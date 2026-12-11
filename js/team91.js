@@ -1,4 +1,4 @@
-/* Aurora Lab · v2093 · the team as one coloured space (Tým v2).
+/* Aurora Lab · v2093 · the team as one coloured space (Tým v2). v2097: the phone has the card skeleton (members strip, Now, switch, panels).
    Members are you and the AI roles. Three things live here: tasks, ideas, decisions.
    A result an AI role hands in shows on top of the tasks with Accept / Return; from that the evaluation is counted.
    Everything reads what team83.js keeps (cards with .team and .tm, calls from the server); new fields: res.acc ('ok' | 'ret'), res.why. */
@@ -72,19 +72,81 @@
   const sigOf = A => [lang(), V.t92seg || '', V.t92open || '', A.hin.map(x => x.r.id).join(), A.done.map(x => x.r.id + (x.r.acc || '')).join(), A.dec.map(x => x.d.id).join(), A.decOld.length, A.run.map(x => (x.x.id || x.x.ts) + x.x.state).join(), A.mine.map(i => i.id).join(), A.mineDone.length, ideas().length, station(), meIni()].join('~');
   const nOpen = A => A.hin.length + A.mine.length + A.run.length;
 
-  /* ---------- phone ---------- */
+  /* ---------- phone · v2097: members strip, Now, switch, panels (same skeleton as a card) ---------- */
+  const addD = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return ds(x); };
+  const memOf = () => { const m = V.t92mem; return m === 'me' ? 'me' : (m && team().some(c => c.id === m) ? m : null); };
+  const filt = (A, m) => !m ? A : m === 'me' ? { hin: [], done: [], dec: [], decOld: [], run: [], mine: A.mine, mineDone: A.mineDone }
+    : { hin: A.hin.filter(x => x.c.id === m), done: A.done.filter(x => x.c.id === m), dec: A.dec.filter(x => x.c.id === m), decOld: A.decOld.filter(x => x.c.id === m), run: A.run.filter(x => x.c.id === m), mine: A.mine.filter(i => i.card === m), mineDone: A.mineDone.filter(i => i.card === m) };
+  const ideasOf = m => { const I = ideas(); return !m ? I : m === 'me' ? [] : I.filter(x => x.c.id === m); };
+  const meeting = () => calls().find(x => x.kind === 'meeting' && (x.state === 'running' || x.state === 'queued'));
+  const byRole = r => team().find(c => c.team === r);
+  function strip(A, m) {
+    const b = (k, inner, dot) => '<button role="tab" aria-selected="' + ((m || '') === k) + '" class="' + ((m || '') === k ? 'on' : '') + '" data-a="t97Mem" data-k="' + k + '">' + inner + (dot ? '<em class="' + dot + '"></em>' : '') + '</button>';
+    return '<div class="t97mem" role="tablist" aria-label="' + esc(L('Members', 'Členové')) + '">' + b('', esc(L('Everyone', 'Všichni')))
+      + b('me', av(null) + esc(L('You', 'Ty')), A.mine.length ? 'w' : '')
+      + team().map(c => b(c.id, av(c) + esc(c.name), runOf(c).length ? 'r' : (A.hin.some(x => x.c === c) || A.dec.some(x => x.c === c)) ? 'w' : '')).join('') + '</div>';
+  }
+  const nowB = (col, lab, title, sub, btn) => '<div class="k93now t97now" style="--c:' + col + '"><div class="k93nt"><span>' + esc(lab) + '</span><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' + (btn || '') + '</div>';
+  const nb = (txt, a, extra) => '<button class="k93btn" data-a="' + a + '" ' + (extra || '') + '>' + esc(txt) + '</button>';
+  function meetBox(x) {
+    const rs = ['vedouci'].concat(x.roles || []).map(byRole).filter(Boolean);
+    return '<div class="t97mt" style="--c:' + TC + '"><div class="t97mh"><div><span>' + esc(x.state === 'running' ? L('Meeting is on · ', 'Meeting běží · ') + ago(x.startedAt || x.ts || Date.now()) : L('Meeting waits for the PC', 'Meeting čeká na PC')) + '</span><b>' + esc((x.text || '').slice(0, 110)) + '</b></div><span class="t92avs">' + rs.map(c => av(c)).join('') + '</span></div><div class="t97pg' + (x.state === 'running' ? ' go' : '') + '"><i></i></div>'
+      + '<small>' + esc(L('You do not have to wait. The result lands in Tasks.', 'Nemusíš čekat. Výsledek přijde do Úkolů.')) + '</small></div>';
+  }
+  function nowOf(A, F, m, s) {
+    if (m === 'me') return '<div class="k93now t97now" style="--c:' + TC + '"><div class="t97who">' + av(null) + '<div><span>' + esc(L('You · run the team', 'Ty · vedeš tým')) + '</span><b>' + esc(L('You', 'Ty')) + '</b><small>' + esc(F.mine.length + ' ' + L('open tasks', plural(F.mine.length, 'otevřený úkol', 'otevřené úkoly', 'otevřených úkolů'))) + '</small></div></div>' + nb(L('Give a task', 'Zadat úkol'), 't97Task', 'data-w="me"') + '</div>';
+    if (m) {
+      const c = cardById(m), r = runOf(c), w = F.hin.length + F.dec.length, b = score().by[c.id] || { ok: 0, ret: 0 }, n = b.ok + b.ret;
+      return '<div class="k93now t97now" style="--c:' + c.color + '"><div class="t97who">' + av(c) + '<div><span>' + esc(L('AI role · ', 'AI role · ') + (r.length ? (r[0].x || r[0]).state === 'queued' ? L('waits for the PC', 'čeká na PC') : L('working', 'pracuje') : w ? L('waits for you', 'čeká na tebe') : L('calm', 'v klidu'))) + '</span><b>' + esc(c.name) + '</b><small>' + esc(n ? L('accepted first time ', 'přijato napoprvé ') + b.ok + L(' of ', ' z ') + n : L('no verdicts yet', 'zatím bez hodnocení')) + '</small></div></div>' + nb(L('Give a task', 'Zadat úkol'), 't97Task', 'data-w="' + c.id + '"') + '</div>';
+    }
+    const mt = meeting(); if (mt) return meetBox(mt);
+    if (s === 'ideas') { const I = ideas()[0]; return I ? nowB(I.c.color, L('Newest idea · ', 'Nový nápad · ') + I.c.name, ((I.m.note || '') + '').slice(0, 90) || L('Moment', 'Moment'), I.m.d ? dayShort(I.m.d) : '', nb(L('Make a task', 'Na úkol'), 't97Task', 'data-w="' + I.c.id + '" data-m="' + I.m.id + '"')) : nowB(TC, L('Ideas', 'Nápady'), L('No idea yet', 'Zatím žádný nápad'), L('drop the first one in below', 'první přidáš níž'), ''); }
+    if (s === 'dec') return A.dec.length ? nowB(A.dec[0].c.color, L('Waits for your vote · ', 'Čeká na tvůj hlas · ') + A.dec.length, A.dec[0].d.q, A.dec[0].c.name + L(' asks', ' se ptá'), '') : nowB(TC, L('Decisions', 'Rozhodnutí'), L('Nothing to decide', 'Není co rozhodovat'), '', '');
+    const wait = A.hin.length + A.dec.length + A.mine.length;
+    if (A.hin.length) return nowB(A.hin[0].c.color, L('Waits for you · ', 'Čeká na tebe · ') + wait, A.hin[0].r.title, L('handed in by ', 'nově odevzdal: ') + A.hin[0].c.name, nb(L('Open', 'Otevřít'), 't97Go', 'data-k="tasks"'));
+    if (A.dec.length) return nowB(A.dec[0].c.color, L('Waits for you · ', 'Čeká na tebe · ') + wait, A.dec[0].d.q, A.dec[0].c.name + L(' asks', ' se ptá'), nb(L('Vote', 'Hlasovat'), 't97Go', 'data-k="dec"'));
+    if (A.mine.length) { const i = A.mine[0]; return nowB(TC, L('Waits for you · ', 'Čeká na tebe · ') + wait, i.t, L('your task · ', 'tvůj úkol · ') + (i.date ? dayShort(i.date) : L('no day', 'bez dne')), nb(L('Done', 'Hotovo'), 'toggle', 'data-id="' + i.id + '" data-d="' + (i.date || T()) + '"')); }
+    if (A.run.length) return nowB(A.run[0].c.color, L('The team works · ', 'Tým pracuje · ') + A.run.length, (A.run[0].x.text || A.run[0].c.name).slice(0, 90), A.run[0].c.name, '');
+    return nowB(TC, L('All calm', 'Vše v klidu'), L('Nothing is waiting', 'Nic nečeká'), L('give a task or call a meeting', 'zadej úkol nebo svolej meeting'), nb(L('Give a task', 'Zadat úkol'), 't97Task', ''));
+  }
+  const addBtn = (txt, a, extra) => '<button class="t97add" data-a="' + a + '" ' + (extra || '') + '><i>+</i><span>' + esc(txt) + '</span></button>';
+  const foldB = (k, lab, n) => '<button class="k93fold" data-a="t97Fold" data-k="' + k + '" aria-expanded="' + (V.t97fold === k) + '"><span>' + esc(lab) + ' · ' + n + '</span><i>' + (V.t97fold === k ? '−' : '+') + '</i></button>';
+  function tasks97(F, m) {
+    const rows = F.mine.map(myRow).join('') + F.run.map(runRow).join(''), nd = F.done.length + F.mineDone.length;
+    return (F.hin.length ? '<div class="t97hs">' + F.hin.map(hinCard).join('') + '</div>' : '')
+      + '<div class="k93p">' + rows + addBtn(L('Give a task, e.g. store texts by Friday', 'Zadat úkol, např. texty do pátku'), 't97Task', m ? 'data-w="' + m + '"' : '') + '</div>'
+      + (nd ? '<div class="k93p">' + foldB('done', L('Done', 'Hotovo'), nd) + (V.t97fold === 'done' ? F.done.slice(0, 12).map(doneRow).join('') + F.mineDone.map(myDone).join('') : '') + '</div>' : '');
+  }
+  function ideas97(m) {
+    const I = ideasOf(m);
+    return (I.length ? '<div class="k93p np"><div class="t92g">' + I.slice(0, 18).map(ideaTile).join('') + '</div></div>' : '<div class="k93p"><div class="k93em"><b>' + esc(L('No ideas yet', 'Zatím žádný nápad')) + '</b><small>' + esc(L('A thought, a link, a photo. Anyone on the team can turn it into a task.', 'Myšlenka, odkaz, fotka. Kdokoliv z týmu z něj může udělat úkol.')) + '</small></div></div>')
+      + (m === 'me' ? '' : '<div class="k93p">' + addBtn(L('Add an idea', 'Přidat nápad'), 't92Idea', m ? 'data-w="' + m + '"' : '') + '</div>');
+  }
+  function dec97(F, m) {
+    return (F.dec.length ? '<div class="t97hs">' + F.dec.map(decCard).join('') + '</div>' : '<div class="k93p"><div class="k93em"><b>' + esc(L('Nothing to decide', 'Není co rozhodovat')) + '</b><small>' + esc(L('When a role needs your call, the question shows here.', 'Když role potřebuje tvoje slovo, otázka se objeví tady.')) + '</small></div></div>')
+      + (m ? '' : '<div class="k93p">' + addBtn(L('Ask the team a question', 'Položit otázku týmu'), 't83Meet', '') + '</div>')
+      + (F.decOld.length ? '<div class="k93p">' + foldB('dec', L('Decided', 'Rozhodnuto'), F.decOld.length) + (V.t97fold === 'dec' ? F.decOld.slice(0, 8).map(decDone).join('') : '') + '</div>' : '');
+  }
+  const head97 = () => '<div class="t92hd" style="' + grad(TC) + '"><div class="t92tb"><button class="t92cb" data-a="deckFilter" data-k="all" aria-label="' + esc(L('Back to Spaces', 'Zpět do Spaces')) + '">‹</button><span class="t97hr">' + station() + '<button class="t97mb" data-a="t83Meet">' + esc(L('Meeting', 'Meeting')) + '</button></span></div><span class="t92kk">' + esc(L('Team · you · ', 'Tým · ty · ') + team().length + ' AI') + '</span><div class="t92nm"><b>' + esc(L('Team', 'Tým')) + '</b></div></div>';
+  const seg97 = (F, m, on) => '<div class="t92seg t97seg" role="tablist">' + [['tasks', L('Tasks', 'Úkoly'), F.hin.length + F.mine.length + F.run.length], ['ideas', L('Ideas', 'Nápady'), ideasOf(m).length], ['dec', L('Decisions', 'Rozhodnutí'), F.dec.length]].map(([k, l, n]) => '<button role="tab" aria-selected="' + (k === on) + '" class="' + (k === on ? 'on' : '') + '" data-a="t92Seg" data-k="' + k + '">' + esc(l) + (n ? '<em>' + n + '</em>' : '') + '</button>').join('') + '</div>';
   function phone() {
     const sp = document.getElementById('s-spaces'); if (!sp) return;
     const on = calm() && !isDesk() && V.deckFilter === 'team' && team().length;
     if (!on) { if (sp.dataset.k91t) delete sp.dataset.k91t; return; }
-    const A = all(), s = V.t92seg || 'tasks', sig = sigOf(A);
+    const A = all(), m = memOf(), F = filt(A, m), s = V.t92seg || 'tasks', mt = meeting();
+    const sig = sigOf(A) + '~' + (m || '') + '~' + (V.t97fold || '') + '~' + (mt ? (mt.id || mt.ts) + mt.state + Math.floor((Date.now() - (mt.startedAt || mt.ts || 0)) / 60000) : '');
     if (sp.dataset.k91t === sig && sp.querySelector('.t92room')) return;
-    const keep = (sp.querySelector('.t92room') || {}).scrollTop || 0;
+    const old = sp.querySelector('.t92room'), keep = (old || {}).scrollTop || 0, sx = ((old && old.querySelector('.t97mem')) || {}).scrollLeft || 0;
     sp.dataset.k91t = sig;
     try { sp._walOff && sp._walOff(); } catch (e) {} sp._walHtml = '';
-    const w = s === 'ideas' ? wid(L('Ideas · ', 'Nápady · ') + ideas().length, ideasBody(2), 't92Idea', 'grow') : s === 'dec' ? wid(L('Decisions · ', 'Rozhodnutí · ') + A.dec.length + L(' open', ' otevřená'), decBody(A), '', 'grow') : wid(L('Tasks · ', 'Úkoly · ') + nOpen(A) + L(' open', ' otevřené'), tasksBody(A), 't92Mem', 'grow');
-    sp.innerHTML = '<div class="t92room"><div class="t92pin">' + head() + seg(A, s) + '</div>' + tiles(A) + w + '</div>';
-    const rm = sp.querySelector('.t92room'); if (rm) rm.scrollTop = keep;
+    const body = s === 'ideas' ? ideas97(m) : s === 'dec' ? dec97(F, m) : tasks97(F, m);
+    sp.innerHTML = '<div class="t92room t97"><div class="t97pin">' + head97() + '</div>' + strip(A, m) + nowOf(A, F, m, s) + seg97(F, m, s) + '<div class="t97body">' + body + '</div>' + (m ? '' : tiles(A)) + '</div>';
+    const rm = sp.querySelector('.t92room'); if (!rm) return;
+    const hd = rm.querySelector('.t92hd'); rm.style.setProperty('--t97h', hd.offsetHeight + 'px');
+    const sc = () => rm.classList.toggle('scd', rm.scrollTop > (rm.classList.contains('scd') ? 8 : 44));
+    rm.addEventListener('scroll', sc, { passive: true });
+    rm.scrollTop = keep; sc();
+    const st = rm.querySelector('.t97mem'); if (st) { st.scrollLeft = sx; const o = st.querySelector('.on'); if (o && (o.offsetLeft < st.scrollLeft || o.offsetLeft + o.offsetWidth > st.scrollLeft + st.clientWidth)) st.scrollLeft = Math.max(0, o.offsetLeft - 16); }
   }
 
   /* ---------- computer ---------- */
@@ -123,12 +185,42 @@
         + team().map(c => '<div class="t92sr">' + av(c) + '<div><b>' + esc(c.name) + '</b><small>' + esc(L('AI role · runs on your PC', 'AI role · běží na tvém PC')) + '</small></div><button data-a="t92Call" data-r="' + c.team + '">' + esc(L('Give a task', 'Zadat úkol')) + '</button></div>').join('')
         + '<button class="t92btn" data-a="t92Meet">' + esc(L('Call a meeting', 'Svolat meeting')) + '</button><span class="p7note">' + esc(L('Inviting people comes later.', 'Zvaní lidí přijde později.')) + '</span></div>' });
   };
+  ACT.t97Mem = el => { V.t92mem = el.dataset.k || null; V.t97fold = null; try { haptic(); } catch (e) {} run(true); };
+  ACT.t97Fold = el => { V.t97fold = V.t97fold === el.dataset.k ? null : el.dataset.k; run(true); };
+  ACT.t97Go = el => { V.t92seg = el.dataset.k; run(true); setTimeout(() => { const b = document.querySelector('#s-spaces .t97seg'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); };
+  let tWho = 'me', tDay = '';
+  const pickIn = (el, sel) => el.parentElement.querySelectorAll(sel || 'button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  ACT.t97Who = el => { tWho = el.dataset.k; pickIn(el); const n = document.getElementById('t97st'); if (n) n.textContent = whoNote(); };
+  ACT.t97Day = el => { tDay = el.dataset.k; pickIn(el); };
+  const whoNote = () => { if (tWho === 'me') return L('It lands in your Plan as a team task.', 'Padne ti do Plánu jako úkol týmu.'); const sl = window.T83 && T83.stationLine ? T83.stationLine() : ''; return sl || L('Your PC picks it up within half a minute. You can close Aurora.', 'Tvoje PC to zvedne do půl minuty. Auroru můžeš zavřít.'); };
+  ACT.t97Task = el => {
+    const w = el && el.dataset && el.dataset.w, mo = el && el.dataset && el.dataset.m && S.moments.find(x => x.id === el.dataset.m);
+    tWho = w === 'me' ? 'me' : (w && cardById(w) ? w : (memOf() || (team()[0] || {}).id || 'me')); tDay = '';
+    const ch = (k, inner, on, a) => '<button data-a="' + a + '" data-k="' + k + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '">' + inner + '</button>';
+    openSheet({ title: L('New task', 'Nový úkol'), cls: 'r7sheet', right: L('Give', 'Zadat'),
+      body: '<div class="p7s t97sh"><span class="t97lb">' + esc(L('Who', 'Komu')) + '</span><div class="p7chips t83pick t97ch">' + ch('me', av(null) + esc(L('You', 'Ty')), tWho === 'me', 't97Who') + team().map(c => ch(c.id, av(c) + esc(c.name), tWho === c.id, 't97Who')).join('') + '</div>'
+        + '<span class="t97lb">' + esc(L('What', 'Co')) + '</span><textarea id="t97t" class="p8ta" rows="2" maxlength="300" placeholder="' + esc(L('e.g. 3 texts for the App Store', 'např. 3 texty pro App Store')) + '">' + esc(mo ? ((mo.note || '') + '').slice(0, 300) : '') + '</textarea>'
+        + '<span class="t97lb">' + esc(L('Note', 'Poznámka')) + '</span><textarea id="t97n" class="p8ta" rows="2" maxlength="300" placeholder="' + esc(L('one sentence, optional', 'jedna věta, nemusí být')) + '"></textarea>'
+        + '<span class="t97lb">' + esc(L('By when', 'Do kdy')) + '</span><div class="p7chips t83pick">' + ch(T(), esc(L('Today', 'Dnes')), false, 't97Day') + ch(addD(T(), 1), esc(L('Tomorrow', 'Zítra')), false, 't97Day') + ch(addD(T(), 7), esc(L('In a week', 'Za týden')), false, 't97Day') + ch('', esc(L('No day', 'Bez dne')), true, 't97Day') + '</div>'
+        + '<span class="p7note" id="t97st">' + esc(whoNote()) + '</span></div>',
+      onSave: () => {
+        const v = (document.getElementById('t97t').value || '').trim(), n = (document.getElementById('t97n').value || '').trim();
+        if (!v) return toast(esc(L('Write what to do.', 'Napiš, co se má udělat.')));
+        closeSheet(true);
+        if (tWho === 'me') { const home = byRole('vedouci') || team()[0]; S.items.push({ id: uid(), t: v.slice(0, 120), card: home ? home.id : null, date: tDay || null, time: '', created: T(), src: 'team', note: n || undefined }); save(); try { haptic(); } catch (e) {} toast(esc(L('Added to your tasks', 'Přidáno mezi tvoje úkoly'))); V.t92seg = 'tasks'; run(true); try { render(); } catch (e) {} return; }
+        const c = cardById(tWho); if (!c) return;
+        const text = v + (n ? ' Poznámka: ' + n : '') + (tDay ? ' Termín: ' + tDay + '.' : '');
+        V.t92seg = 'tasks';
+        if (window.T83 && T83.call) T83.call({ role: c.team, text }, L('Given to ', 'Zadáno: ') + c.name); else toast(esc(L('The team server is not set up.', 'Server týmu není nastavený.')));
+        run(true);
+      } });
+  };
   ACT.t92Call = el => { closeSheet(true); setTimeout(() => ACT.t83Call(el), 260); };
   ACT.t92Meet = () => { closeSheet(true); setTimeout(() => ACT.t83Meet(), 260); };
   let ideaFor = null;
   ACT.t92Pick = el => { ideaFor = el.dataset.id; el.parentElement.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
-  ACT.t92Idea = () => {
-    ideaFor = (team()[0] || {}).id;
+  ACT.t92Idea = el => {
+    ideaFor = (el && el.dataset && el.dataset.w && cardById(el.dataset.w) ? el.dataset.w : (team()[0] || {}).id);
     openSheet({ title: L('New idea', 'Nový nápad'), cls: 'r7sheet', right: L('Add', 'Přidat'),
       body: '<div class="p7s"><textarea id="t92i" class="p8ta" rows="3" maxlength="400" placeholder="' + esc(L('What is the idea?', 'Jaký je nápad?')) + '"></textarea><span class="p7note">' + esc(L('Who is it for?', 'Komu patří?')) + '</span><div class="p7chips t83pick">' + team().map(c => '<button data-a="t92Pick" data-id="' + c.id + '" class="' + (c.id === ideaFor ? 'on' : '') + '" aria-pressed="' + (c.id === ideaFor) + '">' + esc(c.name) + '</button>').join('') + '</div></div>',
       onSave: () => { const v = (document.getElementById('t92i').value || '').trim(); if (!v) return toast(esc(L('Write the idea.', 'Napiš nápad.'))); closeSheet(true); S.moments.push({ id: uid(), note: v, card: ideaFor, d: T(), ts: Date.now() }); save(); if (!isDesk()) V.t92seg = 'ideas'; try { haptic(); } catch (e) {} run(true); } });
