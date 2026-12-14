@@ -11,12 +11,12 @@
   const TC = '#7d62e6', ME = '#f3e9d6';
   const grad = c => 'background:linear-gradient(165deg,color-mix(in oklab,' + c + ' 88%,#fff 12%),color-mix(in oklab,' + c + ' 52%,#000))';
   const order = ['vedouci', 'finance', 'marketing', 'podpora', 'release', 'pravo'];
-  const team = () => S.cards.filter(c => c.team && !c.serOld).sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team));
+  const team = () => S.cards.filter(c => c.team && !c.serOld && !(S.teamOff && S.teamOff[c.team])).sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team));
   const calls = () => (window.T83 && T83.calls ? T83.calls() : []);
   const runOf = c => calls().filter(x => (x.role === c.team || (x.kind === 'meeting' && ((x.roles || []).includes(c.team) || c.team === 'vedouci'))) && (x.state === 'running' || x.state === 'queued'));
   const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? L('now', 'teď') : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : dayShort(ds(new Date(ts))); };
   const meIni = () => ((S.name || (S.me && S.me.name) || 'M') + '').trim().charAt(0).toUpperCase() || 'M';
-  const av = (c, cls) => c ? '<span class="t92av ai ' + (cls || '') + '" style="background:color-mix(in oklab,' + c.color + ' 55%,#fff)">' + esc(c.name.charAt(0)) + '</span>' : '<span class="t92av ' + (cls || '') + '" style="background:' + ME + '">' + esc(meIni()) + '</span>';
+  const av = (c, cls) => c && window.T98 && T98.img(c.team) ? T98.av(c.team, cls) : c ? '<span class="t92av ai ' + (cls || '') + '" style="background:color-mix(in oklab,' + c.color + ' 55%,#fff)">' + esc(c.name.charAt(0)) + '</span>' : '<span class="t92av ' + (cls || '') + '" style="background:' + ME + '">' + esc(meIni()) + '</span>';
   const FRESH = 3 * 86400000;
   /* a result waits for you until you accept or return it (older ones without a verdict count as taken) */
   const pending = r => !r.acc && Date.now() - (r.ts || 0) < FRESH;
@@ -40,6 +40,10 @@
   function station() {
     const seen = window.T83 && T83.seen ? T83.seen() : 0, left = window.T83 && T83.left ? T83.left() : null;
     const on = seen && Date.now() - seen < 150000;
+    const cl = window.T83 && T83.cloud ? T83.cloud() : null;   /* v2098: with the team in the cloud the PC does not matter */
+    if (cl && !cl.known && !seen) return '<span class="t92st"><i></i>' + esc(L('Connecting', 'Připojuji')) + '</span>';
+    if (cl && cl.on) { const m = cl.month && cl.month.left != null ? cl.month.left : null, n = m != null ? Math.min(m, left != null ? left : m) : left;
+      return '<span class="t92st on"><i></i>' + esc(n == null ? L('Cloud', 'Cloud') : m != null ? n + ' ' + L(n === 1 ? 'task' : 'tasks', n === 1 ? 'úkol' : n > 1 && n < 5 ? 'úkoly' : 'úkolů') : L('today ', 'dnes ') + n + '/10') + '</span>'; }
     return '<span class="t92st' + (on ? ' on' : '') + '"><i></i>' + esc(on ? 'PC' + (left != null ? ' · ' + left + '/10' : '') : L('PC asleep', 'PC spí')) + '</span>';
   }
 
@@ -107,13 +111,15 @@
     if (A.dec.length) return nowB(A.dec[0].c.color, L('Waits for you · ', 'Čeká na tebe · ') + wait, A.dec[0].d.q, A.dec[0].c.name + L(' asks', ' se ptá'), nb(L('Vote', 'Hlasovat'), 't97Go', 'data-k="dec"'));
     if (A.mine.length) { const i = A.mine[0]; return nowB(TC, L('Waits for you · ', 'Čeká na tebe · ') + wait, i.t, L('your task · ', 'tvůj úkol · ') + (i.date ? dayShort(i.date) : L('no day', 'bez dne')), nb(L('Done', 'Hotovo'), 'toggle', 'data-id="' + i.id + '" data-d="' + (i.date || T()) + '"')); }
     if (A.run.length) return nowB(A.run[0].c.color, L('The team works · ', 'Tým pracuje · ') + A.run.length, (A.run[0].x.text || A.run[0].c.name).slice(0, 90), A.run[0].c.name, '');
-    return nowB(TC, L('All calm', 'Vše v klidu'), L('Nothing is waiting', 'Nic nečeká'), L('give a task or call a meeting', 'zadej úkol nebo svolej meeting'), nb(L('Give a task', 'Zadat úkol'), 't97Task', ''));
+    return nowB(TC, L('All calm', 'Vše v klidu'), L('Nothing is waiting', 'Nic nečeká'), (window.T98 && !T98.owner() ? L('give a task to a teammate', 'zadej úkol někomu z týmu') : L('give a task or call a meeting', 'zadej úkol nebo svolej meeting')), nb(L('Give a task', 'Zadat úkol'), 't97Task', ''));
   }
   const addBtn = (txt, a, extra) => '<button class="t97add" data-a="' + a + '" ' + (extra || '') + '><i>+</i><span>' + esc(txt) + '</span></button>';
   const foldB = (k, lab, n) => '<button class="k93fold" data-a="t97Fold" data-k="' + k + '" aria-expanded="' + (V.t97fold === k) + '"><span>' + esc(lab) + ' · ' + n + '</span><i>' + (V.t97fold === k ? '−' : '+') + '</i></button>';
   function tasks97(F, m) {
     const rows = F.mine.map(myRow).join('') + F.run.map(runRow).join(''), nd = F.done.length + F.mineDone.length;
+    const first = !m && !rows && !F.hin.length && !nd && window.T98 ? T98.examples().filter(x => team().some(c => c.team === x.role)).slice(0, 3) : [];
     return (F.hin.length ? '<div class="t97hs">' + F.hin.map(hinCard).join('') + '</div>' : '')
+      + (first.length ? '<span class="lab">' + esc(L('Try this', 'Zkus třeba')) + '</span><div class="k93p">' + first.map(x => { const c = team().find(k => k.team === x.role); return '<button class="t92r t98ex" data-a="t97Task" data-w="' + c.id + '" data-x="' + esc(x.text) + '">' + av(c) + '<span class="t92tt"><b>' + esc(x.text) + '</b><small>' + esc(c.name) + '</small></span><i>›</i></button>'; }).join('') + '</div>' : '')
       + '<div class="k93p">' + rows + addBtn(L('Give a task, e.g. store texts by Friday', 'Zadat úkol, např. texty do pátku'), 't97Task', m ? 'data-w="' + m + '"' : '') + '</div>'
       + (nd ? '<div class="k93p">' + foldB('done', L('Done', 'Hotovo'), nd) + (V.t97fold === 'done' ? F.done.slice(0, 12).map(doneRow).join('') + F.mineDone.map(myDone).join('') : '') + '</div>' : '');
   }
@@ -124,10 +130,10 @@
   }
   function dec97(F, m) {
     return (F.dec.length ? '<div class="t97hs">' + F.dec.map(decCard).join('') + '</div>' : '<div class="k93p"><div class="k93em"><b>' + esc(L('Nothing to decide', 'Není co rozhodovat')) + '</b><small>' + esc(L('When a role needs your call, the question shows here.', 'Když role potřebuje tvoje slovo, otázka se objeví tady.')) + '</small></div></div>')
-      + (m ? '' : '<div class="k93p">' + addBtn(L('Ask the team a question', 'Položit otázku týmu'), 't83Meet', '') + '</div>')
+      + (m || (window.T98 && !T98.owner()) ? '' : '<div class="k93p">' + addBtn(L('Ask the team a question', 'Položit otázku týmu'), 't83Meet', '') + '</div>')
       + (F.decOld.length ? '<div class="k93p">' + foldB('dec', L('Decided', 'Rozhodnuto'), F.decOld.length) + (V.t97fold === 'dec' ? F.decOld.slice(0, 8).map(decDone).join('') : '') + '</div>' : '');
   }
-  const head97 = () => '<div class="t92hd" style="' + grad(TC) + '"><div class="t92tb"><button class="t92cb" data-a="deckFilter" data-k="all" aria-label="' + esc(L('Back to Spaces', 'Zpět do Spaces')) + '">‹</button><span class="t97hr">' + station() + '<button class="t97mb" data-a="t83Meet">' + esc(L('Meeting', 'Meeting')) + '</button></span></div><span class="t92kk">' + esc(L('Team · you · ', 'Tým · ty · ') + team().length + ' AI') + '</span><div class="t92nm"><b>' + esc(L('Team', 'Tým')) + '</b></div></div>';
+  const head97 = () => '<div class="t92hd" style="' + grad(TC) + '"><div class="t92tb"><button class="t92cb" data-a="deckFilter" data-k="all" aria-label="' + esc(L('Back to Spaces', 'Zpět do Spaces')) + '">‹</button><span class="t97hr">' + station() + (window.T98 && !T98.owner() ? '' : '<button class="t97mb" data-a="t83Meet">' + esc(L('Meeting', 'Meeting')) + '</button>') + '</span></div><span class="t92kk">' + esc(L('Team · you · ', 'Tým · ty · ') + team().length + ' AI') + '</span><div class="t92nm"><b>' + esc(L('Team', 'Tým')) + '</b></div></div>';
   const seg97 = (F, m, on) => '<div class="t92seg t97seg" role="tablist">' + [['tasks', L('Tasks', 'Úkoly'), F.hin.length + F.mine.length + F.run.length], ['ideas', L('Ideas', 'Nápady'), ideasOf(m).length], ['dec', L('Decisions', 'Rozhodnutí'), F.dec.length]].map(([k, l, n]) => '<button role="tab" aria-selected="' + (k === on) + '" class="' + (k === on ? 'on' : '') + '" data-a="t92Seg" data-k="' + k + '">' + esc(l) + (n ? '<em>' + n + '</em>' : '') + '</button>').join('') + '</div>';
   function phone() {
     const sp = document.getElementById('s-spaces'); if (!sp) return;
@@ -171,13 +177,14 @@
   const find = el => { const c = cardById(el.dataset.c); const r = c && c.tm && (c.tm.res || []).find(x => x.id === el.dataset.id); return { c, r }; };
   ACT.t92Seg = el => { V.t92seg = el.dataset.k; try { haptic(); } catch (e) {} run(true); };
   ACT.t92Open = el => { V.t92open = V.t92open === el.dataset.id ? null : el.dataset.id; run(true); };
-  ACT.t92Acc = el => { const { r } = find(el); if (!r) return; r.acc = 'ok'; r.accAt = Date.now(); save(); try { haptic(); } catch (e) {} toast(esc(L('Accepted', 'Přijato'))); run(true); };
+  ACT.t92Acc = el => { const { c, r } = find(el); if (!r) return; r.acc = 'ok'; r.accAt = Date.now(); save(); if (window.T98 && c) T98.verdict(c.team, true, r.title); try { haptic(); } catch (e) {} toast(esc(L('Accepted', 'Přijato'))); run(true); };
   ACT.t92Ret = el => {
     const { c, r } = find(el); if (!r) return;
     openSheet({ title: L('Return to ', 'Vrátit: ') + c.name, cls: 'r7sheet', right: L('Return', 'Vrátit'),
       body: '<div class="p7s"><div class="p7ans q"><b>' + esc(r.title) + '</b></div><textarea id="t92b" class="p8ta" rows="3" maxlength="300" placeholder="' + esc(L('One sentence: why?', 'Jednou větou proč')) + '"></textarea><span class="p7note">' + esc(L('It goes back to ' + c.name + ' and counts as returned.', 'Jde to zpět: ' + c.name + '. Počítá se jako vrácené.')) + '</span></div>',
       onSave: () => { const v = (document.getElementById('t92b').value || '').trim(); if (!v) return toast(esc(L('Write why.', 'Napiš proč.'))); closeSheet(true); r.acc = 'ret'; r.why = v.slice(0, 300); r.accAt = Date.now(); save(); run(true);
-        if (window.T83 && T83.call) T83.call({ role: c.team, text: 'Matej vrací „' + r.title + '“: ' + v + ' Oprav to a zapiš do Co Matej opravil.' }, L('Returned', 'Vráceno')); else toast(esc(L('Returned', 'Vráceno'))); } });
+        const inCloud = window.T98 && T98.cloudRole(c.team); if (window.T98) T98.verdict(c.team, false, r.title, r.why);
+        if (window.T83 && T83.call) T83.call({ role: c.team, text: inCloud ? 'Vráceno „' + r.title + '“. Proč: ' + v + ' Udělej to znovu a lépe.' : 'Matej vrací „' + r.title + '“: ' + v + ' Oprav to a zapiš do Co Matej opravil.' }, L('Returned', 'Vráceno')); else toast(esc(L('Returned', 'Vráceno'))); } });
   };
   ACT.t92Mem = () => {
     openSheet({ title: L('Members · ', 'Členové · ') + (team().length + 1), cls: 'r7sheet',
@@ -192,14 +199,14 @@
   const pickIn = (el, sel) => el.parentElement.querySelectorAll(sel || 'button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   ACT.t97Who = el => { tWho = el.dataset.k; pickIn(el); const n = document.getElementById('t97st'); if (n) n.textContent = whoNote(); };
   ACT.t97Day = el => { tDay = el.dataset.k; pickIn(el); };
-  const whoNote = () => { if (tWho === 'me') return L('It lands in your Plan as a team task.', 'Padne ti do Plánu jako úkol týmu.'); const sl = window.T83 && T83.stationLine ? T83.stationLine() : ''; return sl || L('Your PC picks it up within half a minute. You can close Aurora.', 'Tvoje PC to zvedne do půl minuty. Auroru můžeš zavřít.'); };
+  const whoNote = () => { if (tWho === 'me') return L('It lands in your Plan as a team task.', 'Padne ti do Plánu jako úkol týmu.'); { const k = cardById(tWho); if (k && window.T98 && T98.cloudRole(k.team)) return L('Runs in the cloud. You can close Aurora.', 'Běží v cloudu. Auroru můžeš zavřít.'); } const sl = window.T83 && T83.stationLine ? T83.stationLine() : ''; return sl || L('Your PC picks it up within half a minute. You can close Aurora.', 'Tvoje PC to zvedne do půl minuty. Auroru můžeš zavřít.'); };
   ACT.t97Task = el => {
-    const w = el && el.dataset && el.dataset.w, mo = el && el.dataset && el.dataset.m && S.moments.find(x => x.id === el.dataset.m);
+    const w = el && el.dataset && el.dataset.w, mo = el && el.dataset && el.dataset.m && S.moments.find(x => x.id === el.dataset.m); const pre = el && el.dataset && el.dataset.x || '';
     tWho = w === 'me' ? 'me' : (w && cardById(w) ? w : (memOf() || (team()[0] || {}).id || 'me')); tDay = '';
     const ch = (k, inner, on, a) => '<button data-a="' + a + '" data-k="' + k + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '">' + inner + '</button>';
     openSheet({ title: L('New task', 'Nový úkol'), cls: 'r7sheet', right: L('Give', 'Zadat'),
       body: '<div class="p7s t97sh"><span class="t97lb">' + esc(L('Who', 'Komu')) + '</span><div class="p7chips t83pick t97ch">' + ch('me', av(null) + esc(L('You', 'Ty')), tWho === 'me', 't97Who') + team().map(c => ch(c.id, av(c) + esc(c.name), tWho === c.id, 't97Who')).join('') + '</div>'
-        + '<span class="t97lb">' + esc(L('What', 'Co')) + '</span><textarea id="t97t" class="p8ta" rows="2" maxlength="300" placeholder="' + esc(L('e.g. 3 texts for the App Store', 'např. 3 texty pro App Store')) + '">' + esc(mo ? ((mo.note || '') + '').slice(0, 300) : '') + '</textarea>'
+        + '<span class="t97lb">' + esc(L('What', 'Co')) + '</span><textarea id="t97t" class="p8ta" rows="2" maxlength="300" placeholder="' + esc(L('e.g. 3 texts for the App Store', 'např. 3 texty pro App Store')) + '">' + esc(mo ? ((mo.note || '') + '').slice(0, 300) : pre) + '</textarea>'
         + '<span class="t97lb">' + esc(L('Note', 'Poznámka')) + '</span><textarea id="t97n" class="p8ta" rows="2" maxlength="300" placeholder="' + esc(L('one sentence, optional', 'jedna věta, nemusí být')) + '"></textarea>'
         + '<span class="t97lb">' + esc(L('By when', 'Do kdy')) + '</span><div class="p7chips t83pick">' + ch(T(), esc(L('Today', 'Dnes')), false, 't97Day') + ch(addD(T(), 1), esc(L('Tomorrow', 'Zítra')), false, 't97Day') + ch(addD(T(), 7), esc(L('In a week', 'Za týden')), false, 't97Day') + ch('', esc(L('No day', 'Bez dne')), true, 't97Day') + '</div>'
         + '<span class="p7note" id="t97st">' + esc(whoNote()) + '</span></div>',

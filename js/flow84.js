@@ -14,7 +14,7 @@
       let sec = -1; const secs = [];
       const kids = [...root.children]; kids.slice(kids.indexOf(first) + 1).forEach(el => {
         const c = el.classList;
-        if (c.contains('s85') || c.contains('a3hd') || c.contains('a3acc') || c.contains('b7set') || c.contains('a3foot')) return;
+        if (c.contains('s85') || c.contains('t98-set') || c.contains('a3hd') || c.contains('a3acc') || c.contains('b7set') || c.contains('a3foot')) return;
         if (el.matches('.px-set,.c82-set,.t83-set')) { el.dataset.s85 = 'labs'; return; }
         if (c.contains('lab84')) { el.dataset.s85 = 'x'; return; }
         if (c.contains('a3sl2')) { sec++; secs[sec] = el.textContent.trim(); el.dataset.s85 = 'x'; return; }
@@ -26,7 +26,8 @@
       const name = i => secs[i] || L('Orb and AI', 'Orb a AI'), labs = !!root.querySelector('.px-set,.c82-set,.t83-set');
       const key = [open, secs.join('|'), labs, lang()].join('~');
       let cur = root.querySelector(':scope > .s85');
-      if (!cur || cur.dataset.h !== key || cur.previousElementSibling !== first) {
+      const pv = cur && cur.previousElementSibling, okPv = pv === first || (pv && pv.classList.contains('t98-set') && pv.previousElementSibling === first);   /* v2098: the Team row may sit between */
+      if (!cur || cur.dataset.h !== key || !okPv) {
         if (cur) cur.remove();
         const row = (k, t) => '<button class="s85r" data-a="s85" data-k="' + k + '"><span>' + esc(t) + '</span><i>›</i></button>';
         first.insertAdjacentHTML('afterend', '<div class="s85 a2-in" data-h="' + esc(key) + '">' + (open === null ? secs.map((t, i) => row(i, name(i))).join('') + (labs ? row('labs', 'Labs') : '')

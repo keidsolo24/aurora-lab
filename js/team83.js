@@ -19,10 +19,17 @@
   ];
   const RB = r => ROLES.find(x => x.r === r);
   const rer = () => { try { render(); } catch (e) {} try { if (typeof DESK !== 'undefined' && DESK.on && typeof deskRender === 'function') deskRender(); } catch (e) {} };
-  let ON = false, CALLS = [], LEFT = null, SEEN = 0, busy = false, last = 0, err = ''; const OPEN = new Set();
+  let ON = false, CALLS = [], LEFT = null, SEEN = 0, busy = false, last = 0, err = '', CLOUD = { on: false, roles: [], plan: '', month: null }; const OPEN = new Set();
+  const URL0 = 'https://aurora-connect.keidaurora.workers.dev';   /* v2098: a person who joined the team has their own key and needs no address */
+  const mine = () => { try { return JSON.parse(localStorage.getItem('team98') || '{}'); } catch (e) { return {}; } };
   function load() { try { ON = !!(JSON.parse(localStorage.getItem(KEY) || '{}').on); } catch (e) {} }
   function keep() { try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} }
-  function conn() { try { const c = JSON.parse(localStorage.getItem('claude82') || '{}'); return { url: String(c.url || '').trim().replace(/\/+$/, '').replace(/\/mcp\/.*$/, ''), key: c.key || '' }; } catch (e) { return { url: '', key: '' }; } }
+  function conn() {
+    let o = { url: '', key: '' };
+    try { const c = JSON.parse(localStorage.getItem('claude82') || '{}'); o = { url: String(c.url || '').trim().replace(/\/+$/, '').replace(/\/mcp\/.*$/, ''), key: c.key || '' }; } catch (e) {}
+    if (o.url && o.key) return o;
+    const m = mine(); return m.key ? { url: URL0, key: m.key } : o;
+  }
   const ready = () => { const c = conn(); return ON && c.url && c.key; };
   async function req(path, body) {
     const c = conn();
@@ -70,6 +77,7 @@
     try {
       const j = await req('/lab/team');
       CALLS = Array.isArray(j.calls) ? j.calls : []; LEFT = j.left; SEEN = j.station || 0;
+      CLOUD = { known: true, on: !!j.cloud, roles: Array.isArray(j.cloudRoles) ? j.cloudRoles : [], plan: j.plan || '', month: j.month || null };
       const items = Array.isArray(j.items) ? j.items : [];
       if (items.length) { apply(items); await req('/lab/team/ack', { ids: items.map(x => x.id) }); }
       err = '';
@@ -78,7 +86,8 @@
   }
 
   async function call(body, okMsg) {
-    try { await req('/lab/team/call', body); toast(esc(okMsg)); try { haptic(); } catch (e) {} last = 0; await poll(true); }
+    try { if (body && body.role && CLOUD.on && CLOUD.roles.includes(body.role) && window.T98 && T98.pack) body = Object.assign({}, body, { pack: T98.pack(body.role, body.pack) });
+      await req('/lab/team/call', body); toast(esc(okMsg)); try { haptic(); } catch (e) {} last = 0; await poll(true); }
     catch (e) { toast(esc(e.msg || (e.message === 'key' ? L('Wrong key.', 'Špatný klíč.') : L('The server is not reachable.', 'Server nejde.')))); }
   }
 
@@ -178,7 +187,8 @@
       onSave: () => { const v = (document.getElementById('t83b').value || '').trim(); if (!v) return toast(esc(L('Write what is wrong.', 'Napiš, co nesedí.'))); closeSheet(true); call({ role: card.team, text: 'Matej vrací „' + r.title + '“: ' + v + ' Oprav to a zapiš do Co Matej opravil.' }, L('Sent back', 'Vráceno')); } });
   };
 
-  window.T83 = { poll, apply, call: (b, m) => call(b, m), roles: ROLES, calls: () => CALLS.slice(), left: () => LEFT, seen: () => SEEN, panel: c => panel(c), stationLine, state: () => ({ on: ON, calls: CALLS.length, err }), reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
+  window.T83 = { poll, apply, call: (b, m) => call(b, m), roles: ROLES, calls: () => CALLS.slice(), left: () => LEFT, seen: () => SEEN, panel: c => panel(c), stationLine, state: () => ({ on: ON, calls: CALLS.length, err }), cloud: () => CLOUD, api: (p, b) => req(p, b), has: () => { const c = conn(); return !!(c.url && c.key); }, setOn: v => { ON = !!v; keep(); paint(true); if (ON) { last = 0; poll(true); } },
+    make: r => { const R = RB(r); if (!R || roleCard(R.r)) return roleCard(r); const c = { id: uid(), name: R.r === 'vedouci' && lang() !== 'cs' ? 'Lead' : R.n, type: R.type, color: R.color, deadline: null, note: L('Team role. Give it a task from Team.', 'Role týmu. Úkol jí zadáš v Týmu.'), created: T(), ms: [], team: R.r, tm: { res: [], dec: [] } }; if (R.type === 'habit') c.goal = 5; S.cards.push(c); save(); return c; }, reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || typeof ACT === 'undefined' || !window.C82) return setTimeout(start, 250);
     load(); paint(true); let t = 0;
