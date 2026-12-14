@@ -90,7 +90,10 @@
     F.raf = requestAnimationFrame(follow);
   }
   const place = (x, y, now) => { if (!O.ghost) return; F.tx = x; F.ty = y; if (now || (typeof RM !== 'undefined' && RM)) { F.x = x; F.y = y; O.ghost.style.transform = 'translate(' + (x - 36) + 'px,' + (y - 36) + 'px)'; return; } if (!F.raf) F.raf = requestAnimationFrame(follow); };
-  const hitAt = (x, y) => { let best = null; O.tg.forEach((t, i) => { const r = t.r; if (x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) { const a = r.width * r.height; if (!best || a < best.a) best = { i, a }; } }); return best ? best.i : null; };
+  /* v2103 · cards in a stack overlap, so the box alone is not enough: the one you actually see under the finger wins */
+  const hitAt = (x, y) => { let best = null; const ins = []; O.tg.forEach((t, i) => { const r = t.r; if (x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) { const a = r.width * r.height; ins.push({ i, a }); if (!best || a < best.a) best = { i, a }; } });
+    if (ins.length > 1 && document.elementsFromPoint) { try { for (const e of document.elementsFromPoint(x, y)) { const on = ins.filter(k => O.tg[k.i].el === e || O.tg[k.i].el.contains(e)); if (on.length) return on.sort((p, q) => p.a - q.a)[0].i; } } catch (er) {} }
+    return best ? best.i : null; };
   function setOver(i) {
     if (O.over === i) return; O.over = i;
     const hl = O.layer && O.layer.querySelector('.orbhl'); if (hl) { if (i == null) hl.classList.remove('on'); else { const r = O.tg[i].r; hl.style.cssText = 'left:' + (r.left - 4) + 'px;top:' + (r.top - 4) + 'px;width:' + (r.width + 8) + 'px;height:' + (r.height + 8) + 'px;border-radius:' + (parseFloat(getComputedStyle(O.tg[i].el).borderTopLeftRadius) + 4 || 18) + 'px'; hl.classList.add('on'); } }
@@ -181,7 +184,9 @@
     const r = t.r || { left: O.lx || innerWidth / 2, top: O.ly || innerHeight / 2, width: 0, height: 0, bottom: O.ly || innerHeight / 2 };
     const x = O.lx || r.left + r.width / 2, y = O.ly || r.top + r.height / 2;
     cleanup(); haptic();
-    bubble({ x, y, title: titleOf(t), steps: stepsOf(t).slice(0, 3), t });
+    /* v2103 · with Astro connected the drop shows his fixed offers at once; AI runs only after one is tapped */
+    const ast = !!(window.A103 && A103.can());
+    bubble({ x, y, title: titleOf(t), steps: ast ? A103.offers(t) : stepsOf(t).slice(0, 3), t, astro: ast ? 'drop' : '' });
   }
 
   /* ---------- the bubble: the orb opens into a small bubble right where it was dropped (or where it sits) ---------- */
@@ -199,11 +204,10 @@
       + '<div class="obh"><span class="obo">' + orbFace() + '</span><b>' + esc(o.title || L('What do you need?', 'Co potřebuješ?')) + '</b><button class="obx" aria-label="' + esc(L('Close', 'Zavřít')) + '">' + ico('x', 14, 2.4) + '</button></div>'
       + (o.steps && o.steps.length ? '<div class="obs">' + o.steps.map((s2, i) => '<button class="obr press' + (s2.ai ? ' ai' : '') + '" data-i="' + i + '"><span>' + esc(s2.label) + '</span>' + (s2.ai ? '<i>★ AI</i>' : '') + '</button>').join('') + '</div>' : '')
       + '<form class="obf"><input class="obi" enterkeyhint="send" autocomplete="off" placeholder="' + esc(o.ph || L('Or type what you want…', 'Nebo napiš, co chceš…')) + '"><button class="obgo cr press" aria-label="' + esc(L('Send', 'Poslat')) + '">' + ico('arrow', 16, 2.4) + '</button></form>'
-      + (cfg.pin && q && q.left != null ? '<p class="obq">' + esc(L('AI left today: ' + q.left + ' of ' + q.limit, 'AI dnes zbývá ' + q.left + ' z ' + q.limit)) + '</p>' : '')
+      + (!o.astro && cfg.pin && q && q.left != null ? '<p class="obq">' + esc(L('AI left today: ' + q.left + ' of ' + q.limit, 'AI dnes zbývá ' + q.left + ' z ' + q.limit)) + '</p>' : '')
       + '</div>';
     document.body.appendChild(el); BUB = el;
-    try { if (window.M100) M100.bubble(el, o.t, () => closeBubble()); } catch (e) {}
-    try { if (window.A102) A102.hook(el, o.t, () => closeBubble()); } catch (e) {}   /* v2100: hand the card to Vito or Momo */
+    try { if (o.astro && window.A103) A103.hook(el, o, () => closeBubble()); else if (window.M100) M100.bubble(el, o.t, () => closeBubble()); } catch (e) { console.error(e); }   /* v2100: hand the card to Vito or Momo · v2103: Astro owns his bubbles */
     const box = el.querySelector('.obb'), bh = box.offsetHeight;
     let left = Math.max(16, Math.min(innerWidth - w - 16, o.x - w / 2)), top = o.y - bh - 28;
     if (top < 16 + (desk() ? 0 : 40)) top = Math.min(innerHeight - bh - 16, o.y + 28);
@@ -242,6 +246,9 @@
       : [fx(L('New card', 'Nová karta'), '', () => window.QUICK ? window.QUICK.card('') : ACT.newCard()), fx(L('Add a task', 'Přidat úkol'), '', () => { const ctx = {}; if (V.tab === 'plan' && V.planMode === 'list') ctx.date = V.planDay; openAdd(ctx); }), fx(L('Idea', 'Nápad'), '', () => openAdd({ mode: 'note' }))];
     const t = c ? { type: 'card', card: c.id } : V.tab === 'plan' ? { type: 'day', d: V.planDay || T() } : { type: 'now' };
     const ph = L('e.g. run Tue Thu 6pm · card Running 3× a week', 'např. běh út čt v 18 · karta Běhání 3× týdně');
+    /* v2103 · the fourth tile is Astro: everything typed there goes to him */
+    const ast = !!(window.A103 && A103.can());
+    if (ast) return radial(b, steps.filter(s2 => s2 && s2.run).slice(0, 3), () => A103.open(t, x, desk() ? y + 10 : y), true);
     return radial(b, steps.slice(0, 3), () => window.O74 && O74.on && O74.on() ? O74.ai(t) : bubble({ x, y: desk() ? y + 10 : y, title: c ? c.name : L('Ask Aurora', 'Zeptej se Aurory'), steps: [], t, ph, focus: true }));
     bubble({ x, y: y + 10, title: c ? c.name : L('What do you need?', 'Co potřebuješ?'), steps, t, ph });
   }
@@ -254,17 +261,17 @@
     if (G && !RM) { G.to(bs, { x: 0, y: 0, scale: .4, opacity: 0, duration: .2, ease: 'power2.in', stagger: .02, onComplete: done }); G.to(r.orb, { scale: 1, duration: .25 }); }
     else done();
   }
-  function radial(orb, steps, askFn) {
+  function radial(orb, steps, askFn, ast) {
     if (RAD) return closeRadial();
     const r = orb.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const kinds = steps.map(s2 => /card|kart/i.test(s2.label) ? 'card' : /idea|náp/i.test(s2.label) ? 'idea' : /photo|fot/i.test(s2.label) ? 'photo' : 'task');
-    const all = steps.map((s2, i) => ({ lab: s2.label.replace(/^(Add a |Přidat |New |Nová )/i, '').replace(/ or idea| nebo nápad/i, ''), k: kinds[i], run: s2.run })).concat([{ lab: 'AI', k: 'ai', run: askFn, ai: true }]);
+    const all = steps.map((s2, i) => ({ lab: s2.label.replace(/^(Add a |Přidat |New |Nová )/i, '').replace(/ or idea| nebo nápad/i, ''), k: kinds[i], run: s2.run })).concat([{ lab: ast ? 'Astro' : 'AI', k: 'ai', run: askFn, ai: true, astro: !!ast }]);
     /* the fan opens away from the nearest edges: up from the bar, to the upper left from a corner, down from the top */
     const n = all.length, W = innerWidth, edgeR = cx > W - 110, edgeL = cx < 110, down = cy < innerHeight / 2;
     const half = (edgeR || edgeL) ? Math.PI * .23 : Math.PI * .4, mid = edgeR ? Math.PI * .73 : edgeL ? Math.PI * .27 : Math.PI / 2;
     const R = (edgeR || edgeL) ? 192 : Math.min(140, W / 2 - 50), a0 = mid + half, span = half * 2, sy = down ? 1 : -1, off = (edgeR || edgeL) ? 0 : 30;
     const el = document.createElement('div'); el.id = 'orbRad';
-    el.innerHTML = '<div class="orsc" style="-webkit-mask:radial-gradient(circle ' + (r.width / 2 + 10) + 'px at ' + cx + 'px ' + cy + 'px,transparent 96%,#000);mask:radial-gradient(circle ' + (r.width / 2 + 10) + 'px at ' + cx + 'px ' + cy + 'px,transparent 96%,#000)"></div>' + all.map((x, i) => { const a = a0 - span * (n === 1 ? .5 : i / (n - 1)); return '<button class="orbq' + (x.ai ? ' ai' : '') + '" data-i="' + i + '" data-x="' + Math.max(47 - cx, Math.min(W - 47 - cx, Math.cos(a) * R)).toFixed(1) + '" data-y="' + (sy * (Math.sin(a) * R + off)).toFixed(1) + '" style="left:' + cx + 'px;top:' + cy + 'px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + RIC[x.k] + '</svg><span>' + esc(x.lab.charAt(0).toUpperCase() + x.lab.slice(1)) + '</span></button>'; }).join('');
+    el.innerHTML = '<div class="orsc" style="-webkit-mask:radial-gradient(circle ' + (r.width / 2 + 10) + 'px at ' + cx + 'px ' + cy + 'px,transparent 96%,#000);mask:radial-gradient(circle ' + (r.width / 2 + 10) + 'px at ' + cx + 'px ' + cy + 'px,transparent 96%,#000)"></div>' + all.map((x, i) => { const a = a0 - span * (n === 1 ? .5 : i / (n - 1)); return '<button class="orbq' + (x.ai ? ' ai' : '') + (x.astro ? ' a103q' : '') + '" data-i="' + i + '" data-x="' + Math.max(47 - cx, Math.min(W - 47 - cx, Math.cos(a) * R)).toFixed(1) + '" data-y="' + (sy * (Math.sin(a) * R + off)).toFixed(1) + '" style="left:' + cx + 'px;top:' + cy + 'px">' + (x.astro && window.M100 ? '<i class="a103t">' + M100.html('astro', 'idle') + '</i>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + RIC[x.k] + '</svg>') + '<span>' + esc(x.lab.charAt(0).toUpperCase() + x.lab.slice(1)) + '</span></button>'; }).join('');
     document.body.appendChild(el); RAD = { el, orb }; const bs = [...el.querySelectorAll('button')]; const G = window.gsap;
     requestAnimationFrame(() => el.classList.add('on'));
     if (G && !RM) { G.set(bs, { xPercent: -50, yPercent: -50, scale: .4, opacity: 0 }); bs.forEach((b2, i) => G.to(b2, { x: +b2.dataset.x, y: +b2.dataset.y, scale: 1, opacity: 1, duration: .5, delay: i * .045, ease: 'back.out(1.7)' })); G.to(orb, { scale: 1.12, duration: .3, ease: 'back.out(2)' }); }
@@ -359,7 +366,7 @@
   window.addEventListener('click', e => { if (O.eatAll && Date.now() < O.eatAll) { O.eatAll = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.aorb'); if (b && b._orbEat && Date.now() - b._orbEat < 1500) { b._orbEat = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   ACT.orbDrop = el => { const t = { type: el.dataset.type, card: el.dataset.card, b: el.dataset.b, id: el.dataset.id, d: el.dataset.d }; drop(t); };
-  window.ORB = { drop, mood, collect, ask };
+  window.ORB = { drop, mood, collect, ask, bubble, close: closeBubble, preview, steps: stepsOf, title: titleOf, moveTask };
   const tick = () => { try { dress(); } catch (e) {} };
   document.addEventListener('DOMContentLoaded', () => { tick(); setTimeout(tipOnce, 2200); });
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; tick(); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true });

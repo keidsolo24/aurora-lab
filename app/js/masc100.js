@@ -110,6 +110,6 @@
   function onboard(done, again) { oi = 0; oDone = done; oAgain = !!again; onbShow(); }
   ACT.m100Dot = el => { oi = +el.dataset.i; onbShow(); };
 
-  window.M100 = { html, body, bubble, hand, onboard, paint };
+  window.M100 = { html, body, bubble, hand, onboard, paint, active };
   setInterval(paint, 700);
 })();
