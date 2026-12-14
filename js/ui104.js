@@ -300,6 +300,8 @@
     try { const p0 = renderPlan; renderPlan = function () { const r = p0.apply(this, arguments); try { if (!desk()) { plan(); calm('plan', q('#s-plan')); } } catch (e) { console.error(e); } return r; }; RENDER.plan = renderPlan; } catch (e) { console.error(e); }
     try { const s0 = renderSpaces; renderSpaces = function () { const r = s0.apply(this, arguments); try { if (!desk()) calm('spaces', q('#s-spaces')); } catch (e) {} return r; }; RENDER.spaces = renderSpaces; } catch (e) {}
     try { const d0 = deskRender; deskRender = function () { const r = d0.apply(this, arguments); try { const b = q('#desk .a3dboard'); if (b) board(b); } catch (e) { console.error(e); } return r; }; } catch (e) { console.error(e); }
+    /* whoever redraws Home on the phone, the new blocks are there */
+    try { const sh = q('#s-home'); let hq = 0; if (sh) new MutationObserver(() => { if (hq || desk()) return; hq = requestAnimationFrame(() => { hq = 0; try { const r = q('.a3home', sh); if (r && !q('.u104h', r)) home(); } catch (e) {} }); }).observe(sh, { childList: true, subtree: true }); } catch (e) {}
     try { const v0 = paintViewer; paintViewer = function () { const r = v0.apply(this, arguments); try { backdropRow(); } catch (e) {} return r; }; } catch (e) {}
   }
   /* the page builders are installed a tick after the page is ready; this layer goes on top of them */
