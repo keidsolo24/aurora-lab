@@ -1200,3 +1200,16 @@ html body #a3bg .a3bn.u104n.u104bg-glow, .u104sw.u104bg-glow { background: radia
 .u104o4 { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; align-items: center; width: 90%; } .u104o4 > span:not(.u104f) { background: rgb(255 255 255 / .13); border-radius: 17px; padding: 9px 13px; font: 600 13px/1 Inter, sans-serif; }
 .u104o5 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 62%; } .u104o5 i { aspect-ratio: 4 / 3; border-radius: 12px; box-shadow: 0 8px 18px rgb(0 0 0 / .4); }
 .u104ino:focus-visible, .u104inx:focus-visible { outline: 2px solid rgb(160 140 255); outline-offset: 2px; }
+
+/* v2104 · Home stands still: a small Today card, the old stack only when asked for */
+.a3home.u104c .a3today .a3dln, .a3home.u104c .a3today .a3sl { display: none !important; }
+.a3home.u104c .a3today .a3cen { gap: 4px; padding-top: 6px; padding-bottom: 2px; min-height: 0; }
+.a3home.u104c .a3today .a3big { font-size: 34px; line-height: 1.06; }
+.a3home.u104c .a3today .p7btn { margin-top: 8px; }
+.a3home.u104c:not(.u104open) #hstack { display: none !important; }
+#s-home.u104s { overflow-y: auto; -webkit-overflow-scrolling: touch; } .a3home.u104c { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+.a3home.u104c .u104tile { min-height: 100px; }
+.u104mr { all: unset; cursor: pointer; box-sizing: border-box; align-self: center; min-height: 40px; padding: 0 14px; font: 600 12.5px/40px Inter, sans-serif; opacity: .6; } .u104mr i { font-style: normal; display: inline-block; rotate: 90deg; margin-left: 4px; }
+.u104mr:focus-visible { outline: 2px solid rgb(160 140 255); outline-offset: 2px; }
+/* v2104 · Home tidy: no suggestion pill and no settings button on top (Settings is in the bar) */
+.a3home.u104c .a3hd .p7say, .a3home.u104c .a3hd [data-a="openSettings"] { display: none !important; }

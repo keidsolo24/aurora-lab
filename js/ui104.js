@@ -36,7 +36,7 @@
   function weekBars() { const ws = wStart(T()); return [0, 1, 2, 3, 4, 5, 6].map(k => { const d = addD(ws, k), its = dayIts(d), dn = its.filter(i => isDone(i, d)).length; return { d, n: its.length, dn }; }); }
   function homeBlock() {
     const td = T(), od = late(), its = dayIts(td).slice().sort((a, b) => (isDone(a, td) - isDone(b, td)) || String(a.time || '99').localeCompare(String(b.time || '99')));
-    const all = od.concat(its.filter(i => !od.includes(i))), left = all.filter(i => !isDone(i, td)).length, show = all.slice(0, 6);
+    const all = od.concat(its.filter(i => !od.includes(i))), left = all.filter(i => !isDone(i, td)).length, show = all.slice(0, 4);
     const wk = weekBars(), mx = Math.max(1, ...wk.map(x => x.n));
     const none = S.moments.filter(m => !m.card || !cardById(m.card)).length, team = !!(window.T98 && T98.isOn());
     const wait = team ? S.items.filter(i => i.src === 'team' && !i.done && i.ask).length : 0;
@@ -48,10 +48,15 @@
       + '<div class="u104two a2-in" style="--i:3"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
       + '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button></div>'
       + (team ? '<button class="a2-glass u104team a2-in" style="--i:4" data-a="t98Open">' + face('vedouci', 'sm') + face('marketing', 'sm ov') + '<span>' + esc(L('Team · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
+      + (q('#s-home #hstack') ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More: now, together, tip of the day', 'Víc: teď, Spolu, tip dne')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '')
       + '</div>';
   }
+  /* the Today card is small and the page stands still; the old stack opens only when asked for */
+  let MORE = false;
+  ACT.u104MoreHome = () => { MORE = !MORE; try { haptic(); } catch (e) {} renderHome(); if (MORE) setTimeout(() => { const st = q('#s-home #hstack'); if (st && st.scrollIntoView) st.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); }, 80); };
   function home() {
     const el = q('#s-home'), root = el && q('.a3home', el); if (!root) return;
+    root.classList.add('u104c'); root.classList.toggle('u104open', MORE); el.classList.add('u104s');
     const old = q('.u104h', root); if (old) old.remove();
     const st = q('#hstack', root); const html = homeBlock();
     if (st) st.insertAdjacentHTML('beforebegin', html); else root.insertAdjacentHTML('beforeend', html);
