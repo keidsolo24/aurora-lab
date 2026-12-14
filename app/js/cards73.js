@@ -309,7 +309,7 @@
   function setRows(srow2, tg) {
     const a = ai(); const r = (k, lab) => srow2('k7Ai', esc(lab), tg(a[k]), ' data-k="' + k + '" role="switch" aria-checked="' + !!a[k] + '"');
     return '<div class="k7aih k7seth">' + orb + '<span><b>' + esc(L('Aurora suggests', 'Aurora navrhuje')) + '</b><span class="a2-t2">' + esc(L('It suggests, you confirm. Counted from your data.', 'Navrhne, ty potvrdíš. Počítá z tvých dat.')) + '</span></span></div>'
-      + r('sun', L('Weekly summary on Sunday', 'Týdenní shrnutí v neděli')) + r('board', L('What to plan from the Board', 'Co naplánovat z boardu')) + r('ms', L('Milestones for projects', 'Milníky u projektů')) + r('layout', L('Suggest the look of a card', 'Navrhnout vzhled karty'));
+      + r('sun', L('Weekly summary on Sunday', 'Týdenní shrnutí v neděli')) + r('board', L('What to plan from the Board', 'Co naplánovat z boardu')) + r('ms', L('Milestones for projects', 'Milníky u projektů'));
   }
   ACT.k7Ai = el => { const k = el.dataset.k; if (k === 'sun') S.weekly = S.weekly === false; else { const a = ai(); S.ai = Object.assign({}, S.ai || {}); S.ai[k] = !a[k]; } save(); haptic(); try { renderSettings(); } catch (e) {} try { if (desk()) deskRender(); } catch (e) {} };
 

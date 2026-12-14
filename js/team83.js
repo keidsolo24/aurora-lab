@@ -22,8 +22,10 @@
   let ON = false, CALLS = [], LEFT = null, SEEN = 0, busy = false, last = 0, err = '', CLOUD = { on: false, roles: [], plan: '', month: null }; const OPEN = new Set();
   const URL0 = 'https://aurora-connect.keidaurora.workers.dev';   /* v2098: a person who joined the team has their own key and needs no address */
   const mine = () => { try { return JSON.parse(localStorage.getItem('team98') || '{}'); } catch (e) { return {}; } };
-  function load() { try { ON = !!(JSON.parse(localStorage.getItem(KEY) || '{}').on); } catch (e) {} }
-  function keep() { try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} }
+  /* v2099: on/off lives in the person's data, so it is the same on every device; the local copy is only the start value */
+  const synced = () => typeof S !== 'undefined' && S && typeof S.teamOn === 'boolean' ? S.teamOn : null;
+  function load() { try { ON = !!(JSON.parse(localStorage.getItem(KEY) || '{}').on); } catch (e) {} const s = synced(); if (s !== null) ON = s; }
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} try { if (typeof S !== 'undefined' && S && S.teamOn !== ON) { S.teamOn = ON; save(); } } catch (e) {} }
   function conn() {
     let o = { url: '', key: '' };
     try { const c = JSON.parse(localStorage.getItem('claude82') || '{}'); o = { url: String(c.url || '').trim().replace(/\/+$/, '').replace(/\/mcp\/.*$/, ''), key: c.key || '' }; } catch (e) {}
@@ -121,12 +123,12 @@
   }
   function paint(force) {
     try {
+      { const s = synced(); if (s !== null && s !== ON) { ON = s; try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} if (ON) { last = 0; poll(true); } try { render(); } catch (e) {} } }
       /* settings block */
       const st = document.getElementById('s-settings');
       if (st && V.settingsOpen && (V.settingsPage || 'main') === 'main') {
         const anchor = st.querySelector('.c82-set'), cur = st.querySelector('.t83-set'), hh = [ON, !!conn().key, S.cards.filter(c => c.team).length, lang()].join('|');
-        if (anchor && (!cur || cur.dataset.h !== hh || cur.previousElementSibling !== anchor)) { if (cur) cur.remove(); anchor.insertAdjacentHTML('afterend', setBlock(hh)); }
-        if (!anchor && cur) cur.remove();
+        if (cur) cur.remove();   /* v2099: the old test block is gone, Team lives in Add-ons */
       }
       /* role card */
       const card = V.card && cardById(V.card); const isT = !!(card && card.team && ON);

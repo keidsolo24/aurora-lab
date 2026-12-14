@@ -16,10 +16,16 @@
   const runOf = c => calls().filter(x => (x.role === c.team || (x.kind === 'meeting' && ((x.roles || []).includes(c.team) || c.team === 'vedouci'))) && (x.state === 'running' || x.state === 'queued'));
   const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? L('now', 'teď') : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : dayShort(ds(new Date(ts))); };
   const meIni = () => ((S.name || (S.me && S.me.name) || 'M') + '').trim().charAt(0).toUpperCase() || 'M';
-  const av = (c, cls) => c && window.T98 && T98.img(c.team) ? T98.av(c.team, cls) : c ? '<span class="t92av ai ' + (cls || '') + '" style="background:color-mix(in oklab,' + c.color + ' 55%,#fff)">' + esc(c.name.charAt(0)) + '</span>' : '<span class="t92av ' + (cls || '') + '" style="background:' + ME + '">' + esc(meIni()) + '</span>';
+  /* v2099: the face says the state: waits for you > works > last run failed > calm */
+  const moodOf = c => { try { if (((c.tm && c.tm.res) || []).some(pending)) return 'wait'; if (runOf(c).length) return 'work'; if (badOf(c).length) return 'bad'; } catch (e) {} return 'idle'; };
+  const av = (c, cls) => c && window.T98 && T98.img(c.team) ? T98.av(c.team, cls, moodOf(c)) : c ? '<span class="t92av ai ' + (cls || '') + '" style="background:color-mix(in oklab,' + c.color + ' 55%,#fff)">' + esc(c.name.charAt(0)) + '</span>' : '<span class="t92av ' + (cls || '') + '" style="background:' + ME + '">' + esc(meIni()) + '</span>';
   const FRESH = 3 * 86400000;
   /* a result waits for you until you accept or return it (older ones without a verdict count as taken) */
   const pending = r => !r.acc && Date.now() - (r.ts || 0) < FRESH;
+  const HID = 'team99x'; const hidden = () => { try { return JSON.parse(localStorage.getItem(HID) || '[]'); } catch (e) { return []; } };
+  function badOf(c) { const h = hidden(); return (window.T83 ? T83.calls() : []).filter(x => x.state === 'error' && x.role === c.team && Date.now() - (x.doneAt || x.ts || 0) < 86400000 && !h.includes(x.id)); }
+  const badRow = ({ c, x }) => '<div class="t92r t99bad">' + av(c) + '<div><b>' + esc((x.text || c.name).slice(0, 80)) + '</b><small>' + esc(c.name + ' · ' + L('did not finish', 'nedoběhlo') + (x.err ? ' · ' + String(x.err).slice(0, 90) : '')) + '</small><span class="t99ba"><button data-a="t99Retry" data-id="' + esc(x.id) + '">' + esc(L('Try again', 'Zkusit znovu')) + '</button><button class="q" data-a="t99Hide" data-id="' + esc(x.id) + '">' + esc(L('Dismiss', 'Zahodit')) + '</button></span></div></div>';
+  const badAll = m => { const out = []; team().forEach(c => { if (!m || m === c.id) badOf(c).forEach(x => out.push({ c, x })); }); return out; };
   function all() {
     const hin = [], done = [], dec = [], decOld = [], run = [];
     team().forEach(c => {
@@ -58,7 +64,7 @@
     + (o ? '<div class="t92nt in"><ul>' + (r.lines || []).map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (r.why ? '<small>' + esc(L('Returned: ', 'Vráceno: ') + r.why) + '</small>' : '') + '</div>' : ''); };
   const myDone = i => '<div class="t92r dn">' + av(null) + '<button class="t92tt" data-a="openItem" data-id="' + i.id + '"><b>' + esc(i.t) + '</b><small>' + esc(L('You · done', 'Ty · hotovo')) + '</small></button><span class="t92ck dn">✓</span></div>';
   function tasksBody(A) {
-    const h = A.hin.map(hinCard).join('') + A.mine.map(myRow).join('') + A.run.map(runRow).join('') + A.done.slice(0, 8).map(doneRow).join('') + A.mineDone.map(myDone).join('');
+    const h = A.hin.map(hinCard).join('') + badAll().map(badRow).join('') + A.mine.map(myRow).join('') + A.run.map(runRow).join('') + A.done.slice(0, 8).map(doneRow).join('') + A.mineDone.map(myDone).join('');
     return h || '<div class="t92em">' + esc(L('Nothing yet. Tap + and give someone a task.', 'Zatím nic. Klepni na + a zadej někomu úkol.')) + '</div>';
   }
   const ideaTile = ({ c, m }) => '<button class="t92i" style="' + grad(c.color) + '" data-a="viewMoment" data-id="' + m.id + '"><b>' + esc(((m.note || (window.A3C && A3C.ideaTitle ? A3C.ideaTitle(m) : '') || L('Moment', 'Moment')) + '').slice(0, 70)) + '</b><span class="k">' + av(c) + '<small>' + esc(m.d ? dayShort(m.d) : '') + '</small></span></button>';
@@ -73,7 +79,7 @@
   const head = () => '<div class="t92hd" style="' + grad(TC) + '"><div class="t92tb"><button class="t92cb" data-a="deckFilter" data-k="all" aria-label="' + esc(L('Back to Spaces', 'Zpět do Spaces')) + '">‹</button>' + station() + '</div><span class="t92kk">' + esc(L('Team · you · ', 'Tým · ty · ') + team().length + ' AI') + '</span><div class="t92nm"><b>' + esc(L('Team', 'Tým')) + '</b><button class="t92avs" data-a="t92Mem" aria-label="' + esc(L('Members', 'Členové')) + '">' + av(null) + team().map(c => av(c)).join('') + '</button></div></div>';
   const seg = (A, on) => '<div class="t92seg" role="tablist">' + [['tasks', L('Tasks', 'Úkoly'), A.hin.length + A.mine.length + A.run.length], ['ideas', L('Ideas', 'Nápady'), ideas().length], ['dec', L('Decisions', 'Rozhodnutí'), A.dec.length]].map(([k, l, n]) => '<button role="tab" aria-selected="' + (k === on) + '" class="' + (k === on ? 'on' : '') + '" data-a="t92Seg" data-k="' + k + '">' + esc(l) + (n ? '<em>' + n + '</em>' : '') + '</button>').join('') + '</div>';
   const wid = (lab, body, plus, cls) => '<div class="t92w ' + (cls || '') + '"><div class="t92wh"><span class="lab">' + esc(lab) + '</span>' + (plus ? '<button class="t92pl" data-a="' + plus + '" aria-label="' + esc(L('Add', 'Přidat')) + '">+</button>' : '') + '</div><div class="t92wb">' + body + '</div></div>';
-  const sigOf = A => [lang(), V.t92seg || '', V.t92open || '', A.hin.map(x => x.r.id).join(), A.done.map(x => x.r.id + (x.r.acc || '')).join(), A.dec.map(x => x.d.id).join(), A.decOld.length, A.run.map(x => (x.x.id || x.x.ts) + x.x.state).join(), A.mine.map(i => i.id).join(), A.mineDone.length, ideas().length, station(), meIni()].join('~');
+  const sigOf = A => [lang(), badAll().map(b => b.x.id).join(), team().map(moodOf).join(), V.t92seg || '', V.t92open || '', A.hin.map(x => x.r.id).join(), A.done.map(x => x.r.id + (x.r.acc || '')).join(), A.dec.map(x => x.d.id).join(), A.decOld.length, A.run.map(x => (x.x.id || x.x.ts) + x.x.state).join(), A.mine.map(i => i.id).join(), A.mineDone.length, ideas().length, station(), meIni()].join('~');
   const nOpen = A => A.hin.length + A.mine.length + A.run.length;
 
   /* ---------- phone · v2097: members strip, Now, switch, panels (same skeleton as a card) ---------- */
@@ -116,7 +122,7 @@
   const addBtn = (txt, a, extra) => '<button class="t97add" data-a="' + a + '" ' + (extra || '') + '><i>+</i><span>' + esc(txt) + '</span></button>';
   const foldB = (k, lab, n) => '<button class="k93fold" data-a="t97Fold" data-k="' + k + '" aria-expanded="' + (V.t97fold === k) + '"><span>' + esc(lab) + ' · ' + n + '</span><i>' + (V.t97fold === k ? '−' : '+') + '</i></button>';
   function tasks97(F, m) {
-    const rows = F.mine.map(myRow).join('') + F.run.map(runRow).join(''), nd = F.done.length + F.mineDone.length;
+    const rows = (m === 'me' ? '' : badAll(m).map(badRow).join('')) + F.mine.map(myRow).join('') + F.run.map(runRow).join(''), nd = F.done.length + F.mineDone.length;
     const first = !m && !rows && !F.hin.length && !nd && window.T98 ? T98.examples().filter(x => team().some(c => c.team === x.role)).slice(0, 3) : [];
     return (F.hin.length ? '<div class="t97hs">' + F.hin.map(hinCard).join('') + '</div>' : '')
       + (first.length ? '<span class="lab">' + esc(L('Try this', 'Zkus třeba')) + '</span><div class="k93p">' + first.map(x => { const c = team().find(k => k.team === x.role); return '<button class="t92r t98ex" data-a="t97Task" data-w="' + c.id + '" data-x="' + esc(x.text) + '">' + av(c) + '<span class="t92tt"><b>' + esc(x.text) + '</b><small>' + esc(c.name) + '</small></span><i>›</i></button>'; }).join('') + '</div>' : '')
@@ -177,6 +183,8 @@
   const find = el => { const c = cardById(el.dataset.c); const r = c && c.tm && (c.tm.res || []).find(x => x.id === el.dataset.id); return { c, r }; };
   ACT.t92Seg = el => { V.t92seg = el.dataset.k; try { haptic(); } catch (e) {} run(true); };
   ACT.t92Open = el => { V.t92open = V.t92open === el.dataset.id ? null : el.dataset.id; run(true); };
+  ACT.t99Hide = el => { const h = hidden(); h.push(el.dataset.id); try { localStorage.setItem(HID, JSON.stringify(h.slice(-60))); } catch (e) {} run(true); };
+  ACT.t99Retry = el => { const x = (window.T83 ? T83.calls() : []).find(k => k.id === el.dataset.id); if (!x) return; ACT.t99Hide(el); T83.call({ role: x.role, text: x.text }, L('Sent again', 'Posláno znovu')); };
   ACT.t92Acc = el => { const { c, r } = find(el); if (!r) return; r.acc = 'ok'; r.accAt = Date.now(); save(); if (window.T98 && c) T98.verdict(c.team, true, r.title); try { haptic(); } catch (e) {} toast(esc(L('Accepted', 'Přijato'))); run(true); };
   ACT.t92Ret = el => {
     const { c, r } = find(el); if (!r) return;

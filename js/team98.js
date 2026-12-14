@@ -19,7 +19,10 @@
   const has = () => owner() || !!ST.key;
   const isOn = () => !!(window.T83 && T83.state().on && has());
   const img = r => IMG[r] || '';
-  const av = (r, cls) => '<span class="t92av t98av ' + (cls || '') + '"><img src="' + IMG[r] + '" alt="" draggable="false"></span>';
+  /* v2099: four faces per member; Lead has no smile, Marketing has no shocked one */
+  const FACE = { vedouci: { idle: 'idle', work: 'work', wait: 'wait', bad: 'bad', ok: 'idle' }, marketing: { idle: 'idle', work: 'work', wait: 'wait', bad: 'work', ok: 'ok' } };
+  const face = (r, mood) => 'img/team/' + r + '-' + ((FACE[r] || {})[mood || 'idle'] || 'idle') + '.webp';
+  const av = (r, cls, mood) => '<span class="t92av t98av ' + (cls || '') + '"><img src="' + face(r, mood) + '" alt="" draggable="false"></span>';
   const duo = cls => '<span class="t98duo">' + av('vedouci', cls) + av('marketing', cls) + '</span>';
   const cloudRole = r => { const c = window.T83 && T83.cloud ? T83.cloud() : null; return !!(c && c.on && c.roles.includes(r)); };
   const prof = () => S.teamProfile || {};
@@ -39,29 +42,20 @@
   const verdict = (role, ok, title, why) => { try { if (window.T83 && T83.has() && cloudRole(role)) T83.api('/lab/team/verdict', { role, ok: !!ok, title: title || '', why: why || '' }).catch(() => {}); } catch (e) {} };
   const examples = () => { const out = []; MEM().forEach(m => out.push({ role: m.id, text: m.ex[0] })); MEM().forEach(m => out.push({ role: m.id, text: m.ex[1] })); return out; };
 
-  /* ---------- the row in Settings ---------- */
-  function setBlock(h) {
-    const on = isOn();
-    return '<div class="t98-set" data-h="' + esc(h) + '"><button class="t98row" data-a="t98Open">' + duo('sm') + '<span class="t98rt"><b>' + esc(L('Team', 'Tým')) + '</b><small>' + esc(on ? L('Lead and Marketing work for you', 'Vedoucí a Marketing pracují pro tebe') : L('AI teammates who take work off your plate', 'AI členové, kteří udělají kus práce za tebe')) + '</small></span><span class="t98go' + (on ? ' q' : '') + '">' + esc(on ? L('Manage', 'Spravovat') : L('Add', 'Přidat')) + '</span></button></div>';
-  }
-  function paint() {
-    try {
-      const st = document.getElementById('s-settings'); if (!st || !V.settingsOpen || (V.settingsPage || 'main') !== 'main') return;
-      const dm = st.querySelector('.a3smenu');   /* desktop: the row sits in the side list under the profile */
-      const root = dm || st.querySelector('.a3setp') || st, first = dm ? dm.firstElementChild : (root.querySelector(':scope > .b7set') || root.querySelector('.b7set')); if (!first) return;
-      const cur = root.querySelector('.t98-set'), inside = !!root.querySelector('.s85b'), h = [isOn(), lang(), inside].join('|');
-      if (inside) { if (cur) cur.remove(); return; }
-      const anchor = first;
-      if (!cur || cur.dataset.h !== h || cur.previousElementSibling !== anchor) { if (cur) cur.remove(); anchor.insertAdjacentHTML('afterend', setBlock(h)); }
-    } catch (e) { console.error(e); }
-  }
-
   /* ---------- sheets: meet the team → invite (only without a key) → profile → members ---------- */
   const step = (n, t) => '<span class="t98k">' + esc(L('Step ' + n + ' of 2', 'Krok ' + n + ' ze 2')) + '</span><b class="t98h">' + esc(t) + '</b>';
+  const li = (n, a, b) => '<div class="t98li"><i>' + n + '</i><span><b>' + esc(a) + '</b><small>' + esc(b) + '</small></span></div>';
+  const WHY = () => [[L('Give a task in one sentence', 'Zadáš úkol jednou větou'), L('in Team, later from any card', 'v Týmu, později z každé karty')], [L('They work in the cloud', 'Odvedou práci v cloudu'), L('you can close the app', 'appku můžeš zavřít')], [L('Accept it or send it back', 'Přijmeš, nebo vrátíš'), L('nothing is added on its own', 'nic se nepřidá samo')]];
   function intro() {
     openSheet({ title: L('Team', 'Tým'), cls: 'r7sheet t98sheet', right: L('Continue', 'Pokračovat'),
-      body: '<div class="p7s t98s"><div class="t98meet">' + av('vedouci', 'xl') + av('marketing', 'xl') + '</div><b class="t98h c">' + esc(L('The people you were missing', 'Lidi, co ti chyběli')) + '</b>'
-        + '<div class="t98list">' + [[L('Give a task', 'Zadáš úkol'), L('from Team, in one sentence', 'v Týmu, jednou větou')], [L('They work in the cloud', 'Pracují v cloudu'), L('you can close the app', 'appku můžeš zavřít')], [L('Accept it or send it back', 'Přijmeš, nebo vrátíš'), L('nothing is added on its own', 'nic se nepřidá samo')]].map((x, i) => '<div class="t98li"><i>' + (i + 1) + '</i><span><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></span></div>').join('') + '</div></div>',
+      body: '<div class="p7s t98s"><b class="t98h c">' + esc(L('The people you were missing', 'Lidi, co ti chyběli')) + '</b>'
+        + MEM().map((m, i) => '<div class="t98who">' + av(m.id, 'lg', i ? 'ok' : 'idle') + '<span><b>' + esc(m.name) + '</b><small>' + esc(m.id === 'vedouci' ? L('Plans your week, tells you what is weak, hands work on.', 'Naplánuje týden, řekne, co je slabé, a předá práci dál.') : L('Writes copy, post ideas and content from what you did.', 'Píše texty, nápady na posty a obsah z toho, co jsi udělal.')) + '</small></span></div>').join('') + '</div>',
+      onSave: () => intro2() });
+  }
+  function intro2() {
+    openSheet({ title: L('Team', 'Tým'), cls: 'r7sheet t98sheet', right: L('Continue', 'Pokračovat'),
+      body: '<div class="p7s t98s"><b class="t98h">' + esc(L('How you use it', 'Jak ho použiješ')) + '</b><div class="t98list">' + WHY().map((x, i) => li(i + 1, x[0], x[1])).join('') + '</div>'
+        + '<b class="t98h2">' + esc(L('What they see', 'Co o tobě vidí')) + '</b><span class="p7note">' + esc(L('Your short profile and what you last accepted or returned from that member. Not your cards, not your notes, no amounts.', 'Tvůj krátký profil a co jsi tomu členovi naposledy přijal nebo vrátil. Ne tvoje karty, ne poznámky, žádné částky.')) + '</span></div>',
       onSave: () => has() ? profile(true) : invite() });
   }
   function invite() {
@@ -108,7 +102,9 @@
         if (!pick.size) return toast(esc(L('Pick at least one.', 'Vyber aspoň jednoho.')));
         S.teamOff = {}; MEM().forEach(m => { if (!pick.has(m.id)) S.teamOff[m.id] = true; else if (window.T83) T83.make(m.id); }); save();
         closeSheet(true);
-        if (first) { if (window.T83) T83.setOn(true); try { haptic(); } catch (e) {} toast(esc(L('Team is on', 'Tým je zapnutý'))); try { if (V.settingsOpen) closeSettings(true); V.deckFilter = 'team'; go('spaces'); render(); } catch (e) { try { render(); } catch (e2) {} } }
+        if (first) { if (window.T83) T83.setOn(true); try { haptic(); } catch (e) {} try { if (V.settingsOpen) closeSettings(true); V.deckFilter = 'team'; go('spaces'); render(); } catch (e) { try { render(); } catch (e2) {} }
+          /* the first task for real: the sheet opens filled in, one tap sends it */
+          setTimeout(() => { try { const m = MEM().find(x => pick.has(x.id)), c = m && S.cards.find(k => k.team === m.id); if (c && ACT.t97Task) { ACT.t97Task({ dataset: { w: c.id, x: m.ex[0] } }); toast(esc(L('Team is on. Send your first task.', 'Tým je zapnutý. Pošli první úkol.'))); } } catch (e) {} }, 900); }
         else { try { render(); } catch (e) {} toast(esc(L('Saved', 'Uloženo'))); }
       } });
   }
@@ -118,9 +114,9 @@
       : '<div class="t98use"><span>' + esc(L('Today', 'Dnes')) + '</span><b>' + esc(left == null ? L('Connecting…', 'Připojuji…') : left + ' ' + L('tasks left', plural(left, 'úkol zbývá', 'úkoly zbývají', 'úkolů zbývá'))) + '</b></div>';
     const row = (a, t, s, red) => '<button class="t98r" data-a="' + a + '"><span><b' + (red ? ' class="red"' : '') + '>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span><i>›</i></button>';
     openSheet({ title: L('Team', 'Tým'), cls: 'r7sheet t98sheet', right: L('Done', 'Hotovo'),
-      body: '<div class="p7s t98s">' + use + '<div class="t98grp">' + row('t98Members', L('Members', 'Členové'), MEM().filter(x => !offMap()[x.id]).map(x => x.name).join(', '))
+      body: '<div class="p7s t98s"><div class="t98meet sm">' + av('vedouci', 'lg') + av('marketing', 'lg') + '</div>' + use + '<span class="t98lb">' + esc(L('What it is for', 'K čemu to je')) + '</span><div class="t98list">' + WHY().map((x, i) => li(i + 1, x[0], x[1])).join('') + '</div><div class="t98grp">' + row('t98Members', L('Members', 'Členové'), MEM().filter(x => !offMap()[x.id]).map(x => x.name).join(', '))
         + row('t98Profile', L('Your profile', 'Tvůj profil'), prof().what || L('not filled in', 'nevyplněno')) + row('t98Forget', L('Clear team memory', 'Smazat deník týmu'), L('what the roles remember on the server', 'co si role pamatují na serveru')) + '</div>'
-        + '<div class="t98grp">' + row('t98Off', L('Turn off Team', 'Vypnout tým'), '', true) + (ST.key ? row('t98Leave', L('Leave and delete my team data', 'Odejít a smazat moje data týmu'), '', true) : '') + '</div>'
+        + '<div class="t98grp">' + row('t98Reset', L('Start over', 'Začít znovu'), L('removes every old role and its results', 'smaže všechny staré role i jejich výsledky'), true) + row('t98Off', L('Turn off Team', 'Vypnout tým'), L('on all your devices', 'na všech tvých zařízeních'), true) + (ST.key ? row('t98Leave', L('Leave and delete my team data', 'Odejít a smazat moje data týmu'), '', true) : '') + '</div>'
         + '<span class="p7note">' + esc(L('With a task we send your profile and what you accepted or returned from that role. Nothing else.', 'S úkolem se posílá tvůj profil a co jsi té roli naposledy přijal nebo vrátil. Nic jiného.')) + '</span></div>',
       onSave: () => closeSheet(true) });
   }
@@ -130,12 +126,23 @@
   ACT.t98Members = () => members(false);
   ACT.t98Profile = () => profile(false);
   ACT.t98Forget = async () => { try { await T83.api('/lab/team/forget', {}); toast(esc(L('Team memory cleared', 'Deník týmu smazán'))); } catch (e) { toast(esc(L('The server is not reachable.', 'Server nejde.'))); } };
-  ACT.t98Off = () => { if (window.T83) T83.setOn(false); closeSheet(true); toast(esc(L('Team is off. Your results stay in the cards.', 'Tým je vypnutý. Výsledky zůstaly v kartách.'))); try { render(); } catch (e) {} };
+  ACT.t98Reset = () => {
+    const old = S.cards.filter(c => c.team), n = old.length;
+    openSheet({ title: L('Start over', 'Začít znovu'), cls: 'r7sheet t98sheet', right: L('Delete and start', 'Smazat a začít'),
+      body: '<div class="p7s t98s"><b class="t98h">' + esc(L('Delete ' + n + ' team roles?', 'Smazat ' + n + ' ' + plural(n, 'roli týmu', 'role týmu', 'rolí týmu') + '?')) + '</b><span class="p7note">' + esc(L('Their results, decisions and team tasks go with them. Lead and Marketing are created fresh. This cannot be undone.', 'S nimi zmizí jejich výsledky, rozhodnutí a úkoly týmu. Vedoucí a Marketing se založí nanovo. Nejde to vrátit.')) + '</span></div>',
+      onSave: () => {
+        const ids = new Set(old.map(c => c.id));
+        S.cards = S.cards.filter(c => !ids.has(c.id)); S.items = S.items.filter(i => !ids.has(i.card) && i.src !== 'team'); S.moments = S.moments.filter(m => !ids.has(m.card));
+        S.teamOff = {}; save(); MEM().forEach(m => window.T83 && T83.make(m.id)); if (window.T83) T83.setOn(true);
+        try { T83.api('/lab/team/forget', {}).catch(() => {}); } catch (e) {}
+        closeSheet(true); toast(esc(L('Fresh team: Lead and Marketing', 'Nový tým: Vedoucí a Marketing'))); try { render(); } catch (e) {}
+      } });
+  };
+  ACT.t98Off = () => { if (window.T83) T83.setOn(false); closeSheet(true); toast(esc(L('Team is off on all devices. Results stay saved.', 'Tým je vypnutý na všech zařízeních.'))); try { render(); } catch (e) {} };
   ACT.t98Leave = async () => {
     try { await T83.api('/u/leave', {}); } catch (e) { return toast(esc(L('The server is not reachable.', 'Server nejde.'))); }
     ST = {}; keep(); if (window.T83) T83.setOn(false); closeSheet(true); toast(esc(L('Your team data is deleted from the server.', 'Tvoje data týmu jsou ze serveru smazaná.'))); try { render(); } catch (e) {}
   };
 
-  window.T98 = { img, av, owner, has, isOn, pack, verdict, examples, cloudRole, paint, state: () => ({ key: !!ST.key, plan: ST.plan || '' }) };
-  setInterval(paint, 600);
+  window.T98 = { img, av, duo, owner, has, isOn, pack, verdict, examples, cloudRole, state: () => ({ key: !!ST.key, plan: ST.plan || '' }) };
 })();
