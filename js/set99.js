@@ -70,7 +70,7 @@
     openSheet({ title: L('More', 'Další'), cls: 'r7sheet t98sheet', right: L('Done', 'Hotovo'),
       body: '<div class="p7s t98s"><div class="t98grp">' + row('s99Go', L('Account', 'Účet'), L('phone and computer, card invitation', 'telefon a počítač, pozvánka do karty'), ' data-k="acc"') + row('s99Go', L('Tools', 'Nástroje'), L('sources, automation', 'zdroje, automatizace'), ' data-k="tools"') + row('s99Go', L('Help', 'Pomoc'), L('language, backup, feedback', 'jazyk, záloha, feedback'), ' data-k="help"') + '</div>'
         + '<div class="t98grp">' + row('s99Prof', L('Profile for AI', 'Profil pro AI'), L('city, what you do, how you sound', 'město, co děláš, jak mluvíš')) + '</div>'
-        + '<div class="t98grp">' + row('s99Week', L('Sunday summary', 'Nedělní shrnutí'), S.weekly !== false ? L('on', 'zapnuto') : L('off', 'vypnuto')) + '</div></div>',
+        + '<div class="t98grp">' + row('s99Week', L('Sunday summary', 'Nedělní shrnutí'), S.weekly !== false ? L('on', 'zapnuto') : L('off', 'vypnuto')) + (window.U104 ? row('u104Story', L('Your week', 'Tvůj týden'), L('one picture to save or send', 'jeden obrázek k uložení nebo poslání')) + row('u104Intro', L('How Aurora works', 'Jak Aurora funguje'), L('five cards, one minute', 'pět kartiček, jedna minuta')) : '') + '</div></div>',
       onSave: () => closeSheet(true) });
   };
   ACT.s99Prof = el => { if (ACT.t98Profile) ACT.t98Profile(el); };
