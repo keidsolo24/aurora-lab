@@ -978,3 +978,78 @@ body.lightui .t92r.t99bad small { color: rgb(190 55 40); }
 .t99ba button.q { background: rgba(var(--wr, 255 255 255), .1); color: inherit; }
 body.lightui .t99ba button { background: rgb(27 34 40); color: rgb(255 255 255); }
 body.lightui .t99ba button.q { background: rgb(0 0 0 / .07); color: rgb(27 34 40); }
+
+/* ---------- v2100 · Astro, Vito, Momo: the animated mascot ---------- */
+.mx { position: relative; display: inline-block; width: 100%; aspect-ratio: 1; flex: 0 0 auto; --mc: #FFB067; vertical-align: middle; }
+.mx.m-work { --mc: #3FE6C5; } .mx.m-wait, .mx.m-ok { --mc: #FF6B5E; } .mx.m-bad { --mc: #9F8CFF; }
+.mxr { position: absolute; inset: 0; transform-origin: 50% 100%; animation: mxbreath 3.2s ease-in-out infinite; }
+.mxr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.mxr img.mxb { opacity: 0; animation: mxblink 4.6s steps(1) infinite; }
+.mxg { position: absolute; inset: 0; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; pointer-events: none;
+  background: radial-gradient(48% 44% at 50% 60%, color-mix(in srgb, var(--mc) 78%, transparent) 0%, color-mix(in srgb, var(--mc) 38%, transparent) 46%, transparent 80%); animation: mxpulse 2.6s ease-in-out infinite; }
+.mx-star .mxg { background: radial-gradient(48% 40% at 50% 46%, color-mix(in srgb, var(--mc) 78%, transparent) 0%, color-mix(in srgb, var(--mc) 38%, transparent) 46%, transparent 80%); }
+.mx.m-work .mxr { animation: mxrock 1.3s ease-in-out infinite; } .mx.m-work .mxg { animation-duration: 1.1s; }
+.mx.m-wait .mxr { animation: mxjump 2.2s cubic-bezier(.3, 0, .3, 1) infinite; }
+.mx.m-bad .mxr { animation-duration: 5.6s; } .mx.m-bad .mxg { animation-duration: 5.6s; }
+@keyframes mxbreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.987, 1.022); } }
+@keyframes mxrock { 0%, 100% { transform: rotate(-4.5deg); } 50% { transform: rotate(4.5deg); } }
+@keyframes mxjump { 0%, 30%, 100% { transform: translateY(0) scale(1, 1); } 6% { transform: scale(1.1, .88); } 16% { transform: translateY(-22%) scale(.95, 1.08); } 26% { transform: scale(1.1, .88); } }
+@keyframes mxpulse { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
+@keyframes mxblink { 0%, 96% { opacity: 0; } 97%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mxr, .mxg, .mxr img.mxb { animation: none !important; } }
+body.motion-off .mxr, body.motion-off .mxg, body.motion-off .mxr img.mxb { animation: none !important; }
+.t92av.t98av .mx { width: 118%; height: 118%; aspect-ratio: auto; }
+.t92av.t98av.xl .mx { width: 100%; height: 100%; }
+.t92av.t98av .mxr img { width: 100%; height: 100%; max-width: none; }
+.t92av.t98av.md { width: 40px; height: 40px; flex: 0 0 40px; }
+.t98duo .mx { width: 34px; height: 34px; }
+/* Astro inside the orb */
+.orbv:has(> .astro) { background: none !important; box-shadow: none !important; overflow: visible !important; animation: none !important; border: 0 !important; }
+.orbv:has(> .astro) > :not(.astro) { display: none !important; }
+.orbv:has(> .astro)::before, .orbv:has(> .astro)::after { content: none !important; }
+.orbv > .astro { position: absolute; inset: -3%; display: block; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .35)); }
+/* hand over from the orb's bubble */
+.m100t { margin: 8px 0 4px; display: flex; flex-direction: column; gap: 2px; }
+.m100l { font: 700 10.5px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin: 2px 4px 4px; }
+.m100r { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 4px 8px; border-radius: 16px; background: rgba(var(--wr, 255, 255, 255), .07); margin-bottom: 4px; }
+.m100r .mx { width: 40px; height: 40px; }
+.m100r .mx + .mx { margin-left: -16px; }
+.m100r > span:not(.mx) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.m100r b { font: 700 15px/1.2 Inter, sans-serif; } .m100r small { font: 500 12px/1.3 Inter, sans-serif; opacity: .62; } .m100r > i { font-style: normal; opacity: .45; }
+.m100q { margin-top: 2px; }
+.m100send { display: flex; flex-direction: column; gap: 5px; border-radius: 16px; padding: 11px 12px; background: rgb(94 200 216 / .13); font: 500 13px/1.35 Inter, sans-serif; }
+.m100send .no { color: rgb(255 154 140); } body.lightui .m100send .no { color: rgb(190 55 40); }
+/* in the card */
+.m100c { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.m100w { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 20px; background: rgb(125 98 230 / .22); box-shadow: inset 0 0 0 1px rgb(160 140 255 / .4); }
+.m100w.bad { background: rgb(255 107 94 / .14); box-shadow: inset 0 0 0 1px rgb(255 107 94 / .4); align-items: flex-start; }
+.m100w > span:not(.t92av) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.m100w b { font: 700 15px/1.2 Inter, sans-serif; } .m100w small { font: 500 12.5px/1.3 Inter, sans-serif; opacity: .7; }
+.m100res { border-radius: 22px; padding: 13px; background: rgb(35 44 74); color: rgb(241 236 226); }
+body.lightui .m100res { background: rgb(226 230 246); color: rgb(27 34 40); }
+.m100k { display: flex; align-items: center; gap: 8px; font: 700 10.5px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.m100ti { display: block; font: 750 18px/1.2 Inter, sans-serif; margin: 8px 0 4px; }
+.m100b { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+.m100s { margin: 0; font: 500 13.5px/1.4 Inter, sans-serif; opacity: .85; }
+.m100p { border-radius: 14px; padding: 9px 11px; background: rgb(0 0 0 / .2); }
+body.lightui .m100p { background: rgb(255 255 255 / .6); }
+.m100p h4 { margin: 0 0 3px; font: 700 11px/1.2 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; opacity: .65; }
+.m100p ul, .m100done ul { margin: 0; padding-left: 17px; font: 500 13.5px/1.4 Inter, sans-serif; }
+.m100n { border-radius: 14px; padding: 9px 11px; background: rgb(244 236 220 / .14); font: 650 13.5px/1.35 Inter, sans-serif; }
+body.lightui .m100n { background: rgb(27 34 40 / .08); }
+.m100n small { display: block; font: 700 10px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .6; margin-bottom: 4px; }
+.m100done { border-radius: 18px; padding: 10px 12px; background: rgba(var(--wr, 255, 255, 255), .06); }
+.m100done > small { font: 700 10.5px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+.m100done summary { cursor: pointer; padding: 8px 0; font: 600 14px/1.3 Inter, sans-serif; }
+.t92hin .m100b { margin: 8px 0; }
+/* onboarding */
+.m100o { align-items: stretch; }
+.m100v { width: 100%; aspect-ratio: 4 / 5; max-height: 46vh; border-radius: 24px; overflow: hidden; background: rgb(20 24 30); align-self: center; }
+.m100v video, .m100v img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.m100ot { margin: 0; text-align: center; font: 500 15px/1.4 Inter, sans-serif; opacity: .8; min-height: 42px; }
+.m100dots { display: flex; justify-content: center; gap: 4px; }
+.m100dots button { all: unset; cursor: pointer; width: 24px; height: 24px; display: grid; place-items: center; }
+.m100dots button::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgba(var(--wr, 255, 255, 255), .25); transition: width .2s ease; }
+.m100dots button.on::after { width: 20px; border-radius: 4px; background: rgb(244 236 220); }
+body.lightui .m100dots button.on::after { background: rgb(27 34 40); }
+.m100r:focus-visible, .m100dots button:focus-visible { outline: 2px solid rgb(160 140 255); outline-offset: 2px; }

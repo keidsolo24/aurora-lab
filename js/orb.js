@@ -202,6 +202,7 @@
       + (cfg.pin && q && q.left != null ? '<p class="obq">' + esc(L('AI left today: ' + q.left + ' of ' + q.limit, 'AI dnes zbývá ' + q.left + ' z ' + q.limit)) + '</p>' : '')
       + '</div>';
     document.body.appendChild(el); BUB = el;
+    try { if (window.M100) M100.bubble(el, o.t, () => closeBubble()); } catch (e) {}   /* v2100: hand the card to Vito or Momo */
     const box = el.querySelector('.obb'), bh = box.offsetHeight;
     let left = Math.max(16, Math.min(innerWidth - w - 16, o.x - w / 2)), top = o.y - bh - 28;
     if (top < 16 + (desk() ? 0 : 40)) top = Math.min(innerHeight - bh - 16, o.y + 28);

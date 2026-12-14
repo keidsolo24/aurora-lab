@@ -10,9 +10,9 @@
   const L = (en, cz) => lang() === 'cs' ? cz : en;
   const KEY = 'team83';
   const ROLES = [
-    { r: 'vedouci', n: 'Vedoucí', of: 'od Vedoucího', type: 'project', color: '#6f5bd0', quick: ['Jak na tom jsme', 'Co je tento týden nejdůležitější'] },
+    { r: 'vedouci', n: 'Vito', of: 'od Vita', type: 'project', color: '#6f5bd0', quick: ['Jak na tom jsme', 'Co je tento týden nejdůležitější'] },
     { r: 'finance', n: 'Finance', of: 'od Finance', type: 'month', color: '#2fa463', quick: ['Měsíční přehled', 'Propočet ceny', 'Kontrola nákladů na AI'] },
-    { r: 'marketing', n: 'Marketing', of: 'od Marketingu', type: 'project', color: '#5b7ff0', quick: ['Plán postů na týden', 'Texty na App Store'] },
+    { r: 'marketing', n: 'Momo', of: 'od Moma', type: 'project', color: '#5b7ff0', quick: ['Plán postů na týden', 'Texty na App Store'] },
     { r: 'podpora', n: 'Podpora', of: 'od Podpory', type: 'habit', color: '#d4537e', quick: ['Projdi zpětnou vazbu'] },
     { r: 'release', n: 'Release', of: 'od Release', type: 'project', color: '#c96442', quick: ['Co chybí do vydání'] },
     { r: 'pravo', n: 'Právo', of: 'od Práva', type: 'month', color: '#4f6475', quick: ['Co hlídat před App Store'] },
@@ -52,7 +52,7 @@
       const tm = card.tm = card.tm || { res: [], dec: [] };
       if (x.kind === 'result') {
         if (tm.res.some(r => r.id === x.id)) return;
-        tm.res.unshift({ id: x.id, title: clip(x.title, 60), lines: (x.lines || []).slice(0, 6).map(l => clip(l, 140)), vault: clip(x.vault, 120), ts: x.ts || Date.now() }); tm.res = tm.res.slice(0, 8);
+        tm.res.unshift({ id: x.id, title: clip(x.title, 60), lines: (x.lines || []).slice(0, 6).map(l => clip(l, 140)), vault: clip(x.vault, 120), ts: x.ts || Date.now(), sum: clip(x.sum, 200), next: clip(x.next, 160), from: clip(x.from, 40), parts: (Array.isArray(x.parts) ? x.parts : []).slice(0, 3).map(p => ({ h: clip(p && p.h, 40), l: ((p && p.l) || []).slice(0, 5).map(l => clip(l, 160)) })) }); tm.res = tm.res.slice(0, 8);
         res++; toastRoles.add(x.role);
       } else if (x.kind === 'decision') {
         if (tm.dec.some(d => d.id === x.id)) return;
@@ -123,6 +123,8 @@
   }
   function paint(force) {
     try {
+      /* v2100: the two members have names; cards made before that are renamed once */
+      try { let ch = 0; S.cards.forEach(c => { if (c.team === 'vedouci' && (c.name === 'Vedoucí' || c.name === 'Lead')) { c.name = 'Vito'; ch++; } if (c.team === 'marketing' && c.name === 'Marketing') { c.name = 'Momo'; ch++; } }); if (ch) save(); } catch (e) {}
       { const s = synced(); if (s !== null && s !== ON) { ON = s; try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} if (ON) { last = 0; poll(true); } try { render(); } catch (e) {} } }
       /* settings block */
       const st = document.getElementById('s-settings');
@@ -190,7 +192,7 @@
   };
 
   window.T83 = { poll, apply, call: (b, m) => call(b, m), roles: ROLES, calls: () => CALLS.slice(), left: () => LEFT, seen: () => SEEN, panel: c => panel(c), stationLine, state: () => ({ on: ON, calls: CALLS.length, err }), cloud: () => CLOUD, api: (p, b) => req(p, b), has: () => { const c = conn(); return !!(c.url && c.key); }, setOn: v => { ON = !!v; keep(); paint(true); if (ON) { last = 0; poll(true); } },
-    make: r => { const R = RB(r); if (!R || roleCard(R.r)) return roleCard(r); const c = { id: uid(), name: R.r === 'vedouci' && lang() !== 'cs' ? 'Lead' : R.n, type: R.type, color: R.color, deadline: null, note: L('Team role. Give it a task from Team.', 'Role týmu. Úkol jí zadáš v Týmu.'), created: T(), ms: [], team: R.r, tm: { res: [], dec: [] } }; if (R.type === 'habit') c.goal = 5; S.cards.push(c); save(); return c; }, reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
+    make: r => { const R = RB(r); if (!R || roleCard(R.r)) return roleCard(r); const c = { id: uid(), name: R.n, type: R.type, color: R.color, deadline: null, note: L('Team role. Give it a task from Team.', 'Role týmu. Úkol jí zadáš v Týmu.'), created: T(), ms: [], team: R.r, tm: { res: [], dec: [] } }; if (R.type === 'habit') c.goal = 5; S.cards.push(c); save(); return c; }, reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || typeof ACT === 'undefined' || !window.C82) return setTimeout(start, 250);
     load(); paint(true); let t = 0;

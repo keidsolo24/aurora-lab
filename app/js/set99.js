@@ -18,7 +18,7 @@
   const desk = () => document.body.classList.contains('desk') || !!document.querySelector('#s-settings .a3smenu');
   const claude = () => { try { const s = window.C82 ? C82.state() : null; return !!(s && s.on && s.url && s.key); } catch (e) { return false; } };
   const teamOn = () => !!(window.T98 && T98.isOn());
-  const teamSub = () => { try { const c = T83.cloud(), m = c && c.month, n = m && m.left != null ? m.left : T83.left(); return n == null ? L('Lead and Marketing', 'Vedoucí a Marketing') : n + ' ' + L(n === 1 ? 'task left' : 'tasks left', plural(n, 'úkol zbývá', 'úkoly zbývají', 'úkolů zbývá')); } catch (e) { return ''; } };
+  const teamSub = () => { try { const c = T83.cloud(), m = c && c.month, n = m && m.left != null ? m.left : T83.left(); return n == null ? 'Vito · Momo' : n + ' ' + L(n === 1 ? 'task left' : 'tasks left', plural(n, 'úkol zbývá', 'úkoly zbývají', 'úkolů zbývá')); } catch (e) { return ''; } };
 
   const onRow = (ic, t, s, act) => '<button class="s99r" data-a="' + act + '"><span class="s99ic">' + ic + '</span><span class="s99t"><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><span class="s99p q">' + esc(L('Manage', 'Spravovat')) + '</span></button>';
   const card = (ic, t, s, btn, act) => '<button class="s99c" data-a="' + act + '"><span class="s99ci">' + ic + '</span><b>' + esc(t) + '</b><small>' + esc(s) + '</small><span class="s99p">' + esc(btn) + '</span></button>';
