@@ -55,7 +55,7 @@
         const text = (document.getElementById('m100x').value || '').trim(); if (!text) return toast(esc(L('Write what to do.', 'Napiš, co má udělat.')));
         const pk = { card: { name: c.name, type: c.type, open: steps(c, false).slice(0, 12), done: steps(c, true).slice(-8), item: it ? String(it.t).slice(0, 160) : '' } };
         if (isPlan(role, text)) pk.cards = S.cards.filter(k => !k.team && !k.sh && !k.serOld && !k.archived && k.id !== c.id).slice(0, 11).map(k => ({ name: k.name, open: steps(k, false).slice(0, 6) }));
-        closeSheet(true); T83.call({ role, text, from: c.id, pack: pk }, L('Handed to ', 'Předáno ') + DAT()[role]); setTimeout(paint, 600);
+        closeSheet(true); T83.call({ role, text, from: c.id, fi: it ? it.id : '', pack: pk }, L('Handed to ', 'Předáno ') + DAT()[role]); setTimeout(paint, 600);
       } });
   }
   const isPlan = (role, t) => role === 'vedouci' && /t[ýy]den|week|pl[áa]n/i.test(t || '');

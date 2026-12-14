@@ -51,12 +51,12 @@
   const myTs = () => { try { return +localStorage.getItem(TSK) || 0; } catch (e) { return 0; } };
   const setTs = t => { try { localStorage.setItem(TSK, String(t || 0)); } catch (e) {} };
   /* the switch, the profile and the chosen members live on the server with the key: the newest write wins on every device */
-  async function pushState() { const c = conn(); if (!(c.url && c.key) || typeof S === 'undefined' || !S) return; try { const j = await req('/lab/team/state', { on: ON, off: S.teamOff || {}, profile: S.teamProfile || {} }); if (j && j.state) setTs(j.state.ts); } catch (e) {} }
+  async function pushState() { const c = conn(); if (!(c.url && c.key) || typeof S === 'undefined' || !S) return; try { const j = await req('/lab/team/state', { on: ON, off: S.teamOff || {}, profile: S.teamProfile || {}, notes: S.teamNotes || [] }); if (j && j.state) setTs(j.state.ts); } catch (e) {} }
   function takeState(st) {
     if (st === undefined) return;   /* an older server knows no state */
     if (!st) { if (ON && !myTs()) pushState(); return; }
     if (!(st.ts > myTs())) return; setTs(st.ts);
-    const p = st.profile || {}; if (p.what) S.teamProfile = { what: p.what, who: p.who || '', tone: p.tone || [], avoid: p.avoid || '' };
+    const p = st.profile || {}; S.teamProfile = { what: p.what || '', who: p.who || '', tone: p.tone || [], avoid: p.avoid || '', city: p.city || '', focus: p.focus || '', load: p.load || '', when: p.when || [] }; if (Array.isArray(st.notes)) S.teamNotes = st.notes.slice(0, 8);
     S.teamOff = st.off || {}; if (st.on) (st.off && st.off.vedouci ? [] : ['vedouci']).concat(st.off && st.off.marketing ? [] : ['marketing']).forEach(r => { if (!roleCard(r) && window.T83) T83.make(r); });
     const was = ON; ON = !!st.on; S.teamOn = ON; try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} save(); if (was !== ON) { try { render(); } catch (e) {} }
   }
@@ -69,7 +69,7 @@
         const old = tm.res.find(r => r.id === x.id);   /* v2101: the server keeps results for every device, and tells what the other device did with them */
         if (old) { if (x.acc && !old.acc) { old.acc = x.acc; old.why = clip(x.why, 300); old.accAt = x.accAt || Date.now(); upd++; } return; }
         if (seen.has(x.id)) return; seen.add(x.id);
-        tm.res.unshift({ id: x.id, title: clip(x.title, 60), lines: (x.lines || []).slice(0, 6).map(l => clip(l, 140)), vault: clip(x.vault, 120), ts: x.ts || Date.now(), acc: x.acc === 'ok' || x.acc === 'ret' ? x.acc : undefined, why: x.acc ? clip(x.why, 300) : undefined, sum: clip(x.sum, 200), next: clip(x.next, 160), from: clip(x.from, 40), parts: (Array.isArray(x.parts) ? x.parts : []).slice(0, 3).map(p => ({ h: clip(p && p.h, 40), l: ((p && p.l) || []).slice(0, 5).map(l => clip(l, 160)) })) }); tm.res = tm.res.slice(0, 8);
+        tm.res.unshift({ id: x.id, title: clip(x.title, 60), lines: (x.lines || []).slice(0, 6).map(l => clip(l, 140)), vault: clip(x.vault, 120), ts: x.ts || Date.now(), acc: x.acc === 'ok' || x.acc === 'ret' ? x.acc : undefined, why: x.acc ? clip(x.why, 300) : undefined, sum: clip(x.sum, 200), next: clip(x.next, 160), from: clip(x.from, 40), fi: clip(x.fi, 40), parts: (Array.isArray(x.parts) ? x.parts : []).slice(0, 3).map(p => ({ h: clip(p && p.h, 40), l: ((p && p.l) || []).slice(0, 5).map(l => clip(l, 160)) })) }); tm.res = tm.res.slice(0, 8);
         if (x.acc) { upd++; return; } res++; toastRoles.add(x.role);
       } else if (x.kind === 'decision') {
         const od = tm.dec.find(d => d.id === x.id); if (od) { if (x.ans && !od.ans) { od.ans = clip(x.ans, 60); upd++; } return; }

@@ -69,9 +69,11 @@
     if (k !== 'more') { closeSheet(true); return openSec(k); }
     openSheet({ title: L('More', 'Další'), cls: 'r7sheet t98sheet', right: L('Done', 'Hotovo'),
       body: '<div class="p7s t98s"><div class="t98grp">' + row('s99Go', L('Account', 'Účet'), L('phone and computer, card invitation', 'telefon a počítač, pozvánka do karty'), ' data-k="acc"') + row('s99Go', L('Tools', 'Nástroje'), L('sources, automation', 'zdroje, automatizace'), ' data-k="tools"') + row('s99Go', L('Help', 'Pomoc'), L('language, backup, feedback', 'jazyk, záloha, feedback'), ' data-k="help"') + '</div>'
+        + '<div class="t98grp">' + row('s99Prof', L('Profile for AI', 'Profil pro AI'), L('city, what you do, how you sound', 'město, co děláš, jak mluvíš')) + '</div>'
         + '<div class="t98grp">' + row('s99Week', L('Sunday summary', 'Nedělní shrnutí'), S.weekly !== false ? L('on', 'zapnuto') : L('off', 'vypnuto')) + '</div></div>',
       onSave: () => closeSheet(true) });
   };
+  ACT.s99Prof = el => { if (ACT.t98Profile) ACT.t98Profile(el); };
   ACT.s99Week = el => { closeSheet(true); if (ACT.toggleWeekly) ACT.toggleWeekly(el); };
   ACT.s99Desk = () => { V.s99desk = true; const p = document.querySelector('#s-settings .a3spanel'); if (p) delete p.dataset.s99; paint(); };
   let taps = 0, tapT = 0;
