@@ -39,7 +39,7 @@
       accepted: res.filter(r => r.acc === 'ok').slice(0, 3).map(r => r.title + ': ' + (r.lines || []).slice(0, 2).join(' / ')),
       returned: res.filter(r => r.acc === 'ret').slice(0, 3).map(r => r.title + (r.why ? ' — ' + r.why : '')) }, extra || {});
   }
-  const verdict = (role, ok, title, why) => { try { if (window.T83 && T83.has() && cloudRole(role)) T83.api('/lab/team/verdict', { role, ok: !!ok, title: title || '', why: why || '' }).catch(() => {}); } catch (e) {} };
+  const verdict = (role, ok, title, why, id) => { try { if (window.T83 && T83.has()) T83.api('/lab/team/verdict', { role, ok: !!ok, title: title || '', why: why || '', id: id || '' }).catch(() => {}); } catch (e) {} };
   const examples = () => { const out = []; MEM().forEach(m => out.push({ role: m.id, text: m.ex[0] })); MEM().forEach(m => out.push({ role: m.id, text: m.ex[1] })); return out; };
 
   /* ---------- sheets: meet the team → invite (only without a key) → profile → members ---------- */
@@ -88,7 +88,7 @@
       onSave: () => {
         const g = id => (document.getElementById(id).value || '').trim().slice(0, 120), what = g('t98a');
         if (!what) return toast(esc(L('Write at least what you do.', 'Napiš aspoň, co děláš.')));
-        S.teamProfile = { what, who: g('t98b'), tone: [...tone], avoid: g('t98d') }; save();
+        S.teamProfile = { what, who: g('t98b'), tone: [...tone], avoid: g('t98d') }; save(); try { T83.pushState(); } catch (e) {}
         if (first) members(true); else { closeSheet(true); toast(esc(L('Profile saved', 'Profil uložen'))); }
       } });
   }
@@ -106,7 +106,7 @@
         if (first) { if (window.T83) T83.setOn(true); try { haptic(); } catch (e) {} try { if (V.settingsOpen) closeSettings(true); V.deckFilter = 'team'; go('spaces'); render(); } catch (e) { try { render(); } catch (e2) {} }
           /* the first task for real: the sheet opens filled in, one tap sends it */
           setTimeout(() => { try { const m = MEM().find(x => pick.has(x.id)), c = m && S.cards.find(k => k.team === m.id); if (c && ACT.t97Task) { ACT.t97Task({ dataset: { w: c.id, x: m.ex[0] } }); toast(esc(L('Team is on. Send your first task.', 'Tým je zapnutý. Pošli první úkol.'))); } } catch (e) {} }, 900); }
-        else { try { render(); } catch (e) {} toast(esc(L('Saved', 'Uloženo'))); }
+        else { try { T83.pushState(); } catch (e) {} try { render(); } catch (e) {} toast(esc(L('Saved', 'Uloženo'))); }
       } });
   }
   function manage() {
@@ -136,7 +136,7 @@
         const ids = new Set(old.map(c => c.id));
         S.cards = S.cards.filter(c => !ids.has(c.id)); S.items = S.items.filter(i => !ids.has(i.card) && i.src !== 'team'); S.moments = S.moments.filter(m => !ids.has(m.card));
         S.teamOff = {}; save(); MEM().forEach(m => window.T83 && T83.make(m.id)); if (window.T83) T83.setOn(true);
-        try { T83.api('/lab/team/forget', {}).catch(() => {}); } catch (e) {}
+        try { T83.api('/lab/team/forget', { all: true }).catch(() => {}); T83.pushState(); } catch (e) {}
         closeSheet(true); toast(esc(L('Fresh team: Vito and Momo', 'Nový tým: Vito a Momo'))); try { render(); } catch (e) {}
       } });
   };

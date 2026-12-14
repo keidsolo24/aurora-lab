@@ -185,13 +185,13 @@
   ACT.t92Open = el => { V.t92open = V.t92open === el.dataset.id ? null : el.dataset.id; run(true); };
   ACT.t99Hide = el => { const h = hidden(); h.push(el.dataset.id); try { localStorage.setItem(HID, JSON.stringify(h.slice(-60))); } catch (e) {} run(true); };
   ACT.t99Retry = el => { const x = (window.T83 ? T83.calls() : []).find(k => k.id === el.dataset.id); if (!x) return; ACT.t99Hide(el); T83.call({ role: x.role, text: x.text }, L('Sent again', 'Posláno znovu')); };
-  ACT.t92Acc = el => { const { c, r } = find(el); if (!r) return; r.acc = 'ok'; r.accAt = Date.now(); save(); if (window.T98 && c) T98.verdict(c.team, true, r.title); try { haptic(); } catch (e) {} toast(esc(L('Accepted', 'Přijato'))); run(true); };
+  ACT.t92Acc = el => { const { c, r } = find(el); if (!r) return; r.acc = 'ok'; r.accAt = Date.now(); save(); if (window.T98 && c) T98.verdict(c.team, true, r.title, '', r.id); try { haptic(); } catch (e) {} toast(esc(L('Accepted', 'Přijato'))); run(true); };
   ACT.t92Ret = el => {
     const { c, r } = find(el); if (!r) return;
     openSheet({ title: L('Return to ', 'Vrátit: ') + c.name, cls: 'r7sheet', right: L('Return', 'Vrátit'),
       body: '<div class="p7s"><div class="p7ans q"><b>' + esc(r.title) + '</b></div><textarea id="t92b" class="p8ta" rows="3" maxlength="300" placeholder="' + esc(L('One sentence: why?', 'Jednou větou proč')) + '"></textarea><span class="p7note">' + esc(L('It goes back to ' + c.name + ' and counts as returned.', 'Jde to zpět: ' + c.name + '. Počítá se jako vrácené.')) + '</span></div>',
       onSave: () => { const v = (document.getElementById('t92b').value || '').trim(); if (!v) return toast(esc(L('Write why.', 'Napiš proč.'))); closeSheet(true); r.acc = 'ret'; r.why = v.slice(0, 300); r.accAt = Date.now(); save(); run(true);
-        const inCloud = window.T98 && T98.cloudRole(c.team); if (window.T98) T98.verdict(c.team, false, r.title, r.why);
+        const inCloud = window.T98 && T98.cloudRole(c.team); if (window.T98) T98.verdict(c.team, false, r.title, r.why, r.id);
         if (window.T83 && T83.call) T83.call({ role: c.team, text: inCloud ? 'Vráceno „' + r.title + '“. Proč: ' + v + ' Udělej to znovu a lépe.' : 'Matej vrací „' + r.title + '“: ' + v + ' Oprav to a zapiš do Co Matej opravil.' }, L('Returned', 'Vráceno')); else toast(esc(L('Returned', 'Vráceno'))); } });
   };
   ACT.t92Mem = () => {

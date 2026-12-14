@@ -25,7 +25,7 @@
   /* v2099: on/off lives in the person's data, so it is the same on every device; the local copy is only the start value */
   const synced = () => typeof S !== 'undefined' && S && typeof S.teamOn === 'boolean' ? S.teamOn : null;
   function load() { try { ON = !!(JSON.parse(localStorage.getItem(KEY) || '{}').on); } catch (e) {} const s = synced(); if (s !== null) ON = s; }
-  function keep() { try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} try { if (typeof S !== 'undefined' && S && S.teamOn !== ON) { S.teamOn = ON; save(); } } catch (e) {} }
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} try { if (typeof S !== 'undefined' && S && S.teamOn !== ON) { S.teamOn = ON; save(); } } catch (e) {} try { pushState(); } catch (e) {} }
   function conn() {
     let o = { url: '', key: '' };
     try { const c = JSON.parse(localStorage.getItem('claude82') || '{}'); o = { url: String(c.url || '').trim().replace(/\/+$/, '').replace(/\/mcp\/.*$/, ''), key: c.key || '' }; } catch (e) {}
@@ -45,26 +45,45 @@
   const ago = ts => { const m = Math.max(0, Math.round((Date.now() - ts) / 60000)); return m < 1 ? L('now', 'teď') : m < 60 ? m + ' min' : Math.round(m / 60) + ' h'; };
 
   /* items from the team → into Aurora */
+  const SEENK = 'team101seen', TSK = 'team101ts';
+  const seenSet = () => { try { return new Set(JSON.parse(localStorage.getItem(SEENK) || '[]')); } catch (e) { return new Set(); } };
+  const keepSeen = s => { try { localStorage.setItem(SEENK, JSON.stringify([...s].slice(-400))); } catch (e) {} };
+  const myTs = () => { try { return +localStorage.getItem(TSK) || 0; } catch (e) { return 0; } };
+  const setTs = t => { try { localStorage.setItem(TSK, String(t || 0)); } catch (e) {} };
+  /* the switch, the profile and the chosen members live on the server with the key: the newest write wins on every device */
+  async function pushState() { const c = conn(); if (!(c.url && c.key) || typeof S === 'undefined' || !S) return; try { const j = await req('/lab/team/state', { on: ON, off: S.teamOff || {}, profile: S.teamProfile || {} }); if (j && j.state) setTs(j.state.ts); } catch (e) {} }
+  function takeState(st) {
+    if (st === undefined) return;   /* an older server knows no state */
+    if (!st) { if (ON && !myTs()) pushState(); return; }
+    if (!(st.ts > myTs())) return; setTs(st.ts);
+    const p = st.profile || {}; if (p.what) S.teamProfile = { what: p.what, who: p.who || '', tone: p.tone || [], avoid: p.avoid || '' };
+    S.teamOff = st.off || {}; if (st.on) (st.off && st.off.vedouci ? [] : ['vedouci']).concat(st.off && st.off.marketing ? [] : ['marketing']).forEach(r => { if (!roleCard(r) && window.T83) T83.make(r); });
+    const was = ON; ON = !!st.on; S.teamOn = ON; try { localStorage.setItem(KEY, JSON.stringify({ on: ON })); } catch (e) {} save(); if (was !== ON) { try { render(); } catch (e) {} }
+  }
   function apply(items) {
-    let res = 0, dec = 0, task = 0; const toastRoles = new Set();
+    let res = 0, dec = 0, task = 0, upd = 0; const toastRoles = new Set(), seen = seenSet();
     items.forEach(x => {
       const card = roleCard(x.role) || roleCard('vedouci'); if (!card) return;
       const tm = card.tm = card.tm || { res: [], dec: [] };
       if (x.kind === 'result') {
-        if (tm.res.some(r => r.id === x.id)) return;
-        tm.res.unshift({ id: x.id, title: clip(x.title, 60), lines: (x.lines || []).slice(0, 6).map(l => clip(l, 140)), vault: clip(x.vault, 120), ts: x.ts || Date.now(), sum: clip(x.sum, 200), next: clip(x.next, 160), from: clip(x.from, 40), parts: (Array.isArray(x.parts) ? x.parts : []).slice(0, 3).map(p => ({ h: clip(p && p.h, 40), l: ((p && p.l) || []).slice(0, 5).map(l => clip(l, 160)) })) }); tm.res = tm.res.slice(0, 8);
-        res++; toastRoles.add(x.role);
+        const old = tm.res.find(r => r.id === x.id);   /* v2101: the server keeps results for every device, and tells what the other device did with them */
+        if (old) { if (x.acc && !old.acc) { old.acc = x.acc; old.why = clip(x.why, 300); old.accAt = x.accAt || Date.now(); upd++; } return; }
+        if (seen.has(x.id)) return; seen.add(x.id);
+        tm.res.unshift({ id: x.id, title: clip(x.title, 60), lines: (x.lines || []).slice(0, 6).map(l => clip(l, 140)), vault: clip(x.vault, 120), ts: x.ts || Date.now(), acc: x.acc === 'ok' || x.acc === 'ret' ? x.acc : undefined, why: x.acc ? clip(x.why, 300) : undefined, sum: clip(x.sum, 200), next: clip(x.next, 160), from: clip(x.from, 40), parts: (Array.isArray(x.parts) ? x.parts : []).slice(0, 3).map(p => ({ h: clip(p && p.h, 40), l: ((p && p.l) || []).slice(0, 5).map(l => clip(l, 160)) })) }); tm.res = tm.res.slice(0, 8);
+        if (x.acc) { upd++; return; } res++; toastRoles.add(x.role);
       } else if (x.kind === 'decision') {
-        if (tm.dec.some(d => d.id === x.id)) return;
-        tm.dec.unshift({ id: x.id, q: clip(x.q, 120), opts: (x.opts || []).slice(0, 3).map(o => clip(o, 60)), ts: x.ts || Date.now(), ans: null }); tm.dec = tm.dec.slice(0, 8);
-        dec++; toastRoles.add(x.role);
+        const od = tm.dec.find(d => d.id === x.id); if (od) { if (x.ans && !od.ans) { od.ans = clip(x.ans, 60); upd++; } return; }
+        if (seen.has(x.id)) return; seen.add(x.id);
+        tm.dec.unshift({ id: x.id, q: clip(x.q, 120), opts: (x.opts || []).slice(0, 3).map(o => clip(o, 60)), ts: x.ts || Date.now(), ans: x.ans ? clip(x.ans, 60) : null }); tm.dec = tm.dec.slice(0, 8);
+        if (x.ans) { upd++; return; } dec++; toastRoles.add(x.role);
       } else if (x.kind === 'task') {
-        if (S.items.some(i => i.tid === x.id)) return;
+        if (S.items.some(i => i.tid === x.id) || seen.has(x.id)) return; seen.add(x.id);
         S.items.push({ id: uid(), tid: x.id, t: clip(x.t, 120), card: card.id, date: okDate(x.date) || T(), time: '', created: T(), src: 'team', role: x.role });
         task++; toastRoles.add(x.role);
       }
     });
-    if (!res && !dec && !task) return;
+    keepSeen(seen);
+    if (!res && !dec && !task) { if (upd) { save(); rer(); } return; }
     save(); rer(); try { haptic(); } catch (e) {}
     const who = [...toastRoles].map(r => (RB(r) || {}).n || r).join(', ');
     const what = [res ? L('result', 'výsledek') : '', dec ? L(dec + ' to decide', dec === 1 ? '1 rozhodnutí' : dec + ' rozhodnutí') : '', task ? L(task + ' task', task === 1 ? '1 úkol' : task + ' úkoly') : ''].filter(Boolean).join(', ');
@@ -72,16 +91,17 @@
   }
 
   async function poll(force) {
-    if (!ready() || busy || (document.hidden && !force) || typeof S === 'undefined' || !S || !S.cards) return;
+    const cn = conn(); if (!(cn.url && cn.key) || busy || (document.hidden && !force) || typeof S === 'undefined' || !S || !S.cards) return;
     const running = CALLS.some(c => c.state === 'running' || c.state === 'queued');
-    if (!force && Date.now() - last < (running ? 10000 : 30000)) return;
+    if (!force && Date.now() - last < (!ON ? 60000 : running ? 10000 : 30000)) return;
     busy = true; last = Date.now();
     try {
       const j = await req('/lab/team');
       CALLS = Array.isArray(j.calls) ? j.calls : []; LEFT = j.left; SEEN = j.station || 0;
       CLOUD = { known: true, on: !!j.cloud, roles: Array.isArray(j.cloudRoles) ? j.cloudRoles : [], plan: j.plan || '', month: j.month || null };
+      takeState(j.state === undefined ? undefined : j.state);
       const items = Array.isArray(j.items) ? j.items : [];
-      if (items.length) { apply(items); await req('/lab/team/ack', { ids: items.map(x => x.id) }); }
+      if (ON && items.length) apply(items);
       err = '';
     } catch (e) { err = e.message === 'key' ? 'key' : 'net'; }
     busy = false; paint(true);
@@ -191,7 +211,7 @@
       onSave: () => { const v = (document.getElementById('t83b').value || '').trim(); if (!v) return toast(esc(L('Write what is wrong.', 'Napiš, co nesedí.'))); closeSheet(true); call({ role: card.team, text: 'Matej vrací „' + r.title + '“: ' + v + ' Oprav to a zapiš do Co Matej opravil.' }, L('Sent back', 'Vráceno')); } });
   };
 
-  window.T83 = { poll, apply, call: (b, m) => call(b, m), roles: ROLES, calls: () => CALLS.slice(), left: () => LEFT, seen: () => SEEN, panel: c => panel(c), stationLine, state: () => ({ on: ON, calls: CALLS.length, err }), cloud: () => CLOUD, api: (p, b) => req(p, b), has: () => { const c = conn(); return !!(c.url && c.key); }, setOn: v => { ON = !!v; keep(); paint(true); if (ON) { last = 0; poll(true); } },
+  window.T83 = { poll, apply, call: (b, m) => call(b, m), roles: ROLES, calls: () => CALLS.slice(), left: () => LEFT, seen: () => SEEN, panel: c => panel(c), stationLine, state: () => ({ on: ON, calls: CALLS.length, err }), cloud: () => CLOUD, pushState: () => pushState(), api: (p, b) => req(p, b), has: () => { const c = conn(); return !!(c.url && c.key); }, setOn: v => { ON = !!v; keep(); paint(true); if (ON) { last = 0; poll(true); } },
     make: r => { const R = RB(r); if (!R || roleCard(R.r)) return roleCard(r); const c = { id: uid(), name: R.n, type: R.type, color: R.color, deadline: null, note: L('Team role. Give it a task from Team.', 'Role týmu. Úkol jí zadáš v Týmu.'), created: T(), ms: [], team: R.r, tm: { res: [], dec: [] } }; if (R.type === 'habit') c.goal = 5; S.cards.push(c); save(); return c; }, reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || typeof ACT === 'undefined' || !window.C82) return setTimeout(start, 250);
