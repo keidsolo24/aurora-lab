@@ -1,14 +1,15 @@
-/* Aurora Lab · v2100 · Astro, Vito and Momo.
+/* Aurora Lab · v2100 (figures v2105) · Astro, Vito and Momo.
    One animated mascot (frame + inner light), Astro inside the orb, handing a card over from the orb's bubble,
    the result back in that same card, and the five onboarding cards. */
 (function () {
   'use strict';
   if (window.M100) return;
   const L = (en, cz) => lang() === 'cs' ? cz : en;
-  const KIND = { vedouci: 'star', marketing: 'drop', astro: 'blob' };
-  const FR = { blob: { idle: 0, work: 2, wait: 3, ok: 3, bad: 1 }, star: { idle: 0, work: 3, wait: 2, ok: 2, bad: 1 }, drop: { idle: 2, work: 2, wait: 3, ok: 3, bad: 1 } };
-  const html = (who, mood, cls) => { const k = KIND[who] || 'blob', m = FR[k][mood] != null ? mood : 'idle', mk = 'url(img/masc/' + k + 'm.webp)';
-    return '<span class="mx mx-' + k + ' m-' + m + (cls ? ' ' + cls : '') + '" aria-hidden="true"><span class="mxr"><img src="img/masc/' + k + FR[k][m] + '.webp" alt="" draggable="false">' + (m === 'idle' ? '<img class="mxb" src="img/masc/' + k + '1.webp" alt="" draggable="false">' : '') + '<i class="mxg" style="-webkit-mask-image:' + mk + ';mask-image:' + mk + '"></i></span></span>'; };
+  /* v2105: the crew are the three figures. Small places show the head, big ones the whole figure; the glow behind tells the state. */
+  const WHO = { vedouci: 'vito', marketing: 'momo', astro: 'astro' }, MOODS = ['idle', 'work', 'wait', 'ok', 'bad'];
+  const html = (who, mood, cls) => { const k = WHO[who] || 'astro', m = MOODS.includes(mood) ? mood : 'idle';
+    return '<span class="mx mx-fig mx-' + k + ' m-' + m + (cls ? ' ' + cls : '') + '" aria-hidden="true"><i class="mxh"></i><span class="mxr"><img src="img/fig/' + k + '-head.webp" alt="" draggable="false"></span></span>'; };
+  const fig = (who, cls) => '<img class="mxfull' + (cls ? ' ' + cls : '') + '" src="img/fig/' + (WHO[who] || 'astro') + '.webp" alt="" draggable="false">';
   const NAME = { vedouci: 'Vito', marketing: 'Momo' }, DAT = () => ({ vedouci: L('Vito', 'Vitovi'), marketing: L('Momo', 'Momovi') });
   const ROLE = () => ({ vedouci: L('lead', 'vedoucí'), marketing: 'marketing' });
   const teamOn = () => !!(window.T98 && T98.isOn());
@@ -98,8 +99,9 @@
   let oi = 0, oDone = null, oAgain = false;
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (S.motion === 'off'); } catch (e) { return false; } };
   function onbBody() {
-    const o = ONB()[oi], n = oi + 1;
-    return '<div class="p7s t98s m100o"><div class="m100v">' + (still() ? '<img src="img/onb/onb-' + n + '.webp" alt="">' : '<video src="img/onb/onb-' + n + '.mp4" poster="img/onb/onb-' + n + '.webp" autoplay muted loop playsinline preload="auto"></video>') + '</div>'
+    const o = ONB()[oi];
+    const cast = [['astro', 'vedouci', 'marketing'], ['astro'], ['vedouci', 'marketing'], ['marketing'], ['vedouci']][oi];
+    return '<div class="p7s t98s m100o"><div class="m100v m105v n' + cast.length + '">' + cast.map(w => fig(w)).join('') + '</div>'
       + '<b class="t98h c">' + esc(o[0]) + '</b><p class="m100ot">' + esc(o[1]) + '</p><div class="m100dots" role="tablist">' + ONB().map((x, i) => '<button data-a="m100Dot" data-i="' + i + '" aria-label="' + (i + 1) + '" aria-selected="' + (i === oi) + '" class="' + (i === oi ? 'on' : '') + '"></button>').join('') + '</div></div>';
   }
   function onbShow() {
@@ -107,9 +109,11 @@
     openSheet({ title: L('Team', 'Parta'), cls: 'r7sheet t98sheet m100sh', right: last ? (oAgain ? L('Done', 'Hotovo') : L('Set up', 'Nastavit')) : L('Continue', 'Pokračovat'), body: onbBody(),
       onSave: () => { if (!last) { oi++; return onbShow(); } const f = oDone; oDone = null; if (f) f(); } });
   }
-  function onboard(done, again) { oi = 0; oDone = done; oAgain = !!again; onbShow(); }
+  function cards(done, again) { oi = 0; oDone = done; oAgain = !!again; onbShow(); }
+  /* v2105: the crew is introduced by the video; the five cards stay as the fallback */
+  function onboard(done, again) { if (window.U105 && U105.video) U105.video(done, () => cards(done, again)); else cards(done, again); }
   ACT.m100Dot = el => { oi = +el.dataset.i; onbShow(); };
 
-  window.M100 = { html, body, bubble, hand, onboard, paint, active };
+  window.M100 = { html, fig, body, bubble, hand, onboard, paint, active };
   setInterval(paint, 700);
 })();

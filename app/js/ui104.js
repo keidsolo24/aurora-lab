@@ -1,4 +1,4 @@
-/* Aurora Lab · v2104 · Home, Board and Plan speak one language.
+/* Aurora Lab · v2104, v2105 · Home, Board and Plan speak one language.
    Home: today's list, the week, the Board and the team under the Today card.
    Plan: one head with Day / Week / Month and the week as columns, Astro's line under it.
    Board: notes get a size by their length and a backdrop; Grid or Canvas (drag things, save as a moodboard).
@@ -41,19 +41,19 @@
     const none = S.moments.filter(m => !m.card || !cardById(m.card)).length, team = !!(window.T98 && T98.isOn());
     const wait = team ? S.items.filter(i => i.src === 'team' && !i.done && i.ask).length : 0;
     return '<div class="u104h">'
-      + (S.u104intro ? '' : '<div class="u104in a2-in" style="--i:2"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('Five cards, one minute', 'Pět kartiček, jedna minuta')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
+      + (S.u104intro ? '' : '<div class="u104in a2-in" style="--i:2"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
       + '<div class="a2-glass u104sec a2-in" style="--i:2"><span class="a2-lab">' + esc(L('Today', 'Dnes') + ' · ' + (all.length ? left + ' ' + L('left', 'zbývá') : L('nothing planned', 'nic v plánu'))) + '</span>'
       + (show.length ? show.map(i => row(i, td)).join('') : '<button class="u104add" data-a="add" data-date="' + td + '">+ ' + esc(L('Add to Today', 'Přidat na dnešek')) + '</button>')
       + (all.length > show.length ? '<button class="u104more" data-a="u104Plan">' + esc(L('All ' + all.length + ' in Plan', 'Všech ' + all.length + ' v Plánu')) + ' ›</button>' : '') + '</div>'
       + '<div class="u104two a2-in" style="--i:3"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
       + '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button></div>'
-      + (team ? '<button class="a2-glass u104team a2-in" style="--i:4" data-a="t98Open">' + face('vedouci', 'sm') + face('marketing', 'sm ov') + '<span>' + esc(L('Team · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
+      + (team ? '<button class="a2-glass u104team a2-in" style="--i:4" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
       + (q('#s-home #hstack') ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More: now, together, tip of the day', 'Víc: teď, Spolu, tip dne')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '')
       + '</div>';
   }
   /* the Today card is small and the page stands still; the old stack opens only when asked for */
   let MORE = false;
-  ACT.u104MoreHome = () => { MORE = !MORE; try { haptic(); } catch (e) {} renderHome(); if (MORE) setTimeout(() => { const st = q('#s-home #hstack'); if (st && st.scrollIntoView) st.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); }, 80); };
+  ACT.u104MoreHome = () => { MORE = !MORE; try { haptic(); } catch (e) {} if (desk()) return deskRender(); renderHome(); if (MORE) setTimeout(() => { const st = q('#s-home #hstack'); if (st && st.scrollIntoView) st.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); }, 80); };
   function home() {
     const el = q('#s-home'), root = el && q('.a3home', el); if (!root) return;
     root.classList.add('u104c'); root.classList.toggle('u104open', MORE); el.classList.add('u104s');
@@ -67,6 +67,29 @@
 
   /* ---------- PLAN: one head ---------- */
   let OFF = [];
+  const monCur = () => V.monCursor || T().slice(0, 7);
+  /* v2105: the week as seven rows of tags in the card's colour */
+  function weekBody() {
+    const ws = V.planWeek || wStart(T()), td = T();
+    return '<div class="u105w">' + [0, 1, 2, 3, 4, 5, 6].map(k => { const d = addD(ws, k), its = dayIts(d).slice().sort((a, b) => String(a.time || '99').localeCompare(String(b.time || '99')));
+      return '<div class="u105wr' + (d === td ? ' td' : '') + (d < td ? ' past' : '') + '"><button class="u105wd" data-a="openDay" data-d="' + d + '" aria-label="' + esc(dayShort(d)) + '"><small>' + esc(WD[lang()][k]) + '</small><b class="a2-num">' + dt(d).getDate() + '</b></button><div class="u105wt">'
+        + (its.length ? its.slice(0, 6).map(i => '<button class="u105tg' + (isDone(i, d) ? ' dn' : '') + '" style="--c:' + (colOf(i) || '#8f99a3') + '" data-a="openItem" data-id="' + esc(i.id) + '">' + (i.time ? '<i class="a2-num">' + esc(i.time) + '</i>' : '') + esc(i.t) + '</button>').join('') + (its.length > 6 ? '<button class="u105tg more" data-a="openDay" data-d="' + d + '">+' + (its.length - 6) + '</button>' : '')
+          : '<button class="u105free" data-a="add" data-date="' + d + '">' + esc(L('free', 'volno')) + ' +</button>') + '</div></div>'; }).join('') + '</div>';
+  }
+  /* v2105: the month, a fuller colour for a fuller day and a frame on a card's deadline */
+  function monthBody() {
+    const [y, m] = monCur().split('-').map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7, td = T(), sel = V.monSel;
+    const dl = {}; S.cards.forEach(c => { if (c.deadline && !c.team && !c.archived) dl[c.deadline] = c; });
+    let h = '<div class="u105mn"><div class="u105mg">' + WD1[lang()].map(x => '<span class="wl">' + esc(x) + '</span>').join('') + '<span class="pad"></span>'.repeat(lead);
+    for (let k = 1; k <= n; k++) { const d = y + '-' + pad(m) + '-' + pad(k), its = dayIts(d), c = its.length, f = dl[d];
+      h += '<button class="' + (d === td ? 'td ' : '') + (d === sel ? 'on ' : '') + (f ? 'dl' : '') + '" style="--n:' + Math.min(5, c) + (f ? ';--c:' + f.color : '') + '" data-a="monSel" data-d="' + d + '" aria-label="' + esc(dayShort(d) + ' · ' + c) + '" aria-pressed="' + (d === sel) + '"><b class="a2-num">' + k + '</b>' + (c ? '<i>' + c + '</i>' : '') + '</button>'; }
+    h += '</div>';
+    if (sel && sel.slice(0, 7) === monCur()) { const its = dayIts(sel), f = dl[sel];
+      h += '<div class="a2-glass u104sec u105ms"><span class="a2-lab">' + esc(dayShort(sel) + (f ? ' · ' + L('deadline: ', 'termín: ') + f.name : '')) + '</span>' + (its.length ? its.map(i => row(i, sel)).join('') : '<p class="u105none">' + esc(L('Nothing planned.', 'Nic v plánu.')) + '</p>')
+        + '<button class="u104more" data-a="openDay" data-d="' + sel + '">' + esc(L('Open the day', 'Otevřít den')) + ' ›</button></div>'; }
+    else h += '<p class="u104hint">' + esc(L('Tap a day to see what is in it.', 'Ťukni na den a uvidíš, co v něm je.')) + '</p>';
+    return h + '</div>';
+  }
   function planHead(mode) {
     const day = V.planDay || T(), ws = mode === 'list' ? wStart(day) : (V.planWeek || wStart(T()));
     const seg = '<div class="u104seg" role="group">' + [['list', L('Day', 'Den')], ['week', L('Week', 'Týden')], ['month', L('Month', 'Měsíc')]].map(([k, l]) => '<button class="' + (mode === k ? 'on' : '') + '" data-a="planMode" data-k="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
@@ -78,27 +101,45 @@
         return '<button class="' + (d === day ? 'on' : '') + (d === T() ? ' td' : '') + '" data-a="planDay" data-d="' + d + '"><small>' + esc(WD[lang()][k]) + '</small><b class="a2-num">' + dt(d).getDate() + '</b>' + l.slice(0, 4).map(i => '<i style="background:' + (isDone(i, d) ? 'rgba(140,140,140,.55)' : colOf(i) || '#aeb6be') + '"></i>').join('') + '</button>'; }).join('') + '</div>'; }
     else if (mode === 'week') { let n = 0, dn = 0; for (let k = 0; k < 7; k++) { const d = addD(ws, k); dayIts(d).forEach(i => { n++; if (isDone(i, d)) dn++; }); }
       const a = dt(ws), b = dt(addD(ws, 6)); ttl = a.getDate() + '. ' + (a.getMonth() !== b.getMonth() ? (a.getMonth() + 1) + '. ' : '') + L('to ', 'až ') + b.getDate() + '. ' + (b.getMonth() + 1) + '.'; sub = n ? n + ' ' + L('things', n === 1 ? 'věc' : n < 5 ? 'věci' : 'věcí') + ' · ' + dn + ' ' + L('done', 'hotovo') : L('nothing planned', 'nic v plánu'); }
-    else { ttl = L('Month', 'Měsíc'); sub = L('The pinker the day, the more there is.', 'Tečky ukazují, kolik toho v ten den je.'); }
+    else { const [y, m] = monCur().split('-').map(Number); ttl = new Date(y, m - 1, 1).toLocaleDateString(lang() === 'cs' ? 'cs-CZ' : 'en-GB', { month: 'long', year: 'numeric' }); ttl = ttl.charAt(0).toUpperCase() + ttl.slice(1);
+      sub = L('The fuller the colour, the more there is. A frame is a card deadline.', 'Čím sytější den, tím víc práce. Rámeček je termín karty.');
+      nav = '<span class="u104nv"><button data-a="monShift" data-n="-1" aria-label="' + esc(L('Previous month', 'Předchozí měsíc')) + '">‹</button><button data-a="monShift" data-n="1" aria-label="' + esc(L('Next month', 'Další měsíc')) + '">›</button></span>'; }
+    if (mode === 'week') nav = '<span class="u104nv"><button data-a="weekShift" data-n="-1" aria-label="' + esc(L('Previous week', 'Předchozí týden')) + '">‹</button><button data-a="weekShift" data-n="1" aria-label="' + esc(L('Next week', 'Další týden')) + '">›</button></span>';
     return '<div class="u104hero u104-' + mode + '"><div class="u104hk"><span class="u104kick">' + esc(L('Plan', 'Plán') + (mode === 'list' ? L(' · this week', ' · tento týden') : '')) + '</span>' + nav + '</div><h3 class="a2-d">' + esc(ttl) + '</h3><p>' + esc(sub) + '</p>' + seg + cols + '</div>';
   }
+  /* v2105: Astro speaks up only when there is something to solve, at most once a day; closing it means quiet until tomorrow,
+     and three days without a reaction shrink it to a small icon that opens on a tap */
+  const alGet = () => { try { return JSON.parse(localStorage.getItem('u105al') || '{}') || {}; } catch (e) { return {}; } };
+  const alSet = o => { try { localStorage.setItem('u105al', JSON.stringify(o)); } catch (e) {} };
+  let ALOPEN = false;
   function astroLine(day) {
     if (!(window.A103 && A103.can())) return '';
+    const its = dayIts(day).filter(i => !isDone(i, day)), no = its.filter(i => !i.time && !i.repeat).length, od = day === T() ? late().length : 0;
+    if (no < 2 && !od) return '';
     OFF = A103.offers({ type: 'day', d: day }).slice(0, 3); if (!OFF.length) return '';
-    const its = dayIts(day).filter(i => !isDone(i, day)), no = its.filter(i => !i.time && !i.repeat).length;
-    const say = !its.length ? L('A free day.', 'Volný den.') : no ? L(no === 1 ? 'One thing has no time.' : no + ' things have no time.', no === 1 ? 'Jedna věc nemá čas.' : no + (no < 5 ? ' věci nemají čas.' : ' věcí nemá čas.')) : L('The day has a clear plan.', 'Den má jasný plán.');
-    return '<div class="u104al">' + face('astro') + '<div><p>' + esc(say) + '</p><div class="u104ch">' + OFF.map((o, i) => '<button data-a="u104Off" data-i="' + i + '">' + esc(o.label) + '</button>').join('') + '</div></div></div>';
+    const r = alGet(), td = T();
+    if (r.off === td) return '';
+    if (r.d !== td) { r.n = r.d && !r.acted ? (r.n || 0) + 1 : 0; r.d = td; r.acted = false; alSet(r); ALOPEN = false; }
+    const say = no >= 2 ? L(no + ' things have no time.', no + (no < 5 ? ' věci nemají čas.' : ' věcí nemá čas.')) : L(od === 1 ? 'One thing is left from before.' : od + ' things are left from before.', od === 1 ? 'Jedna věc zůstala z dřívějška.' : od + (od < 5 ? ' věci zůstaly z dřívějška.' : ' věcí zůstalo z dřívějška.'));
+    if ((r.n || 0) >= 3 && !ALOPEN) return '<button class="u104al u105mini" data-a="u105AlOpen" aria-label="' + esc('Astro: ' + say) + '">' + face('astro') + '<span>' + esc(say) + '</span><i>›</i></button>';
+    return '<div class="u104al">' + face('astro') + '<div><p>' + esc(say) + '</p><div class="u104ch">' + OFF.map((o, i) => '<button data-a="u104Off" data-i="' + i + '">' + esc(o.label) + '</button>').join('') + '</div></div><button class="u105alx" data-a="u105AlX" aria-label="' + esc(L('Hide until tomorrow', 'Schovat do zítra')) + '">×</button></div>';
   }
-  ACT.u104Off = el => { const o = OFF[+el.dataset.i]; if (o && o.run) o.run(); };
+  const alDone = () => { const r = alGet(); r.acted = true; r.n = 0; r.off = T(); alSet(r); };
+  ACT.u105AlX = () => { alDone(); try { haptic(); } catch (e) {} qa('.u104al').forEach(x => x.remove()); };
+  ACT.u105AlOpen = () => { ALOPEN = true; const r = alGet(); r.acted = true; r.n = 0; alSet(r); if (desk()) deskRender(); else renderPlan(); };
+  ACT.u104Off = el => { const o = OFF[+el.dataset.i]; alDone(); if (o && o.run) o.run(); };
   function bleed(scr, hero) {
     try { const a = scr.getBoundingClientRect(), b = hero.getBoundingClientRect(), l = Math.round(b.left - a.left), r = Math.round(a.right - b.right), t = Math.round(b.top - a.top + scr.scrollTop);
       hero.style.margin = -t + 'px ' + -r + 'px 0 ' + -l + 'px'; hero.style.paddingTop = (t + 6) + 'px'; } catch (e) {}
   }
   function plan() {
     const el = q('#s-plan'); if (!el || desk()) return; const mode = V.planMode || 'list';
-    qa('.u104hero,.u104al,.u104hint', el).forEach(x => x.remove()); el.classList.add('u104p');
+    qa('.u104hero,.u104al,.u104hint,.u105w,.u105mn', el).forEach(x => x.remove()); el.classList.add('u104p'); el.classList.toggle('u105wm', mode !== 'list');
     const host = mode === 'list' ? q('.a3plan', el) : el; if (!host) return;
     host.insertAdjacentHTML('afterbegin', planHead(mode) + (mode === 'list' ? astroLine(V.planDay || T()) : ''));
     bleed(el, q('.u104hero', el));
+    if (mode === 'week') q('.u104hero', el).insertAdjacentHTML('afterend', weekBody());
+    if (mode === 'month') q('.u104hero', el).insertAdjacentHTML('afterend', monthBody());
     if (mode === 'list') { const dayBox = q('.a3pday', el); if (dayBox && q('.a3ck', dayBox)) dayBox.insertAdjacentHTML('afterend', '<p class="u104hint">' + esc(L('Swipe a step right when done, left to move it to the next day.', 'Švihni krok doprava, když je hotový. Doleva letí na další den.')) + '</p>'); }
   }
 
@@ -260,7 +301,7 @@
     D.days.forEach((x, k) => { const h = x.n ? Math.max(40, x.dn / mx * bh) : 16, g = c.createLinearGradient(0, by + bh - h, 0, by + bh); g.addColorStop(0, x.n && x.dn === x.n ? '#ffffff' : 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,.22)'); c.fillStyle = g; rr(c, bx + k * (bw + gap), by + bh - h, bw, h, Math.min(26, h / 2)); c.fill();
       c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '700 30px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(WD1[lang()][k], bx + k * (bw + gap) + bw / 2, by + bh + 22); c.textAlign = 'left'; });
     c.fillStyle = 'rgba(255,255,255,.94)'; c.font = '500 46px Inter, system-ui, sans-serif'; y = wrap(c, X.l1, 90, by + bh + 120, W - 180, 64); if (X.l2) wrap(c, X.l2, 90, y, W - 180, 64);
-    const im = await loadImg('img/masc/blob0.webp'); if (im) c.drawImage(im, 80, H - 420, 250, 250 * im.height / im.width);
+    const im = await loadImg('img/fig/astro-head.webp'); if (im) c.drawImage(im, 80, H - 420, 250, 250 * im.height / im.width);
     c.font = '700 44px Inter, system-ui, sans-serif'; const tw = c.measureText(X.say).width; c.fillStyle = '#f4ecdc'; rr(c, 350, H - 400, tw + 76, 100, 40); c.fill(); c.fillStyle = '#1b2228'; c.textBaseline = 'middle'; c.fillText(X.say, 388, H - 348);
     c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '800 44px "Bricolage Grotesque", Inter, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'right'; c.fillText('aurora', W - 90, H - 110); c.textAlign = 'left';
     const ok = await give(cv, 'aurora-tyden.png', L('Saved as a picture', 'Uloženo jako obrázek')); if (!ok) toast(esc(L('The picture could not be made here.', 'Obrázek se tady nepodařilo vytvořit.')));
@@ -289,9 +330,34 @@
       body: '<div class="p7s t98s m100o"><div class="u104ob">' + o[2] + '</div><b class="t98h c">' + esc(o[0]) + '</b><p class="m100ot">' + esc(o[1]) + '</p><div class="m100dots" role="tablist">' + C.map((x, i) => '<button data-a="u104IntroDot" data-i="' + i + '" aria-label="' + (i + 1) + '" aria-selected="' + (i === II) + '" class="' + (i === II ? 'on' : '') + '"></button>').join('') + '</div></div>',
       onSave: () => { if (!last) { II++; return intro(); } closeSheet(true); if (!S.u104intro) { S.u104intro = T(); save(); try { render(); } catch (e) {} } } });
   }
-  ACT.u104Intro = () => { II = 0; intro(); };
+  const cards = () => { II = 0; intro(); };
+  const seen = () => { if (!S.u104intro) { S.u104intro = T(); save(); try { if (desk()) deskRender(); else render(); } catch (e) {} } };
+  ACT.u104Intro = () => { try { if (typeof SH !== 'undefined' && SH.open) closeSheet(true); } catch (e) {} if (window.U105 && U105.video) U105.video(seen, cards); else cards(); };
   ACT.u104IntroDot = el => { II = +el.dataset.i; intro(); };
   ACT.u104IntroX = () => { S.u104intro = T(); save(); try { render(); } catch (e) {} toast(esc(L('You find it again in Settings → More.', 'Najdeš to znovu v Nastavení → Další.'))); };
+
+  /* ---------- v2105 · desktop ---------- */
+  function deskHome(root) {
+    const c1 = q('.a3c1', root); if (!c1) return; const st = q('#hstack', c1);
+    const old = q('.u104h', c1); if (old) old.remove();
+    const td = T(), wk = weekBars(), mx = Math.max(1, ...wk.map(x => x.n)), none = S.moments.filter(m => !m.card || !cardById(m.card)).length, team = !!(window.T98 && T98.isOn());
+    const wait = team ? S.items.filter(i => i.src === 'team' && !i.done && i.ask).length : 0, D = weekData();
+    const h = '<div class="u104h u105dh">'
+      + (S.u104intro ? '' : '<div class="u104in"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
+      + '<div class="u104two"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden') + ' · ' + D.done + ' ' + L('done', 'hotovo')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
+      + '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button></div>'
+      + (team ? '<button class="a2-glass u104team" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
+      + (st ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More: now, together, tip of the day', 'Víc: teď, Spolu, tip dne')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '') + '</div>';
+    root.classList.add('u105d'); root.classList.toggle('u104open', MORE);
+    if (st) st.insertAdjacentHTML('beforebegin', h); else c1.insertAdjacentHTML('beforeend', h);
+    sunday();
+  }
+  function deskPlan(root) {
+    root.classList.add('u105d');
+    const b = q('[data-a="a3PMode"][data-k="list"]', root); if (b) b.textContent = L('Day', 'Den');
+    qa('.u104al', root).forEach(x => x.remove());
+    const hd = q('.a3pday .a3pdh', root); if (hd) { const l = astroLine(V.a3pday || T()); if (l) hd.insertAdjacentHTML('afterend', l); }   /* inside the day panel, so the page keeps its height */
+  }
 
   /* ---------- hooks ---------- */
   function hookAll() {
@@ -299,7 +365,7 @@
     try { const b0 = renderBoard; renderBoard = function () { const r = b0.apply(this, arguments); try { if (!desk()) { board(q('#s-board')); calm('board', q('#s-board')); } } catch (e) { console.error(e); } return r; }; RENDER.board = renderBoard; } catch (e) { console.error(e); }
     try { const p0 = renderPlan; renderPlan = function () { const r = p0.apply(this, arguments); try { if (!desk()) { plan(); calm('plan', q('#s-plan')); } } catch (e) { console.error(e); } return r; }; RENDER.plan = renderPlan; } catch (e) { console.error(e); }
     try { const s0 = renderSpaces; renderSpaces = function () { const r = s0.apply(this, arguments); try { if (!desk()) calm('spaces', q('#s-spaces')); } catch (e) {} return r; }; RENDER.spaces = renderSpaces; } catch (e) {}
-    try { const d0 = deskRender; deskRender = function () { const r = d0.apply(this, arguments); try { const b = q('#desk .a3dboard'); if (b) board(b); } catch (e) { console.error(e); } return r; }; } catch (e) { console.error(e); }
+    try { const d0 = deskRender; deskRender = function () { const r = d0.apply(this, arguments); try { const b = q('#desk .a3dboard'); if (b) board(b); const hm = q('#desk .a3dhome'); if (hm) deskHome(hm); const pl = q('#desk .a3dplan'); if (pl) deskPlan(pl); qa('#desk .dph button').forEach(x => { if (/^(Seznam|List)$/.test(x.textContent.trim())) x.textContent = L('Day', 'Den'); }); } catch (e) { console.error(e); } return r; }; } catch (e) { console.error(e); }
     /* whoever redraws Home on the phone, the new blocks are there */
     try { const sh = q('#s-home'); let hq = 0; if (sh) new MutationObserver(() => { if (hq || desk()) return; hq = requestAnimationFrame(() => { hq = 0; try { const r = q('.a3home', sh); if (r && !q('.u104h', r)) home(); } catch (e) {} }); }).observe(sh, { childList: true, subtree: true }); } catch (e) {}
     try { const v0 = paintViewer; paintViewer = function () { const r = v0.apply(this, arguments); try { backdropRow(); } catch (e) {} return r; }; } catch (e) {}
@@ -307,5 +373,5 @@
   /* the page builders are installed a tick after the page is ready; this layer goes on top of them */
   const start = () => setTimeout(() => { hookAll(); try { if (typeof S !== 'undefined' && S && S.onboarded && !V.card && !V.settingsOpen) { if (desk()) deskRender(); else RENDER[V.tab](); } } catch (e) {} }, 140);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.U104 = { home, plan, board, story, weekData, mood, intro: () => ACT.u104Intro() };
+  window.U104 = { home, plan, board, story, weekData, mood, cards, intro: () => ACT.u104Intro() };
 })();
