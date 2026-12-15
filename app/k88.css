@@ -1331,3 +1331,10 @@ body.lightui .u105wr.td .u105wd b, body.lightui .u105mg button.td:not([style*="-
 body.lightui .u105wr.td, body.lightui .u105mg button.td { box-shadow: inset 0 0 0 1.5px var(--md1); }
 body.lightui .u104bars i.td { background: var(--md1); } body.lightui .u104al .u104ch button { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md1) 55%, transparent); }
 .u105mg button.td[style*="--n:4"] b, .u105mg button.td[style*="--n:5"] b { color: #fff; }
+
+/* ===== v2106 · Plan head under the notch, Astro's plan with days and times ===== */
+.u104hero, .u104hero * { filter: none !important; }
+.u104hero.a2-in, .u104hero .a2-in { animation-name: u106up !important; }
+@keyframes u106up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.a102r small { display: block; margin-top: 2px; font: 650 12px/1.2 Inter, sans-serif; color: var(--mda); opacity: 1; }
+body.lightui .a102r small { color: var(--md1); }

@@ -130,7 +130,7 @@
   ACT.u104Off = el => { const o = OFF[+el.dataset.i]; alDone(); if (o && o.run) o.run(); };
   function bleed(scr, hero) {
     try { const a = scr.getBoundingClientRect(), b = hero.getBoundingClientRect(), l = Math.round(b.left - a.left), r = Math.round(a.right - b.right), t = Math.round(b.top - a.top + scr.scrollTop);
-      hero.style.margin = -t + 'px ' + -r + 'px 0 ' + -l + 'px'; hero.style.paddingTop = (t + 6) + 'px'; } catch (e) {}
+      hero.style.margin = -t + 'px ' + -r + 'px 0 ' + -l + 'px'; hero.style.paddingTop = 'max(' + (t + 6) + 'px, calc(env(safe-area-inset-top, 0px) + 18px))'; } catch (e) {}   /* v2106: never under the clock and the notch */
   }
   function plan() {
     const el = q('#s-plan'); if (!el || desk()) return; const mode = V.planMode || 'list';

@@ -26,6 +26,10 @@
       return { t: { kind: 'board', what: m.kind === 'link' ? 'odkaz' : m.kind === 'note' ? 'poznamka' : 'fotka', text: String(m.note || m.title || '').slice(0, 160), host }, ids: [] }; }
     return { t: null, ids: [] };
   }
+  /* v2106: the next seven days, so a plan does not clash with what already has a time (titles only, own things) */
+  const weekCtx = () => { const out = []; for (let k = 0; k < 7 && out.length < 40; k++) { const d = addD(T(), k); dayTasks(d).forEach(i => { if (out.length < 40) out.push({ date: d, time: i.time || '', t: String(i.t || '').slice(0, 80) }); }); } return out; };
+  const whenOf = i => { const w = ST && ST.plan && Array.isArray(ST.plan.when) ? ST.plan.when[i] : null; return w && /^\d{4}-\d\d-\d\d$/.test(w.date) ? { date: w.date, time: /^\d\d:\d\d$/.test(w.time || '') ? w.time : '' } : null; };
+  const whenTxt = w => { if (!w) return ''; const d = w.date === T() ? L('today', 'dnes') : w.date === addD(T(), 1) ? L('tomorrow', 'zítra') : dOf(w.date).toLocaleDateString(lang() === 'cs' ? 'cs-CZ' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'numeric' }); return d + (w.time ? ' ' + w.time : ''); };
   const todayCtx = () => dayTasks(T()).map(i => { const c = i.card && cardById(i.card); return { t: i.t, time: i.time || '', card: c ? c.name : '' }; });
   const openCtx = () => { const out = []; own().forEach(c => S.items.filter(i => i.card === c.id && !i.done && i.src !== 'team').slice(0, 4).forEach(i => out.push({ card: c.name, t: String(i.t || '').slice(0, 120) }))); return out.slice(0, 20); };
 
@@ -42,7 +46,7 @@
     if (!can()) return waitSheet(text, L('Astro is not connected on this device. Settings → Team.', 'Astro na tomhle zařízení není připojený. Nastavení → Tým.'), o);
     const p = window.T98 ? T98.pack('astro') : { profile: [] }, tc = targetCtx(o.tg);
     try {
-      const j = await T83.api('/lab/astro/build', { text, prev: o.prev || undefined, edit: o.edit || undefined, ctx: { city: prof().city || '', today: T(), profile: p.profile || [], cards: own().map(c => c.name).slice(0, 30), target: tc.t || undefined, day: todayCtx(), open: openCtx() } });
+      const j = await T83.api('/lab/astro/build', { text, prev: o.prev || undefined, edit: o.edit || undefined, ctx: { city: prof().city || '', today: T(), profile: p.profile || [], cards: own().map(c => c.name).slice(0, 30), target: tc.t || undefined, day: todayCtx(), open: openCtx(), week: weekCtx() } });
       if (!j || !j.plan) throw new Error('empty');
       ST = { text, plan: j.plan, off: new Set(), left: j.left, o: { tg: o.tg, label: o.label }, ids: tc.ids }; preview();
     } catch (e) { waitSheet(text, e.msg || (e.message === 'key' ? L('Wrong key.', 'Špatný klíč.') : L('The server is not reachable. Nothing was sent anywhere else.', 'Server nejde. Nic se neposlalo jinam.')), o); }
@@ -61,10 +65,10 @@
     if (P.answer && (P.answer.lines.length || P.card || P.task || P.day)) h += '<div class="a103a">' + (P.card || P.task || P.day ? '<b>' + esc(P.answer.title) + '</b>' : '') + P.answer.lines.map(l => '<p>' + esc(l) + '</p>').join('') + '</div>';
     const dl = P.card || P.task ? [] : (P.day || []).filter(x => dayItem(x));
     if (dl.length) h += '<div class="a102s"><h4>' + esc(L('Times', 'Časy')) + '</h4>' + dl.map(x => tick('d' + x.i, dayItem(x).t, x.time)).join('') + '</div>';
-    if (P.task && !P.card) h += '<div class="a102s"><h4>' + esc(L('Task', 'Úkol') + ' · ' + (P.task.date && P.task.date !== T() ? P.task.date : L('today', 'dnes'))) + '</h4>' + tick('t', P.task.t) + '</div>';
+    if (P.task && !P.card) h += '<div class="a102s"><h4>' + esc(L('Task', 'Úkol') + ' · ' + (P.task.date && P.task.date !== T() ? P.task.date : L('today', 'dnes'))) + '</h4>' + tick('t', P.task.t, P.task.time ? P.task.time : '') + '</div>';
     if (P.card) {
       const TY = { project: L('project', 'projekt'), habit: L('habit', 'návyk'), month: L('monthly', 'měsíční') };
-      h += '<div class="a102s"><h4>' + esc(into ? L('Into your card', 'Do tvé karty') : L('New card', 'Nová karta') + ' · ' + TY[P.card.type] + (P.card.due ? ' · ' + L('due ', 'do ') + P.card.due.slice(8) + '. ' + P.card.due.slice(5, 7) + '.' : '')) + '</h4>' + (P.steps || []).map((s, i) => tick('s' + i, s)).join('') + '</div>';
+      h += '<div class="a102s"><h4>' + esc(into ? L('Into your card', 'Do tvé karty') : L('New card', 'Nová karta') + ' · ' + TY[P.card.type] + (P.card.due ? ' · ' + L('due ', 'do ') + P.card.due.slice(8) + '. ' + P.card.due.slice(5, 7) + '.' : '')) + '</h4>' + (P.steps || []).map((s, i) => tick('s' + i, s, whenTxt(whenOf(i)))).join('') + '</div>';
       if ((P.list || []).length) h += '<div class="a102s"><h4>' + esc(L('List', 'Seznam')) + '</h4>' + P.list.map((g, gi) => '<b class="a102g">' + esc(g.g) + '</b><div class="a102li">' + g.it.map((t, i) => '<button class="a102i' + (ST.off.has('l' + gi + '_' + i) ? ' off' : '') + '" data-a="a102T" data-k="l' + gi + '_' + i + '" aria-pressed="' + !ST.off.has('l' + gi + '_' + i) + '">' + esc(t) + '</button>').join('') + '</div>').join('') + '</div>';
       if ((P.board || []).length) h += '<div class="a102s"><h4>Board</h4>' + P.board.map((b, i) => tick('b' + i, b.t, KL[b.kind] + (b.kind === 'misto' ? ' · ' + (b.url ? L('checked on the web', 'ověřeno na webu') : L('not verified', 'neověřeno')) : ''))).join('') + '</div>';
     }
@@ -88,13 +92,13 @@
       save(); closeSheet(true); try { haptic(); } catch (e) {} try { render(); } catch (e) {}
       toast(esc(L('Times set · ' + made.times.length, 'Časy nastavené · ' + made.times.length)), { label: L('Undo', 'Zpět'), fn: () => { S.items.forEach(i => { if (made.times.includes(i.id)) i.time = ''; }); save(); try { render(); } catch (e) {} } });
       ST = null; return; }
-    if (P.task && !P.card) { if (off.has('t')) return closeSheet(true); const i = { id: uid(), t: P.task.t, card: null, date: P.task.date || T(), time: '', created: T(), done: false }; S.items.push(i); made.items.push(i.id); }
+    if (P.task && !P.card) { if (off.has('t')) return closeSheet(true); const i = { id: uid(), t: P.task.t, card: null, date: P.task.date || T(), time: /^\d\d:\d\d$/.test(P.task.time || '') ? P.task.time : '', created: T(), done: false }; S.items.push(i); made.items.push(i.id); }
     let c = null;
     if (P.card) {
       c = intoCard(P);
       if (!c) { const nm = ((ST.title != null ? ST.title : P.card.name) || P.card.name).trim().slice(0, 40) || P.card.name;
         c = { id: uid(), name: nm, type: P.card.type, color: COLORS[S.cards.length % COLORS.length], deadline: P.card.due || null, note: '', created: T(), ms: [] }; if (c.type === 'habit') c.goal = 5; S.cards.push(c); made.cards.push(c.id); }
-      (P.steps || []).forEach((t, i) => { if (off.has('s' + i)) return; const it = { id: uid(), t, card: c.id, created: T(), done: false }; S.items.push(it); made.items.push(it.id); });
+      (P.steps || []).forEach((t, i) => { if (off.has('s' + i)) return; const w = whenOf(i), it = { id: uid(), t, card: c.id, created: T(), done: false }; if (w) { it.date = w.date; if (w.time) it.time = w.time; } S.items.push(it); made.items.push(it.id); });
       (P.list || []).forEach((g, gi) => { const it = g.it.filter((t, i) => !off.has('l' + gi + '_' + i)).map(t => ({ t, d: false })); if (!it.length) return; const lid = uid(); c.list = (c.list || []).concat([{ id: lid, g: g.g, it }]); made.lists.push([c.id, lid]); });
       (P.board || []).forEach((b, i) => { if (off.has('b' + i)) return; let host = ''; try { host = b.url ? new URL(b.url).hostname.replace(/^www\./, '') : ''; } catch (e) {}
         const m = b.url ? { id: uid(), kind: 'link', url: b.url, title: b.t, site: host, card: c.id, d: T(), ts: Date.now() } : { id: uid(), kind: 'note', card: c.id, note: b.t, d: T(), ts: Date.now() }; S.moments.push(m); made.moms.push(m.id); });
