@@ -174,8 +174,8 @@
     toast(esc(L('Moved under More', 'Přesunuto pod Víc')), { label: L('Undo', 'Vrátit'), fn: () => { c.src.view = prev; save(); X().repaintCard && X().repaintCard(c.id); } });
   }
   function moveTask(t) {
-    const i = S.items.find(x => x.id === t.id); if (!i) return; const was = i.date; i.date = addD(i.date && i.date > T() ? i.date : T(), 1); save(); rerender(); done();
-    toast(esc(L('Moved to ', 'Přesunuto na ') + dayLbl(i.date)), { label: L('Undo', 'Vrátit'), fn: () => { i.date = was; save(); rerender(); } });
+    const i = S.items.find(x => x.id === t.id); if (!i) return; const was = i.date; i.date = addD(i.date && i.date > T() ? i.date : T(), 1); i.mv = (i.mv || 0) + 1; i.mvAt = T(); save(); rerender(); done();
+    toast(esc(L('Moved to ', 'Přesunuto na ') + dayLbl(i.date)), { label: L('Undo', 'Vrátit'), fn: () => { i.date = was; i.mv = Math.max(0, (i.mv || 1) - 1); save(); rerender(); } });
   }
   const rerender = () => { try { render(); } catch (e) {} try { if (desk() && typeof deskRender === 'function') deskRender(); } catch (e) {} try { if (V.card && X().repaintCard) X().repaintCard(V.card); } catch (e) {} };
 

@@ -152,7 +152,7 @@ async def main(a):
         data = os.environ.get('AURORA_DATA')
         await pg.goto('http://127.0.0.1:%d/index.html?ns=%s%s' % (a.port, NS, '' if data else '&sample=1')); await pg.wait_for_timeout(2500)
         if data: await pg.evaluate("async(t)=>{await restoreBackup(new File([t],'b.json'))}", open(data, encoding='utf-8').read())
-        await pg.evaluate("()=>{try{hideWelcome()}catch(e){}; S.onboarded=true; S.remAsk=1; S.tipsOff=true; S.accLater=Date.now(); S.lang='%s'; S.mode='%s'; S.k88=1; S.b7look='%s'; save(); try{applyLook()}catch(e){}; try{buildNav()}catch(e){}; render()}" % (a.lang, a.mode, {'glass': 'glass', 'calm': 'calm'}.get(a.look, 'color')))
+        await pg.evaluate("()=>{try{hideWelcome()}catch(e){}; S.onboarded=true; S.newsSeen='2107'; S.remAsk=1; S.tipsOff=true; S.accLater=Date.now(); S.lang='%s'; S.mode='%s'; S.k88=1; S.b7look='%s'; save(); try{applyLook()}catch(e){}; try{buildNav()}catch(e){}; render()}" % (a.lang, a.mode, {'glass': 'glass', 'calm': 'calm'}.get(a.look, 'color')))
         await pg.add_style_tag(content='#tip,#tipring,.coach,#coach,.orbtip{display:none!important}')
         await pg.evaluate("()=>{" + SEED + "}"); await pg.wait_for_timeout(1500)
         tag = '%s-%s-%s-%s' % (a.view if a.h == 900 else '%sx%d' % (a.view, a.h), a.lang, a.look, a.mode); over = []

@@ -315,6 +315,7 @@ function planDrop(info, tg) {
     else if (!tg.time) { delete i.time; delete i.dur; }
     if (info.from && info.from !== tg.d) toast(esc(cs ? 'Opakovaná věc: změnil se jen čas, dny zůstaly' : 'Repeating item: only the time changed'));
   } else {
+    if (i.date && tg.d > i.date && !i.done) { i.mv = (i.mv || 0) + 1; i.mvAt = T(); }   /* v2107: a later day counts as moved */
     i.date = tg.d;
     if (tg.time && tg.time !== 'keep') { i.time = tg.time; i.dur = i.dur || 45; if (i.remind === undefined) i.remind = S.push.def != null ? S.push.def : 10; }
     else if (!tg.time) { delete i.time; delete i.dur; }

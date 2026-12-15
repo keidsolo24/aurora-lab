@@ -46,7 +46,7 @@
     if (!can()) return waitSheet(text, L('Astro is not connected on this device. Settings → Team.', 'Astro na tomhle zařízení není připojený. Nastavení → Tým.'), o);
     const p = window.T98 ? T98.pack('astro') : { profile: [] }, tc = targetCtx(o.tg);
     try {
-      const j = await T83.api('/lab/astro/build', { text, prev: o.prev || undefined, edit: o.edit || undefined, ctx: { city: prof().city || '', today: T(), profile: p.profile || [], cards: own().map(c => c.name).slice(0, 30), target: tc.t || undefined, day: todayCtx(), open: openCtx(), week: weekCtx() } });
+      const j = await T83.api('/lab/astro/build', { text, prev: o.prev || undefined, edit: o.edit || undefined, ctx: { city: prof().city || '', today: T(), profile: p.profile || [], cards: own().map(c => c.name).slice(0, 30), target: tc.t || undefined, day: todayCtx(), open: openCtx(), week: weekCtx(), review: window.R107 ? R107.ctx(14) : undefined } });
       if (!j || !j.plan) throw new Error('empty');
       ST = { text, plan: j.plan, off: new Set(), left: j.left, o: { tg: o.tg, label: o.label }, ids: tc.ids }; preview();
     } catch (e) { waitSheet(text, e.msg || (e.message === 'key' ? L('Wrong key.', 'Špatný klíč.') : L('The server is not reachable. Nothing was sent anywhere else.', 'Server nejde. Nic se neposlalo jinam.')), o); }
@@ -63,6 +63,10 @@
     h += '</span></div>';
     if (P.cant) h += '<div class="a102c">' + esc(P.cant) + '</div>';
     if (P.answer && (P.answer.lines.length || P.card || P.task || P.day)) h += '<div class="a103a">' + (P.card || P.task || P.day ? '<b>' + esc(P.answer.title) + '</b>' : '') + P.answer.lines.map(l => '<p>' + esc(l) + '</p>').join('') + '</div>';
+    /* v2107: a review answer brings its numbers, what to do next, and a way to Vito who looks 90 days back */
+    if (P.answer && Array.isArray(P.answer.nums) && P.answer.nums.length) h += '<div class="a107n">' + P.answer.nums.map(x => '<div><small>' + esc(x.l) + '</small><b>' + esc(x.v) + '</b></div>').join('') + '</div>';
+    if (P.answer && ((P.answer.next || []).length || (P.answer.nums || []).length)) { const vito = P.answer.nums && P.answer.nums.length && window.M100 && M100.active && M100.active('vedouci') && window.R107;
+      if ((P.answer.next || []).length || vito) h += '<div class="a107x">' + (P.answer.next || []).map((x, i) => '<button data-a="a107Next" data-i="' + i + '">' + esc(x) + '</button>').join('') + (vito ? '<button class="v" data-a="a107Vito">' + (window.M100 ? M100.html('vedouci', 'idle', 'sm') : '') + esc(L('Vito: 3 months back', 'Vito: 3 měsíce zpět')) + '</button>' : '') + '</div>'; }
     const dl = P.card || P.task ? [] : (P.day || []).filter(x => dayItem(x));
     if (dl.length) h += '<div class="a102s"><h4>' + esc(L('Times', 'Časy')) + '</h4>' + dl.map(x => tick('d' + x.i, dayItem(x).t, x.time)).join('') + '</div>';
     if (P.task && !P.card) h += '<div class="a102s"><h4>' + esc(L('Task', 'Úkol') + ' · ' + (P.task.date && P.task.date !== T() ? P.task.date : L('today', 'dnes'))) + '</h4>' + tick('t', P.task.t, P.task.time ? P.task.time : '') + '</div>';
@@ -80,6 +84,8 @@
     openSheet({ title: 'Astro', cls: 'r7sheet t98sheet a102sh', right: P.card || P.task ? L('Create', 'Vytvořit') : dl.length ? L('Set times', 'Nastavit časy') : P.answer ? L('Done', 'Hotovo') : '', body: h, onSave: create,
       mount: el => { const e = el.querySelector('#a102e'); if (e) e.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ACT.a102Edit(); } }); const n = el.querySelector('#a102n'); if (n) n.addEventListener('input', () => { ST.title = n.value; }); } });
   }
+  ACT.a107Next = el => { const x = ST && ST.plan && ST.plan.answer && (ST.plan.answer.next || [])[+el.dataset.i]; if (!x) return; try { haptic(); } catch (e) {} build(x); };
+  ACT.a107Vito = () => { try { haptic(); } catch (e) {} if (window.R107) R107.toVito(); };
   ACT.a102T = el => { const k = el.dataset.k; if (ST.off.has(k)) ST.off.delete(k); else ST.off.add(k); el.classList.toggle('off', ST.off.has(k)); el.setAttribute(el.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-checked', !ST.off.has(k)); try { haptic(); } catch (e) {} };
   ACT.a102Ans = el => { const P = ST.plan, o = (P.ask.opts || [])[+el.dataset.i]; if (!o) return; build(ST.text, { prev: P, edit: 'Odpověď na otázku „' + P.ask.q + '“: ' + o, tg: ST.o.tg, label: ST.o.label }); };
   ACT.a102Edit = () => { const v = (document.getElementById('a102e').value || '').trim(); if (!v) return toast(esc(L('Write what to change.', 'Napiš, co změnit.'))); build(ST.text, { prev: ST.plan, edit: v, tg: ST.o.tg, label: ST.o.label }); };

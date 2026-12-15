@@ -234,8 +234,8 @@ ACT.peek = el => {
 ACT.homeDay = el => { const d = el.dataset.d || T(); V.planDay = d; V.planWeek = weekStart(d); V.planMode = 'list'; go('plan'); };
 ACT.moveRest = () => {
   const d = T(), to = addD(d, 1); const moved = S.items.filter(i => !i.repeat && i.date === d && !i.done);
-  moved.forEach(i => i.date = to); save(); render();
-  toast(esc(L2('Přesunuto na zítra: ' + moved.length, 'Moved to tomorrow: ' + moved.length)), { label: t('undo'), fn: () => { moved.forEach(i => i.date = d); save(); render(); } });
+  moved.forEach(i => { i.date = to; i.mv = (i.mv || 0) + 1; i.mvAt = d; }); save(); render();
+  toast(esc(L2('Přesunuto na zítra: ' + moved.length, 'Moved to tomorrow: ' + moved.length)), { label: t('undo'), fn: () => { moved.forEach(i => { i.date = d; i.mv = Math.max(0, (i.mv || 1) - 1); }); save(); render(); } });
 };
 
 /* v19.5.3 · back after a few days: one calm step instead of a full Home */
