@@ -35,7 +35,14 @@
     const items = itemsOn(d).filter(own).slice(0, 40).map(i => { const c = cardOf(i); return { id: i.id, t: clip(i.t, 80), time: okTime(i.time), card: c ? clip(c.name, 40) : '', color: c && /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '', done: isDone(i, d), repeat: !!i.repeat }; });
     const week = weekDays(d).map(x => { const l = itemsOn(x).filter(own); return { d: x, n: l.length, dn: l.filter(i => isDone(i, x)).length }; });
     const habits = S.cards.filter(c => c.type === 'habit' && !c.archived && !c.sys && !c.sh).slice(0, 6).map(c => ({ t: clip(c.name, 40), streak: streakOf(c.id) || 0, color: /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '', days: habitWeek(c.id) }));
-    return { date: d, items, week, habits };
+    /* v2109 · the card he works on: open steps, nearest deadline first, then most steps today; numbers only */
+    const steps = c => S.items.filter(i => i.card === c.id && !i.repeat), todayN = c => itemsOn(d).filter(i => i.card === c.id && !isDone(i, d)).length;
+    const pick = S.cards.filter(c => (c.type === 'project' || c.type === 'month') && !c.archived && !c.sys && !c.sh && steps(c).some(i => !i.done))
+      .sort((a, b) => { const da = a.deadline && a.deadline >= d ? a.deadline : '9999', db = b.deadline && b.deadline >= d ? b.deadline : '9999'; return da !== db ? da.localeCompare(db) : todayN(b) - todayN(a) || (b.created || '').localeCompare(a.created || ''); })[0];
+    const focus = pick ? { t: clip(pick.name, 40), color: /^#[0-9a-f]{6}$/i.test(pick.color || '') ? pick.color : '', done: steps(pick).filter(i => i.done).length, total: steps(pick).length, due: okDate(pick.deadline) || '' } : null;
+    const wk = Date.now() - 7 * 864e5, mo = S.moments || [];
+    const board = { free: mo.filter(m => !m.card || !cardById(m.card)).length, week: mo.filter(m => (m.ts || 0) >= wk).length };
+    return { date: d, items, week, habits, focus, board };
   }
   let daySig = '', dayAt = 0;
   function apply(items) {
