@@ -28,8 +28,18 @@
   const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
   const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
 
+  /* v2108 · today for the Claude widget: titles, times, card names, done; never notes, team cards or amounts */
+  const own = i => !(typeof isTeam === 'function' && isTeam(i)) && !(i.card && (cardById(i.card) || {}).sys);
+  function today() {
+    const d = T(), cardOf = i => i.card ? cardById(i.card) : null;
+    const items = itemsOn(d).filter(own).slice(0, 40).map(i => { const c = cardOf(i); return { id: i.id, t: clip(i.t, 80), time: okTime(i.time), card: c ? clip(c.name, 40) : '', color: c && /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '', done: isDone(i, d), repeat: !!i.repeat }; });
+    const week = weekDays(d).map(x => { const l = itemsOn(x).filter(own); return { d: x, n: l.length, dn: l.filter(i => isDone(i, x)).length }; });
+    const habits = S.cards.filter(c => c.type === 'habit' && !c.archived && !c.sys && !c.sh).slice(0, 6).map(c => ({ t: clip(c.name, 40), streak: streakOf(c.id) || 0, color: /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '', days: habitWeek(c.id) }));
+    return { date: d, items, week, habits };
+  }
+  let daySig = '', dayAt = 0;
   function apply(items) {
-    const madeC = [], madeI = [], madeM = []; const seen = new Set(doneIds());
+    const madeC = [], madeI = [], madeM = [], ticked = []; const seen = new Set(doneIds());
     const step = (s, card) => { const t = clip(s && s.t, 120); if (!t) return; const it = { id: uid(), t, card: card.id, date: okDate(s.date), time: okTime(s.time), created: T(), src: 'claude' }; S.items.push(it); madeI.push(it); };
     items.forEach(x => {
       if (!x || seen.has(x.id)) return;
@@ -45,6 +55,9 @@
         let card = S.cards.find(c => norm(c.name) === norm(x.card));
         if (!card) { card = { id: uid(), name: clip(x.card, 60) || L('From Claude', 'Z Clauda'), type: 'project', color: COLORS[S.cards.length % COLORS.length], deadline: null, note: '', created: T(), ms: [], src: 'claude' }; S.cards.push(card); madeC.push(card); }
         (x.steps || []).slice(0, 40).forEach(s => step(s, card));
+      } else if (x.kind === 'done') {
+        const i = S.items.find(y => y.id === x.iid), d = okDate(x.date); if (!i || !d || !occurs(i, d) || isDone(i, d) === !!x.done) return;
+        setDone(i, d, !!x.done); ticked.push({ i, d, was: !x.done });
       } else if (x.kind === 'note') {
         const note = clip(x.text, 500); if (!note) return;
         const card = x.card ? S.cards.find(c => norm(c.name) === norm(x.card)) : null;
@@ -53,15 +66,19 @@
       }
     });
     markDone(items.map(x => x && x.id).filter(Boolean));
-    if (!madeC.length && !madeI.length && !madeM.length) return 0;
+    if (!madeC.length && !madeI.length && !madeM.length && !ticked.length) return 0;
     save(); try { haptic(); } catch (e) {} rer();
     const parts = [];
     if (madeC.length) parts.push(madeC.length === 1 ? L('card ', 'karta ') + '„' + madeC[0].name + '“' : madeC.length + ' ' + L('cards', plural(madeC.length, 'karta', 'karty', 'karet')));
     if (madeI.length) parts.push(lang() === 'cs' ? madeI.length + ' ' + plural(madeI.length, 'krok', 'kroky', 'kroků') : madeI.length + (madeI.length === 1 ? ' step' : ' steps'));
     if (madeM.length) parts.push(lang() === 'cs' ? madeM.length + ' ' + plural(madeM.length, 'záznam', 'záznamy', 'záznamů') : madeM.length + (madeM.length === 1 ? ' record' : ' records'));
-    toast('<i class="c82b">C</i>' + esc(L('From Claude: ', 'Z Clauda: ') + parts.join(', ')), { label: L('Undo', 'Zpět'), fn: () => {
-      S.cards = S.cards.filter(c => !madeC.includes(c)); S.items = S.items.filter(i => !madeI.includes(i)); S.moments = S.moments.filter(m => !madeM.includes(m)); save(); rer(); } });
-    return madeC.length + madeI.length + madeM.length;
+    const on = ticked.filter(x => !x.was).length, off = ticked.length - on;
+    if (on) parts.push(on === 1 && ticked.length === 1 ? L('done: ', 'hotovo: ') + '„' + clip(ticked[0].i.t, 40) + '“' : (lang() === 'cs' ? 'hotovo ' + on : on + ' done'));
+    if (off) parts.push(lang() === 'cs' ? 'vráceno ' + off : off + ' undone');
+    toast('<i class="c82b">C</i>' + esc((madeC.length + madeI.length + madeM.length ? L('From Claude: ', 'Z Clauda: ') : L('From the widget: ', 'Z widgetu: ')) + parts.join(', ')), { label: L('Undo', 'Zpět'), fn: () => {
+      S.cards = S.cards.filter(c => !madeC.includes(c)); S.items = S.items.filter(i => !madeI.includes(i)); S.moments = S.moments.filter(m => !madeM.includes(m));
+      ticked.forEach(x => setDone(x.i, x.d, x.was)); save(); rer(); daySig = ''; poll(true); } });
+    return madeC.length + madeI.length + madeM.length + ticked.length;
   }
 
   async function poll(force) {
@@ -74,6 +91,8 @@
       const box = await req('/lab/inbox');
       const items = Array.isArray(box.items) ? box.items : [];
       let got = 0; if (items.length) { got = apply(items); await req('/lab/ack', { ids: items.map(x => x.id) }); }
+      const day = today(), dsig = JSON.stringify(day);
+      if (dsig !== daySig || Date.now() - dayAt > 600000) { await req('/lab/today', day); daySig = dsig; dayAt = Date.now(); }
       err = ''; busy = false; decorate(); return got;
     } catch (e) { err = e.message === 'key' ? 'key' : 'net'; }
     busy = false; decorate();
@@ -108,18 +127,24 @@
       body: '<div class="p7s"><h2 class="k7q">' + esc(L('Server address and key', 'Adresa serveru a klíč')) + '</h2>'
         + '<input id="c82u" class="p8ta" style="min-height:0;height:46px" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://aurora-connect….workers.dev" value="' + esc(ST.url || '') + '">'
         + '<input id="c82k" class="p8ta" style="min-height:0;height:46px;margin-top:8px" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(L('Key', 'Klíč')) + '" value="' + esc(ST.key || '') + '">'
-        + '<span class="p7note">' + esc(L('Only on this device. Aurora sends the server just the names of your cards.', 'Jen na tomhle zařízení. Aurora serveru posílá jen jména karet.')) + '</span></div>',
+        + '<span class="p7note">' + esc(L('Only on this device. Aurora sends the server the names of your cards and today\'s plan (no notes, no shared cards), for the Claude widget.', 'Jen na tomhle zařízení. Aurora serveru posílá jména karet a dnešní plán (bez poznámek a sdílených karet) pro widget v Claudu.')) + '</span></div>',
       onSave: () => { const u = (document.getElementById('c82u').value || '').trim(), k = (document.getElementById('c82k').value || '').trim();
         if (u && !/^https:\/\//i.test(u)) return toast(esc(L('The address starts with https://', 'Adresa začíná https://')));
         ST.url = u; ST.key = k; keep(); closeSheet(true); err = ''; sentSig = ''; decorate(); poll(true); } });
   };
 
-  window.C82 = { poll, state: () => ({ on: ST.on, url: !!ST.url, key: !!ST.key, err }), reload: () => { load(); decorate(); }, apply };
+  /* leaving the app: hand over today once more, so the widget is right */
+  function bye() {
+    try { if (!ready() || typeof S === 'undefined' || !S || !S.items) return; const day = today(), dsig = JSON.stringify(day); if (dsig === daySig) return;
+      fetch(base() + '/lab/today', { method: 'POST', keepalive: true, headers: { 'x-aurora-key': ST.key, 'content-type': 'application/json' }, body: dsig }).then(r => { if (r.ok) { daySig = dsig; dayAt = Date.now(); } }).catch(() => {}); } catch (e) {}
+  }
+  window.C82 = { poll, today, state: () => ({ on: ST.on, url: !!ST.url, key: !!ST.key, err }), reload: () => { load(); decorate(); }, apply };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || typeof ACT === 'undefined') return setTimeout(start, 200);
     load(); decorate(); let t = 0;
     try { new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = 0; decorate(); }, 120); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); else bye(); });
+    window.addEventListener('pagehide', bye);
     setInterval(() => poll(), 30000); setTimeout(() => poll(true), 1500);
   }
   start();
