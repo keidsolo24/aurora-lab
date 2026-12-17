@@ -1043,7 +1043,7 @@
   }
   function mountSrc(root, desk) {
     const c = cardById(V.card); if (!c || c.type !== 'project' || !root) return;
-    const old = root.querySelector('.srcp'); const html = c.src ? srcPanel(c, desk) : addPanel(c, desk);
+    const old = root.querySelector('.srcp'); const html = c.src && c.src.url ? srcPanel(c, desk) : addPanel(c, desk);
     if (old) { if (old.classList.contains('srcadd') && !c.src && document.activeElement && old.contains(document.activeElement)) return; old.outerHTML = html; }
     else if (desk) { const t2 = root.querySelector('#dCardTitle'); if (!t2) return; t2.insertAdjacentHTML('afterend', html); }
     else { const after = root.querySelector('.cnote') || root.querySelector('.cname'); if (!after) return; after.insertAdjacentHTML('afterend', html); }

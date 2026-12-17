@@ -47,20 +47,20 @@
   let daySig = '', dayAt = 0;
   function apply(items) {
     const madeC = [], madeI = [], madeM = [], ticked = []; const seen = new Set(doneIds());
-    const step = (s, card) => { const t = clip(s && s.t, 120); if (!t) return; const it = { id: uid(), t, card: card.id, date: okDate(s.date), time: okTime(s.time), created: T(), src: 'claude' }; S.items.push(it); madeI.push(it); };
+    const step = (s, card) => { const t = clip(s && s.t, 120); if (!t) return; const it = { id: uid(), t, card: card.id, date: okDate(s.date), time: okTime(s.time), created: T(), src: 'claude' }; const mk = Number.isInteger(s.ms) && s.ms > 0 && card.ms && card.ms[s.ms - 1]; if (mk) it.ms = mk.id; S.items.push(it); madeI.push(it); };
     items.forEach(x => {
       if (!x || seen.has(x.id)) return;
       if (x.kind === 'card') {
         const name = clip(x.name, 60); if (!name) return;
         const type = ['project', 'habit', 'month'].includes(x.type) ? x.type : 'project';
-        const card = { id: uid(), name, type, color: COLORS[S.cards.length % COLORS.length], deadline: null, note: clip(x.note, 600), created: T(), ms: [], src: 'claude' };
+        const card = { id: uid(), name, type, color: COLORS[S.cards.length % COLORS.length], deadline: null, note: clip(x.note, 600), created: T(), ms: [], from: 'claude' };
         if (type === 'habit') card.goal = 3;
         S.cards.push(card); madeC.push(card);
         (x.ms || []).slice(0, 10).forEach(m => { const t = clip(m, 120); if (t) card.ms.push({ id: uid(), t, done: null }); });
         (x.steps || []).slice(0, 40).forEach(s => step(s, card));
       } else if (x.kind === 'steps') {
         let card = S.cards.find(c => norm(c.name) === norm(x.card));
-        if (!card) { card = { id: uid(), name: clip(x.card, 60) || L('From Claude', 'Z Clauda'), type: 'project', color: COLORS[S.cards.length % COLORS.length], deadline: null, note: '', created: T(), ms: [], src: 'claude' }; S.cards.push(card); madeC.push(card); }
+        if (!card) { card = { id: uid(), name: clip(x.card, 60) || L('From Claude', 'Z Clauda'), type: 'project', color: COLORS[S.cards.length % COLORS.length], deadline: null, note: '', created: T(), ms: [], from: 'claude' }; S.cards.push(card); madeC.push(card); }
         (x.steps || []).slice(0, 40).forEach(s => step(s, card));
       } else if (x.kind === 'done') {
         const i = S.items.find(y => y.id === x.iid), d = okDate(x.date); if (!i || !d || !occurs(i, d) || isDone(i, d) === !!x.done) return;
@@ -119,7 +119,7 @@
       }
       /* the C mark on things from Claude */
       document.querySelectorAll('[data-a="openItem"][data-id]:not([data-c82]),[data-a="toggle"][data-id]:not([data-c82])').forEach(el => { el.dataset.c82 = '1';
-        const i = S.items.find(x => x.id === el.dataset.id); if (!i || i.src !== 'claude') return; const want = norm(i.t); if (!want) return;
+        const i = S.items.find(x => x.id === el.dataset.id); if (!i || i.src !== 'claude' || (i.card && (cardById(i.card) || {}).from === 'claude')) return; const want = norm(i.t); if (!want) return;
         let row = el; for (let k = 0; k < 5 && row && !norm(row.textContent).includes(want); k++) row = row.parentElement;
         if (!row || row.querySelector('.c82b')) return;
         const t = row.querySelector('.v-rt') || [row, ...row.querySelectorAll('*')].filter(x => x.tagName !== 'svg' && norm(x.textContent) === want).pop();
@@ -148,6 +148,8 @@
   window.C82 = { poll, today, state: () => ({ on: ST.on, url: !!ST.url, key: !!ST.key, err }), reload: () => { load(); decorate(); }, apply };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || typeof ACT === 'undefined') return setTimeout(start, 200);
+    /* v2110 · a card from Claude carried src: 'claude', but src on a card means a connected data source: it would not open. Move the mark to from. */
+    try { let fixed = 0; S.cards.forEach(c => { if (c && c.src === 'claude') { delete c.src; c.from = 'claude'; fixed++; } }); if (fixed) { save(); rer(); } } catch (e) {}
     load(); decorate(); let t = 0;
     try { new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = 0; decorate(); }, 120); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); else bye(); });

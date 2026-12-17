@@ -17,11 +17,19 @@
   const chk = (i, d, c) => '<button class="a2-check a3ck k91ck" style="--c:' + c.color + '" data-a="toggle" data-id="' + i.id + '" data-d="' + d + '" aria-label="' + esc(L('Done', 'Hotovo')) + '"' + (isDone(i, d) ? ' aria-pressed="true"' : '') + '></button>';
   const when = (i, d) => { try { return A3.whenTxt ? A3.whenTxt(i, d) : (i.date || ''); } catch (e) { return i.date || ''; } };
 
+  /* v2110 · a step can belong to a milestone (i.ms): the steps show only the milestone you are on, later milestones show a count */
+  function msView(ms, cur, its) {
+    const ids = new Set(ms.map(m => m.id)), mOf = i => (i.ms && ids.has(i.ms) ? ms.findIndex(m => m.id === i.ms) : -1);
+    const linked = cur >= 0 && its.some(i => !i.done && mOf(i) >= 0);
+    let at = cur; if (linked) while (at < ms.length - 1 && !its.some(i => !i.done && mOf(i) <= at)) at++;
+    return { linked, at, later: k => its.filter(i => !i.done && mOf(i) === k).length, shows: i => !linked || mOf(i) <= at };
+  }
   /* ---------- project: a path to the milestones ---------- */
   function project(c) {
     const d = T(), ms = c.ms || [], cur = ms.findIndex(m => !m.done);
     const its = cardItems(c.id).filter(i => !i.repeat);
-    const open = its.filter(i => !i.done).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
+    const MV = msView(ms, cur, its), at = MV.at, later = MV.later, linked = MV.linked;
+    const open = its.filter(i => !i.done && MV.shows(i)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
     let nx = null; try { nx = projectStats(c.id).next; } catch (e) {}
     if (nx) { const k = open.findIndex(i => i.id === nx.id); if (k > 0) { open.splice(k, 1); open.unshift(nx); } }
     const done = its.filter(i => i.done).sort((a, b) => (b.doneOn || '').localeCompare(a.doneOn || ''));
@@ -34,10 +42,10 @@
     let path;
     if (!ms.length) path = sect(L('Now', 'Teď'), open.length ? (open.length + ' ' + L(open.length === 1 ? 'step' : 'steps', plural(open.length, 'krok', 'kroky', 'kroků'))) : '');
     else path = ms.map((m, k) => k < cur || (cur < 0) ? '<div class="k91m done"><span class="k91dt"></span><b>' + esc(m.t) + '</b><small>' + esc(L('reached', 'hotovo') + (m.done ? ' · ' + dayShort(m.done) : '')) + '</small></div>'
-      : k === cur ? sect(m.t, open.length + ' ' + L('open', plural(open.length, 'otevřený krok', 'otevřené kroky', 'otevřených kroků')))
-      : '<div class="k91m"><span class="k91dt"></span><b>' + esc(m.t) + '</b><small>' + esc(L('milestone', 'milník')) + '</small></div>').join('') + (cur < 0 ? sect(L('Now', 'Teď'), '') : '');
+      : k === at ? sect(m.t, open.length + ' ' + L('open', plural(open.length, 'otevřený krok', 'otevřené kroky', 'otevřených kroků')))
+      : '<div class="k91m"><span class="k91dt"></span><b>' + esc(m.t) + '</b><small>' + esc(linked && k > at && later(k) ? later(k) + ' ' + L(later(k) === 1 ? 'step' : 'steps', plural(later(k), 'krok', 'kroky', 'kroků')) : L('milestone', 'milník')) + '</small></div>').join('') + (cur < 0 ? sect(L('Now', 'Teď'), '') : '');
     const msBtn = '<button class="k91ms" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(ms.length ? L('Edit milestones', 'Upravit milníky') : L('Add milestones', 'Přidat milníky')) + '</button>';
-    const title = ms.length && cur >= 0 ? L('Path', 'Cesta') + ' · ' + ms[cur].t : L('Steps', 'Kroky') + (its.length ? ' · ' + done.length + ' / ' + its.length : '');
+    const title = ms.length && cur >= 0 ? L('Path', 'Cesta') + ' · ' + ms[at].t : L('Steps', 'Kroky') + (its.length ? ' · ' + done.length + ' / ' + its.length : '');
     return { title, body: '<div class="k91pa">' + path + '</div>' + doneRow + moms(c) + msBtn, empty: !its.length };
   }
 
@@ -172,7 +180,8 @@
   function p3project(c) {
     const d = T(), ms = c.ms || [], cur = ms.findIndex(m => !m.done);
     const its = cardItems(c.id).filter(i => !i.repeat);
-    const open = its.filter(i => !i.done).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
+    const MV = msView(ms, cur, its), at = MV.at, later = MV.later, linked = MV.linked;
+    const open = its.filter(i => !i.done && MV.shows(i)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
     let nx = null; try { nx = projectStats(c.id).next; } catch (e) {}
     if (nx) { const k = open.findIndex(i => i.id === nx.id); if (k > 0) { open.splice(k, 1); open.unshift(nx); } }
     const done = its.filter(i => i.done).sort((a, b) => (b.doneOn || '').localeCompare(a.doneOn || ''));
@@ -182,7 +191,7 @@
       : nowBox(c, L('Start here', 'Začni tady'), L('Add the first step', 'Přidej první krok'), L('one is enough, the rest comes later', 'stačí jeden, zbytek doplníš potom'), '<button class="k93btn" data-a="k93Add" data-id="' + c.id + '">' + esc(L('Add', 'Přidat')) + '</button>');
     const tabs = [['steps', L('Steps', 'Kroky'), open.length], ['path', L('Path', 'Cesta'), ms.length || null], ['moms', t('moments'), momN(c)]], on = tabOf(c, tabs);
     let body;
-    if (on === 'path') body = ms.length ? panel(ms.map((m, k) => '<div class="k93ms ' + (k < cur || cur < 0 ? 'dn' : k === cur ? 'nw' : '') + '" style="--c:' + c.color + '"><i></i><div><b>' + esc(m.t) + '</b><small>' + esc(k < cur || cur < 0 ? L('reached', 'hotovo') : k === cur ? L('you are here · ', 'teď jsi tady · ') + open.length + ' ' + L('open', plural(open.length, 'otevřený krok', 'otevřené kroky', 'otevřených kroků')) : L('milestone', 'milník')) + '</small></div></div>').join('')) + panel('<button class="k93lnk" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(L('Edit milestones', 'Upravit milníky')) + '</button>')
+    if (on === 'path') body = ms.length ? panel(ms.map((m, k) => '<div class="k93ms ' + (k < cur || cur < 0 ? 'dn' : k === at ? 'nw' : '') + '" style="--c:' + c.color + '"><i></i><div><b>' + esc(m.t) + '</b><small>' + esc(k < cur || cur < 0 ? L('reached', 'hotovo') : k === at ? L('you are here · ', 'teď jsi tady · ') + open.length + ' ' + L('open', plural(open.length, 'otevřený krok', 'otevřené kroky', 'otevřených kroků')) : linked && k > at && later(k) ? later(k) + ' ' + L(later(k) === 1 ? 'step' : 'steps', plural(later(k), 'krok', 'kroky', 'kroků')) : L('milestone', 'milník')) + '</small></div></div>').join('')) + panel('<button class="k93lnk" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(L('Edit milestones', 'Upravit milníky')) + '</button>')
       : panel(empty(L('No milestones yet', 'Zatím žádné milníky'), L('Split the project into two or three stops, so you see where you are.', 'Rozděl projekt na dvě tři zastávky, ať vidíš, kde jsi.')) + '<button class="k93btn k93sec" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(L('Add milestones', 'Přidat milníky')) + '</button>', 'ce');
     else if (on === 'moms') body = momPanel(c);
     else body = panel(open.map(i => row(i, i.date || d, c, when(i, d) || L('no day', 'bez dne'))).join('') + addRow(c, L('Add a step, e.g. test fri', 'Přidat krok, např. test pá')))
