@@ -40,13 +40,15 @@
     const doneRow = done.length ? '<button class="k91dn" data-a="k91Done" data-id="' + c.id + '"><span>' + esc(L('Done', 'Hotovo')) + ' · ' + done.length + '</span><i>' + (V.k91done === c.id ? '−' : '+') + '</i></button>' + (V.k91done === c.id ? '<div class="k91dl">' + done.map(i => '<div class="k91r dn"><button class="k91tt" data-a="openItem" data-id="' + i.id + '"><b>' + esc(i.t) + '</b><small>' + esc(i.doneOn ? dayShort(i.doneOn) : '') + '</small></button>' + chk(i, i.date || d, c) + '</div>').join('') + '</div>' : '') : '';
     const sect = (title, sub) => '<div class="k91m now" style="--c:' + c.color + '"><span class="k91dt"></span>' + (ms.length ? '<span class="k91kk">' + esc(L('You are here', 'Teď jsi tady')) + '</span>' : '') + '<b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '<div class="k91ss">' + now + rows + add + '</div></div>';
     let path;
-    if (!ms.length) path = sect(L('Now', 'Teď'), open.length ? (open.length + ' ' + L(open.length === 1 ? 'step' : 'steps', plural(open.length, 'krok', 'kroky', 'kroků'))) : '');
+    const deskL = !!(typeof DESK !== 'undefined' && DESK.on);
+    if (deskL && ms.length) path = cur < 0 ? sect(L('All milestones reached', 'Všechny milníky hotové'), '') : sect(ms[at].t, open.length + ' ' + L('open', plural(open.length, 'otevřený krok', 'otevřené kroky', 'otevřených kroků')));
+    else if (!ms.length) path = sect(L('Now', 'Teď'), open.length ? (open.length + ' ' + L(open.length === 1 ? 'step' : 'steps', plural(open.length, 'krok', 'kroky', 'kroků'))) : '');
     else path = ms.map((m, k) => k < cur || (cur < 0) ? '<div class="k91m done"><span class="k91dt"></span><b>' + esc(m.t) + '</b><small>' + esc(L('reached', 'hotovo') + (m.done ? ' · ' + dayShort(m.done) : '')) + '</small></div>'
       : k === at ? sect(m.t, open.length + ' ' + L('open', plural(open.length, 'otevřený krok', 'otevřené kroky', 'otevřených kroků')))
       : '<div class="k91m"><span class="k91dt"></span><b>' + esc(m.t) + '</b><small>' + esc(linked && k > at && later(k) ? later(k) + ' ' + L(later(k) === 1 ? 'step' : 'steps', plural(later(k), 'krok', 'kroky', 'kroků')) : L('milestone', 'milník')) + '</small></div>').join('') + (cur < 0 ? sect(L('Now', 'Teď'), '') : '');
     const msBtn = '<button class="k91ms" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(ms.length ? L('Edit milestones', 'Upravit milníky') : L('Add milestones', 'Přidat milníky')) + '</button>';
-    const title = ms.length && cur >= 0 ? L('Path', 'Cesta') + ' · ' + ms[at].t : L('Steps', 'Kroky') + (its.length ? ' · ' + done.length + ' / ' + its.length : '');
-    return { title, body: '<div class="k91pa">' + path + '</div>' + doneRow + moms(c) + msBtn, empty: !its.length };
+    const title = ms.length && cur >= 0 && !deskL ? L('Path', 'Cesta') + ' · ' + ms[at].t : L('Steps', 'Kroky') + (its.length ? ' · ' + done.length + ' / ' + its.length : '');
+    return { title, body: '<div class="k91pa">' + path + '</div>' + doneRow + moms(c) + (deskL ? '' : msBtn), empty: !its.length };
   }
 
   /* ---------- habit: today and the rhythm ---------- */
@@ -118,7 +120,9 @@
   }
 
   /* moments that belong to the card: shown in the middle whenever there are some */
+  let SPLIT = false;
   function moms(c) {
+    if (SPLIT) return '';
     let n = 0; try { n = cardMoments(c.id).length; } catch (e) {}
     if (!n || !A3.momGrid) return '';
     return '<div class="k91sub"><span class="lab">' + esc(t('moments')) + ' · ' + n + '</span></div><div class="k91mm"><div class="a3mog">' + A3.momGrid(c, 6) + '</div></div>';
@@ -291,11 +295,17 @@
     if (b.dataset.k91 === sig(c)) { tuck(mn, b.querySelector('.k91w .k91hr')); return; }
     b.dataset.k91 = sig(c);
     const keepY = (b.querySelector('.k91wb') || {}).scrollTop || 0;
-    b.querySelectorAll(':scope > .k91w').forEach(e => e.remove());
+    b.querySelectorAll(':scope > .k91w, :scope > .k91row2').forEach(e => e.remove());
     const hide = HIDE_D[c.type] || HIDE_D.project;
     [...mn.querySelectorAll('.a3bk[data-bk]')].forEach(x => { if (x.closest('.k88a')) return; if (hide[x.dataset.bk]) x.classList.add('k91x'); else if (x.parentElement === b || x.closest('.k88b')) d.appendChild(x); });
     [...b.children].forEach(x => { if (!x.classList.contains('k91w') && !x.classList.contains('a3bk') && x.textContent.trim() && !x.matches('.k91hold')) d.appendChild(x); });
-    b.insertAdjacentHTML('afterbegin', widget(c, mid(c), false));
+    /* v2111 · on the computer the middle is two blocks side by side: what to do, and the moments, so nothing hides below the fold */
+    SPLIT = true; let main; try { main = widget(c, mid(c), false); } finally { SPLIT = false; }
+    let mn2 = 0; try { mn2 = cardMoments(c.id).length; } catch (e) {}
+    const side = mn2 && A3.momGrid ? '<div class="k91w k91mo" style="--c:' + c.color + '"><div class="k91h"><span class="lab">' + esc(t('moments')) + ' · ' + mn2 + '</span><span class="k91hr"></span></div><div class="k91wb"><div class="a3mog k91mog">' + A3.momGrid(c, 12) + '</div></div></div>' : '';
+    b.insertAdjacentHTML('afterbegin', side ? '<div class="k91row2">' + main + side + '</div>' : main);
+    /* the moments live in the middle now: the old moments block on the right would show them twice */
+    d.querySelectorAll('.a3bk[data-bk="moments"]').forEach(x => x.classList.toggle('k91x', !!side));
     const guide = mn.querySelector('.k7e'); const wb0 = b.querySelector('.k91wb'); if (guide && wb0) wb0.insertBefore(guide, wb0.firstChild);
     try { A3.bindAdd && A3.bindAdd(b); } catch (e) {}
     tuck(mn, b.querySelector('.k91w .k91hr'));
@@ -334,6 +344,18 @@
     addEventListener('resize', closePop);
     kick();
   }
-  window.C91 = { run, project, habit, monthly, closePop };
+  /* v2111 · the path as its own block in the left panel on the computer: every milestone, where you are, how many steps wait */
+  function msLeft(c) {
+    if (c.type !== 'project') return '';
+    const ms = c.ms || [], cur = ms.findIndex(m => !m.done), its = cardItems(c.id).filter(i => !i.repeat), MV = msView(ms, cur, its);
+    if (!ms.length) return '<div class="k91ml e" data-h="e' + c.id + lang() + '"><span class="a2-lab">' + esc(L('Path', 'Cesta')) + '</span><p>' + esc(L('Split the project into two or three stops.', 'Rozděl projekt na dvě tři zastávky.')) + '</p><button class="k91mlb" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(L('Add milestones', 'Přidat milníky')) + '</button></div>';
+    const ids = new Set(ms.map(m => m.id)), cnt = k => its.filter(i => !i.done && i.ms === ms[k].id).length;
+    const rows = ms.map((m, k) => { const st = k < cur || cur < 0 ? 'dn' : k === MV.at ? 'nw' : '';
+      const sub = st === 'dn' ? L('reached', 'hotovo') + (m.done ? ' · ' + dayShort(m.done) : '') : st === 'nw' ? L('you are here', 'teď jsi tady') : MV.linked && cnt(k) ? cnt(k) + ' ' + L(cnt(k) === 1 ? 'step' : 'steps', plural(cnt(k), 'krok', 'kroky', 'kroků')) : L('milestone', 'milník');
+      return '<div class="k91mr ' + st + '"><i></i><div><b>' + esc(m.t) + '</b><small>' + esc(sub) + '</small></div></div>'; }).join('');
+    const h = ms.map(m => m.id + (m.done || '') + m.t).join('|') + MV.at + its.filter(i => !i.done).length + lang();
+    return '<div class="k91ml" data-h="' + esc(h) + '" style="--c:' + c.color + '"><span class="a2-lab">' + esc(L('Path', 'Cesta')) + ' · ' + (cur < 0 ? ms.length : cur) + ' / ' + ms.length + '</span>' + rows + '<button class="k91mlb" data-a="k7MsEdit" data-id="' + c.id + '">' + esc(L('Edit milestones', 'Upravit milníky')) + '</button></div>';
+  }
+  window.C91 = { run, project, habit, monthly, closePop, msLeft };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

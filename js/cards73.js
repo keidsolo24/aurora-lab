@@ -150,17 +150,18 @@
   }
   const wkLabel = ws => { const k = Math.round(daysBetween(ws, weekStart(T())) / 7); return k <= 0 ? L('This week', 'Tento týden') : k === 1 ? L('Last week', 'Minulý týden') : L('Week of ', 'Týden od ') + dayShort(ws); };
   function histBlk(c, isDesk) {
-    const rows = histRows(c); const gal = c.hview === 'gal'; const a = A3();
+    /* v2111 · on the computer the right side is for what happened: finished steps and milestones; the moments live in the middle */
+    const rows = histRows(c).filter(r => !(isDesk && typeof DESK !== 'undefined' && DESK.on && r.k === 'm')); const gal = c.hview === 'gal'; const a = A3();
     const shots = rows.filter(r => r.k === 'm' && a.thumb && a.thumb(r.m));
     const sw = shots.length ? '<span class="k7sw"><button class="' + (gal ? '' : 'on') + '" data-a="k7Hv" data-id="' + c.id + '" data-k="list">' + esc(L('List', 'Seznam')) + '</button><button class="' + (gal ? 'on' : '') + '" data-a="k7Hv" data-id="' + c.id + '" data-k="gal">' + esc(L('Gallery', 'Galerie')) + '</button></span>' : '';
     let body;
     if (!rows.length) body = '<div class="a2-glass a2-in k7he"><div class="k7gsk"><i></i><i></i><i></i></div><span class="a2-t3 k7sm">' + esc(L('Finished steps and screenshots from the Board line up here by week.', 'Splněné kroky a screenshoty z boardu se tu řadí po týdnech.')) + '</span></div>';
     else if (gal) body = '<div class="a2-glass a2-in k7hg">' + shots.slice(0, 12).map(r => '<button class="k7hs" style="background-image:url(' + esc(a.thumb(r.m)) + ')" data-a="viewMoment" data-id="' + r.m.id + '" aria-label="' + esc(r.t) + '"><em>' + esc(dayShort(r.d)) + '</em></button>').join('') + '</div>';
-    else { const all = V.k7hall === c.id; const cut = all ? rows : rows.slice(0, 8); let lastW = null, h = '';
+    else { const dsk = isDesk && typeof DESK !== 'undefined' && DESK.on, all = dsk || V.k7hall === c.id; const cut = all ? rows : rows.slice(0, 8); let lastW = null, h = '';
       cut.forEach((r, k) => { const ws = weekStart(r.d); if (ws !== lastW) { h += '<span class="a2-lab k7hw">' + esc(wkLabel(ws)) + '</span>'; lastW = ws; }
         const u = r.k === 'm' && a.thumb ? a.thumb(r.m) : '';
         h += '<div class="k7hr' + (r.k === 's' ? ' s' : '') + '"' + (r.k === 'm' ? ' role="button" data-a="viewMoment" data-id="' + r.m.id + '"' : '') + '><span class="k7hd"><i style="background:' + (r.k === 's' ? '#ffd36b' : r.k === 'm' ? 'transparent;box-shadow:inset 0 0 0 2px ' + c.color : c.color) + '"></i></span><span class="k7hb"><span class="a2-t3">' + esc(dayShort(r.d) + ' · ' + (r.k === 's' ? L('milestone', 'milník') : r.k === 'm' ? mKind(r.m).toLowerCase() : L('done', 'hotovo'))) + '</span><b>' + esc(r.t) + '</b>' + (u ? '<span class="k7hi" style="background-image:url(' + esc(u) + ')"></span>' : '') + '</span></div>'; });
-      body = '<div class="a2-glass a2-in k7hl">' + h + (rows.length > 8 ? '<button class="k7hm a2-t2" data-a="k7HAll" data-id="' + c.id + '">' + esc(all ? L('Show less', 'Zobrazit méně') : L('Whole history · ', 'Celá historie · ') + rows.length) + '</button>' : '') + '</div>'; }
+      body = '<div class="a2-glass a2-in k7hl">' + h + (rows.length > 8 && !dsk ? '<button class="k7hm a2-t2" data-a="k7HAll" data-id="' + c.id + '">' + esc(all ? L('Show less', 'Zobrazit méně') : L('Whole history · ', 'Celá historie · ') + rows.length) + '</button>' : '') + '</div>'; }
     return '<div class="k7lay">' + layer(2, L('History', 'Historie'), sw) + body + '</div>';
   }
   ACT.k7Hv = el => { const c = cardById(el.dataset.id); if (!c) return; c.hview = el.dataset.k === 'gal' ? 'gal' : 'list'; save(); haptic(); rer(); };

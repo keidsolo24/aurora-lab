@@ -260,6 +260,9 @@
         }
         const lk = m.querySelector(':scope > .p7lnks'); if (lk) a.appendChild(lk);
         if (!c.team) paintRow(a, c);
+        /* v2111 · the path of milestones sits in the left panel, under the card's number */
+        if (window.C91 && C91.msLeft) { const h = C91.msLeft(c), cur = a.querySelector(':scope > .k91ml'), key = (h.match(/data-h="([^"]*)"/) || [])[1];
+          if (!h) { if (cur) cur.remove(); } else if (!cur || cur.dataset.h !== key) { if (cur) cur.remove(); const before = a.querySelector(':scope > .k88s, :scope > .p7lnks'); if (before) before.insertAdjacentHTML('beforebegin', h); else a.insertAdjacentHTML('beforeend', h); } }
         const d = z.querySelector(':scope > .k88d'); paintData(d, c, true);
         const mir = !!(c.ser && V.k88mir === c.ser && rowOf(c).length > 1), curM = m.querySelector(':scope > .k88m');
         if (mir) { const h = mirrorHtml(c, false), key = (h.match(/data-h="([^"]*)"/) || [])[1]; if (!curM || curM.dataset.h !== key) { if (curM) curM.remove(); z.insertAdjacentHTML('afterend', h); } } else if (curM) curM.remove();
