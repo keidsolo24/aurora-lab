@@ -253,7 +253,7 @@
           const tb = el('div', 'k88tb'); tb.innerHTML = '<button class="a2-icon" data-a="closeCard" aria-label="' + esc(L('Back', 'Zpět')) + '">' + ico('back', 20, 2.2) + '</button>';
           a.appendChild(tb); a.appendChild(tit);
           rest.forEach(x => b.appendChild(x));
-          blocks.forEach(x => { const k = x.dataset.bk; (SUM[k] ? a : RIGHT[k] ? d : b).appendChild(x); });
+          blocks.forEach(x => { const k = x.dataset.bk; /* v2112 · a habit keeps its streak and record on the left, next to the week */ (SUM[k] || (c.type === 'habit' && k === 'stats') ? a : RIGHT[k] ? d : b).appendChild(x); });
           old.forEach(x => x.remove());
           m.insertBefore(z, m.firstChild); m.insertBefore(a, z);
           m.style.setProperty('--cc', c.color);

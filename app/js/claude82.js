@@ -58,6 +58,14 @@
         S.cards.push(card); madeC.push(card);
         (x.ms || []).slice(0, 10).forEach(m => { const t = clip(m, 120); if (t) card.ms.push({ id: uid(), t, done: null }); });
         (x.steps || []).slice(0, 40).forEach(s => step(s, card));
+        /* v2112 · a whole card: its deadline and the moments behind the plan (decisions, links, what is on you) */
+        const due = okDate(x.due); if (due && type === 'project') card.deadline = due;
+        (x.moms || []).slice(0, 8).forEach((m, k) => {
+          if (!m) return; const ts = Date.now() - k * 1000;
+          if (m.kind === 'link') { const u = okUrl(m.url), t = clip(m.title, 200); if (!u) return; let site = ''; try { site = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
+            const mo = { id: uid(), kind: 'link', url: u, title: t || site, site, card: card.id, d: T(), ts, src: 'claude' }; S.moments.push(mo); madeM.push(mo); }
+          else { const note = clip(m.text, 300); if (!note) return; const mo = { id: uid(), kind: 'note', note, card: card.id, d: T(), ts, src: 'claude' }; S.moments.push(mo); madeM.push(mo); }
+        });
       } else if (x.kind === 'steps') {
         let card = S.cards.find(c => norm(c.name) === norm(x.card));
         if (!card) { card = { id: uid(), name: clip(x.card, 60) || L('From Claude', 'Z Clauda'), type: 'project', color: COLORS[S.cards.length % COLORS.length], deadline: null, note: '', created: T(), ms: [], from: 'claude' }; S.cards.push(card); madeC.push(card); }
