@@ -110,16 +110,19 @@
   ACT.p5FoodPh = el => openAdd({ card: el.dataset.id, mode: 'note' });
 
   /* ---------- 2 · Add-ons ---------- */
+  /* v2113: inside the iPhone app the own-automation rows (they open the owner's DLC page) stay hidden */
+  const natHide = () => !!window.NATIVE && !document.documentElement.classList.contains('ndev');
   const CON = () => [
     ['sheet', 'G', '#1f9d55', 'Google Sheets', L('tables, schedules', 'tabulky, rozpisy'), 'link', 'docs.google.com/spreadsheets/…'],
     ['yt', 'Y', '#e0342b', 'YouTube', L('views, subscribers', 'zhlédnutí, odběry'), 'link', 'youtube.com/@…'],
     ['cal', 'C', '#3b7de0', 'Google Calendar', L('events in Plan', 'události v Planu'), 'link', 'calendar.google.com/…'],
-    ['keiro', 'K', '#8b6cf0', 'Keiro', L('your automation', 'tvůj automat'), 'own'],
+    /* v2113: Keiro is Matej's own tool, so it shows only where it is switched on */
+    ...(window.KCFG && KCFG().on ? [['keiro', 'K', '#8b6cf0', 'Keiro', L('your automation', 'tvůj automat'), 'own']] : []),
     ['make', 'M', '#7a4dff', 'Make / n8n', L('your own address', 'vlastní adresa'), 'own'],
     ['ig', 'I', '#d6408f', 'Instagram', L('followers, reach', 'sledující, dosah'), 'soon'],
     ['tt', 'T', '#111', 'TikTok', L('videos, reach', 'videa, dosah'), 'soon'],
     ['strava', 'R', '#f26322', 'Strava', L('runs, km', 'běhy, km'), 'soon'],
-    ['notion', 'N', '#444', 'Notion', L('databases, tasks', 'databáze, úkoly'), 'soon']];
+    ['notion', 'N', '#444', 'Notion', L('databases, tasks', 'databáze, úkoly'), 'soon']].filter(x => !(x[5] === 'own' && natHide()));
   const SKI = () => [['edit', '✂', '#2b8f9b', 'Edit', L('cut, captions, sounds, graphics', 'střih, titulky, zvuky, grafika'), 'Plus']];
   let AO = 'con';
   function addOns(tab) {
@@ -128,8 +131,8 @@
     const con = '<div class="fld in big lkf"><input id="p5Url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="' + esc(L('Paste a link · Aurora recognises it', 'Vlož odkaz · Aurora pozná, co to je')) + '"></div>'
       + '<div class="p5list">' + CON().map(x => '<button class="p5it press' + (x[5] === 'soon' ? ' off' : '') + '" data-k="' + x[0] + '"><i style="background:' + x[2] + '">' + x[1] + '</i><span><b>' + esc(x[3]) + '</b><small>' + esc(x[4]) + '</small></span>' + tag(x[5]) + '</button>').join('') + '</div>';
     const ski = '<div class="p5list">' + SKI().map(x => '<button class="p5it press" data-s="' + x[0] + '"><i style="background:' + x[2] + '">' + x[1] + '</i><span><b>' + esc(x[3]) + '</b><small>' + esc(x[4]) + '</small></span><span class="p5tg pl">' + x[5] + '</span></button>').join('') + '</div><p class="p5ft">' + esc(L('More skills will land here.', 'Další skilly přibudou sem.')) + '</p>';
-    openSheet({ title: 'Add-ons', leftLabel: L('Close', 'Zavřít'), cls: 'p5sh p5ao',
-      body: '<div class="p5seg"><button data-t="con" class="' + (AO === 'con' ? 'on' : '') + '">Connectors</button><button data-t="ski" class="' + (AO === 'ski' ? 'on' : '') + '">Skills</button></div><div id="p5AoB">' + (AO === 'con' ? con : ski) + '</div>',
+    openSheet({ title: L('Add-ons', 'Doplňky'), leftLabel: L('Close', 'Zavřít'), cls: 'p5sh p5ao',
+      body: '<div class="p5seg"><button data-t="con" class="' + (AO === 'con' ? 'on' : '') + '">' + esc(L('Connectors', 'Napojení')) + '</button><button data-t="ski" class="' + (AO === 'ski' ? 'on' : '') + '">' + esc(L('Skills', 'Skilly')) + '</button></div><div id="p5AoB">' + (AO === 'con' ? con : ski) + '</div>',
       mount: el => {
         el.querySelectorAll('.p5seg button').forEach(b => b.onclick = () => { AO = b.dataset.t; el.querySelectorAll('.p5seg button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('#p5AoB').innerHTML = AO === 'con' ? con : ski; wire(el); haptic(); });
         wire(el);

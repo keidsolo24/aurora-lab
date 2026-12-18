@@ -300,6 +300,7 @@ const undatedItems = () => S.items.filter(i => !i.repeat && !i.date && !i.done);
 function todayList() { const d = T(); return [...overdueItems(), ...itemsOn(d)]; }
 function setDone(i, d, val) {
   if (val && typeof useCount === 'function') useCount('checks');
+  if (val && window.NATIVE && NATIVE.haptic) { try { NATIVE.haptic('success'); window.__hapAt = Date.now(); } catch (e) {} }
   if (i.repeat === 'monthly') { const k = mKey(i, d); i.mDone = i.mDone || {}; if (val) i.mDone[k] = T(); else delete i.mDone[k]; d = k; }
   if (i.repeat) {
     i.doneDates = i.doneDates || [];

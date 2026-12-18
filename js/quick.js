@@ -67,7 +67,7 @@
     ['habit', ico('repeat', 20, 2), L('Habit', 'Návyk'), L('something you repeat', 'co opakuješ'), '#3fc483'],
     ['project', ico('flame', 20, 2), L('Project', 'Projekt'), L('get it done by a date', 'dotáhnout do termínu'), '#f2a541'],
     ['month', ico('cal', 20, 2), L('Monthly', 'Měsíčně'), L('bills, things each month', 'platby, věci každý měsíc'), '#5fb2d4'],
-    ['addons', ico('plus', 20, 2.2), 'Add-ons', L('connectors and skills', 'connectors a skilly'), '#8b6cf0']];
+    ['addons', ico('plus', 20, 2.2), L('Add-ons', 'Doplňky'), L('connectors and skills', 'napojení a skilly'), '#8b6cf0']];
   function paint(el) {
     const r = read(Q.text), ty = Q.type || (r.name ? r.type : null);
     el.querySelector('#qcPrev').innerHTML = line(r);

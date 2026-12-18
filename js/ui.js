@@ -51,7 +51,8 @@ const IC = {
   server: '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/>',
 };
 function ico(n, s = 20, w = 2) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
-const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+/* v2113: in the iPhone app the tap is a real one (window.NATIVE from the shell); a done tick just played its own, so skip the echo */
+const haptic = style => { try { if (window.NATIVE && NATIVE.haptic) { if (Date.now() - (window.__hapAt || 0) > 120) NATIVE.haptic(style || 'light'); return; } navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
 
 /* ---------- geometry ---------- */
 function polar(C, r, a) { const t = a * Math.PI / 180; return [C + r * Math.sin(t), C - r * Math.cos(t)]; }

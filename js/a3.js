@@ -1082,7 +1082,7 @@
       ['ai', L('Aurora suggests', 'Aurora navrhuje'), k7() ? k7().setRows(srow2, tg) : ''],
       ['notif', L('Notifications', 'Notifikace'), srow2('notifPage', esc(L('Reminders for plans', 'Připomínky k plánům')), '<span class="a2-t2">' + esc(S.push && S.push.on ? L('On', 'Zap') : L('Off', 'Vyp')) + ' ›</span>') + srow2('toggleNudges', esc(t('nudges')), tg(S.nudges))],
       ['tools', L('Tools', 'Nástroje'), srow2('srcSetup', esc(L('Sources', 'Zdroje')), '<span class="a2-t2">' + esc(srcN ? srcN + ' ' + L('connected', plural(srcN, 'připojený', 'připojené', 'připojených')) : L('Link reader', 'Čtečka odkazů')) + ' ›</span>') + srow2('keiroSettings', esc(L('Automation', 'Automatizace')), '<span style="color:' + (kOn ? 'var(--okc)' : 'var(--t2)') + '">' + esc(kOn ? L('On', 'Zap') : L('Off', 'Vyp')) + ' ›</span>')
-        + (st && st.daily ? '<div class="a3sr col"><div class="a3srh"><span class="a3srl">Studio · ' + esc(L('videos today', 'videa dnes')) + '</span><span class="a2-t2 a2-num"><b style="color:var(--cream)">' + (st.used || 0) + '</b> / ' + st.daily + '</span></div><span class="a3bar2"><span class="a2-grow" style="width:' + Math.min(100, (st.used || 0) / st.daily * 100).toFixed(0) + '%"></span></span></div>' : '')],
+        + (st && st.daily ? '<div class="a3sr col a3studio"><div class="a3srh"><span class="a3srl">Studio · ' + esc(L('videos today', 'videa dnes')) + '</span><span class="a2-t2 a2-num"><b style="color:var(--cream)">' + (st.used || 0) + '</b> / ' + st.daily + '</span></div><span class="a3bar2"><span class="a2-grow" style="width:' + Math.min(100, (st.used || 0) / st.daily * 100).toFixed(0) + '%"></span></span></div>' : '')],
       ['help', L('Help', 'Pomoc'), srow2('a3Check', esc(L('Connection check', 'Kontrola spojení')), chev) + srow2('feedback', esc(L('Send feedback', 'Napsat feedback')), chev) + srow2('tutorial', esc(L('How Aurora works', 'Jak Aurora funguje')), '<span class="a2-t2">1 min ›</span>') + srow2('pickLang', esc(t('language')), '<span class="a2-t2">' + esc(t('lang_' + S.lang)) + ' ›</span>') + srow2('exportData', esc(t('backup')), chev) + srow2('restoreData', esc(t('restore')), chev)]
     ];
   }
@@ -1093,7 +1093,7 @@
     h += '<div class="a2-in b7g4 b7set" style="--i:2">' + b7tile(B7.pink, t('appearance'), S.mode === 'light' ? L('Light', 'Světlý') : L('Dark', 'Tmavý'), L('mode, motion, orb', 'režim, pohyb, orb'), 'lookPage')
       + b7tile(B7.teal, L('Reminders', 'Připomínky'), S.push && S.push.on ? L('On', 'Zap') : L('Off', 'Vyp'), '', 'notifPage')
       + b7tile(B7.orange, L('Sunday', 'Neděle'), S.weekly !== false ? L('On', 'Zap') : L('Off', 'Vyp'), L('your week', 'tvůj týden'), 'toggleWeekly')
-      + b7tile(B7.blue, 'Add-ons', S.cards.filter(c => c.src).length + (KX() && KX().C.on ? 1 : 0), L('connected', 'napojeno'), 'b7Addons') + '</div>';
+      + b7tile(B7.blue, L('Add-ons', 'Doplňky'), S.cards.filter(c => c.src).length + (KX() && KX().C.on ? 1 : 0), L('connected', 'napojeno'), 'b7Addons') + '</div>';
     g.forEach(([k, lab, rows], i) => { if (k === 'look') return; h += (k === 'ai' ? '<span class="a3sl2" style="height:6px"></span>' : '<span class="a2-lab a3sl2">' + esc(lab) + '</span>') + '<div class="a2-glass a2-in a3grp' + (k === 'ai' ? ' k7aig' : '') + '" style="--i:' + (3 + i) + '">' + rows + '</div>'; });
     return h + '<button class="a2-in a3foot" style="--i:8" data-a="a3LabPage">Aurora 2.0 · Lab ' + esc(L('tools', 'nástroje')) + ' ›</button></div>';
   }
@@ -1178,7 +1178,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2112 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2113 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
