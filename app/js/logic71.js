@@ -62,9 +62,11 @@
       + '<span class="r7l">' + esc(L('Steps, one per line', 'Kroky, každý na řádek')) + '</span><div class="fld in"><textarea id="r7St" rows="4" placeholder="' + esc(L('Find free days\nWrite the shifts\nSend to the team', 'Zjistit volna\nSepsat směny\nPoslat týmu')) + '">' + esc(F.steps) + '</textarea></div></div>';
     const month = '<div class="r7f" data-for="month"><span class="r7l">' + esc(L('Window in the month (from – to)', 'Okno v měsíci (od – do)')) + '</span><div class="k7w2"><div class="fld in"><input id="k7Wf" type="number" inputmode="numeric" min="1" max="31" value="' + F.from + '"></div><span>–</span><div class="fld in"><input id="k7Wt" type="number" inputmode="numeric" min="1" max="31" value="' + F.to + '"></div></div></div>';
     if (F.edit) return '<div class="fld in big"><input id="r7Name" autocomplete="off" enterkeyhint="done" placeholder="' + esc(L('Name of the card', 'Název karty')) + '" value="' + esc(F.name) + '"></div>' + seg + habit + proj + '<div class="r7sum" id="r7Sum"></div>';
-    const tiles = '<div class="k7ty">' + TY().map(([k, n, c, b, s2]) => '<button type="button" data-ty="' + k + '" style="--c:' + c + '" aria-pressed="' + (F.type === k) + '"><span class="k7tyd"></span><span class="k7tyt"><b>' + esc(b) + '</b><span>' + esc(s2) + '</span></span></button>').join('') + '</div>';
-    return '<h2 class="k7q">' + esc(L('What do you want to track?', 'Co chceš sledovat?')) + '</h2><span class="r7l">' + esc(L('Write it your way', 'Napiš to po svém')) + '</span><div class="fld in big"><input id="r7Name" autocomplete="off" enterkeyhint="done" placeholder="' + esc(L('Gym, Aurora app, Invoices…', 'Gym, Aurora appka, Faktury…')) + '" value="' + esc(F.name) + '"></div>'
-      + '<span class="r7l">' + esc(L('Or start here', 'Nebo začni tady')) + '</span>' + tiles
+    /* v2114: three plain choices, a coloured icon instead of a colour blob, the short name only */
+    const TYI = { habit: 'repeat', project: 'flame', month: 'cal' };
+    const tiles = '<div class="k7ty k7ty3">' + TY().map(([k, n, c, b]) => '<button type="button" data-ty="' + k + '" style="--c:' + c + '" aria-pressed="' + (F.type === k) + '" aria-label="' + esc(b) + '">' + ico(TYI[k], 22, 2.2) + '<b>' + esc(n) + '</b></button>').join('') + '</div>';
+    return '<h2 class="k7q">' + esc(L('What do you want to track?', 'Co chceš sledovat?')) + '</h2><div class="fld in big"><input id="r7Name" autocomplete="off" enterkeyhint="done" placeholder="' + esc(L('Gym, Aurora app, Invoices…', 'Gym, Aurora appka, Faktury…')) + '" value="' + esc(F.name) + '"></div>'
+      + tiles
       + '<button type="button" class="k7more" id="k7More" aria-expanded="' + !!F.more + '"><span>' + esc(L('More · rhythm, deadline, steps', 'Víc · rytmus, termín, kroky')) + '</span><i>›</i></button><div id="k7MoreBox">' + habit + proj + month + '</div>'
       + '<div class="r7sum" id="r7Sum"></div>';
   }
@@ -75,7 +77,7 @@
     const mb = el.querySelector('#k7MoreBox'); if (mb) { mb.hidden = !F.more; const mo = el.querySelector('#k7More'); mo.classList.toggle('on', !!F.more); mo.setAttribute('aria-expanded', !!F.more); }
     el.querySelectorAll('.r7n button').forEach(b => b.classList.toggle('on', +b.dataset.n === F.days.length));
     el.querySelectorAll('.r7d button').forEach(b => b.classList.toggle('on', F.days.includes(+b.dataset.d)));
-    { const sm = el.querySelector('#r7Sum'), t0 = F.name.trim() ? summary() : ''; sm.textContent = t0; sm.hidden = !t0; }   /* v2114: no hint box before there is a name */
+    { const sm = el.querySelector('#r7Sum'), t0 = F.name.trim() && (F.more || F.edit) ? summary() : ''; sm.textContent = t0; sm.hidden = !t0; }   /* v2114: no hint box before there is a name */
     const sv = document.getElementById('sheetSave'); if (sv) sv.disabled = !F.name.trim() || (F.type === 'habit' && !F.days.length);
   }
   function form(text, opts) {

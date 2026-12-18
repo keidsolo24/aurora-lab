@@ -132,13 +132,19 @@
     try { const a = scr.getBoundingClientRect(), b = hero.getBoundingClientRect(), l = Math.round(b.left - a.left), r = Math.round(a.right - b.right), t = Math.round(b.top - a.top + scr.scrollTop);
       hero.style.margin = -t + 'px ' + -r + 'px 0 ' + -l + 'px'; hero.style.paddingTop = 'max(' + (t + 6) + 'px, calc(env(safe-area-inset-top, 0px) + 18px))'; } catch (e) {}   /* v2106: never under the clock and the notch */
   }
-  /* v2114: on scroll the coloured head does not leave; it folds to the week strip and stays on top, like the card head */
+  /* v2114: when the coloured head scrolls away, a slim bar in the same colours slides in on top:
+     the day and the week as small days (tap one to jump), like the card head turns into its small bar */
   function stick(hero) {
-    if (!hero) return;
-    const set = () => { try { const wk = q('.u104wk', hero), seg = q('.u104seg', hero), keep = wk || seg; if (!keep) return;
-      const h = hero.offsetHeight, v = hero.getBoundingClientRect().bottom - keep.getBoundingClientRect().top + 8;
-      if (h && v > 0 && v < h) { hero.style.setProperty('--u114h', h + 'px'); hero.style.setProperty('--u114v', Math.round(v) + 'px'); hero.classList.add('u114s'); } } catch (e) {} };
-    set(); requestAnimationFrame(set); setTimeout(set, 400);
+    const scr = q('#s-plan'); if (!hero || !scr) return;
+    const old = q(':scope > .u114bar', scr); if (old) old.remove();
+    const wk = q('.u104wk', hero), h3 = q('h3', hero), sub = q('p', hero);
+    const bar = document.createElement('div'); bar.className = 'u114bar'; bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<div class="u114t"><b>' + esc(h3 ? h3.textContent : '') + '</b><small>' + esc(sub ? sub.textContent.replace(/^[^·]*·\s*/, '') : '') + '</small></div>' + (wk ? '<div class="u114wk">' + wk.innerHTML + '</div>' : '');
+    bar.querySelectorAll('button').forEach(b => b.setAttribute('tabindex', '-1'));
+    scr.insertBefore(bar, scr.firstChild);
+    const tick = () => { const on = scr.scrollTop > Math.max(60, hero.offsetHeight - 70); if (bar.classList.contains('on') !== on) { bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', String(!on)); bar.querySelectorAll('button').forEach(b => b.setAttribute('tabindex', on ? '0' : '-1')); } };
+    if (!scr._u114) { scr._u114 = 1; let raf = 0; scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const b = q(':scope > .u114bar', scr), hh = q('.u104hero', scr); if (b && hh) { const on = scr.scrollTop > Math.max(60, hh.offsetHeight - 70); if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-hidden', String(!on)); b.querySelectorAll('button').forEach(x => x.setAttribute('tabindex', on ? '0' : '-1')); } } }); }, { passive: true }); }
+    tick();
   }
   function plan() {
     const el = q('#s-plan'); if (!el || desk()) return; const mode = V.planMode || 'list';
