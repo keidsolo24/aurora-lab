@@ -41,15 +41,40 @@
     const none = S.moments.filter(m => !m.card || !cardById(m.card)).length, team = !!(window.T98 && T98.isOn());
     const wait = team ? S.items.filter(i => i.src === 'team' && !i.done && i.ask).length : 0;
     return '<div class="u104h">'
-      + (S.u104intro ? '' : '<div class="u104in a2-in" style="--i:2"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
-      + '<div class="a2-glass u104sec a2-in" style="--i:2"><span class="a2-lab">' + esc(L('Today', 'Dnes') + ' · ' + (all.length ? left + ' ' + L('left', 'zbývá') : L('nothing planned', 'nic v plánu'))) + '</span>'
+      + (true ? '' : '<div class="u104in a2-in" style="--i:2"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
+      + (true ? '' : '<div class="a2-glass u104sec a2-in" style="--i:2"><span class="a2-lab">' + esc(L('Today', 'Dnes') + ' · ' + (all.length ? left + ' ' + L('left', 'zbývá') : L('nothing planned', 'nic v plánu'))) + '</span>'
       + (show.length ? show.map(i => row(i, td)).join('') : '<button class="u104add" data-a="add" data-date="' + td + '">+ ' + esc(L('Add to Today', 'Přidat na dnešek')) + '</button>')
-      + (all.length > show.length ? '<button class="u104more" data-a="u104Plan">' + esc(L('All ' + all.length + ' in Plan', 'Všech ' + all.length + ' v Plánu')) + ' ›</button>' : '') + '</div>'
+      + (all.length > show.length ? '<button class="u104more" data-a="u104Plan">' + esc(L('All ' + all.length + ' in Plan', 'Všech ' + all.length + ' v Plánu')) + ' ›</button>' : '') + '</div>')
       + '<div class="u104two a2-in" style="--i:3"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
-      + '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button></div>'
-      + (team ? '<button class="a2-glass u104team a2-in" style="--i:4" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
-      + (q('#s-home #hstack') ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More: now, together, tip of the day', 'Víc: teď, Spolu, tip dne')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '')
+      + tile2(none, wait) + '</div>'
+      + (window.H114 && H114.quick ? H114.quick() : '')
+      + (false ? '<button class="a2-glass u104team a2-in" style="--i:4" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
       + '</div>';
+  }
+  /* v2114: the second tile is the Board, or the crew when something waits for you (the crew row is gone) */
+  function tile2(none, wait) {
+    if (wait) return '<button class="u104tile u104bl u114crew" data-a="t98Open"><span class="a2-lab">' + esc(L('Crew', 'Parta')) + '</span><b class="a2-d a2-num">' + wait + '</b><span>' + esc(L('waiting for you', 'čeká na tebe')) + '</span><span class="u114f">' + face('vedouci', 'sm') + face('marketing', 'sm ov') + '</span></button>';
+    return '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button>';
+  }
+  /* v2114: the old stack under "More" moves into the top block: Today first, then later today, now, together, tips… swipe sideways */
+  const SKIP = { a3cards: 1, b7week: 1, week: 1, a3ideas: 1, board: 1, keiro: 1, a3now: 1, pak: 1, tip: 1, acc: 1 };
+  function carousel(hero, st) {
+    if (!hero || !st) return;
+    /* the pages after Today: Astro's suggestion, shortcuts, a tip; then what is left of the old stack (news from shared cards and the like) */
+    const mine = window.H114 ? H114.pages() : [];
+    const keep = mine.concat([...st.querySelectorAll('.hcard')].filter(c => !SKIP[c.dataset.k])).slice(0, 5);
+    const car = document.createElement('div'); car.className = 'u114car h0 a2-in'; car.style.setProperty('--i', '1');
+    const track = document.createElement('div'); track.className = 'u114tr'; track.setAttribute('aria-label', L('Today and more, scroll up or down', 'Dnes a víc, posuň nahoru nebo dolů'));
+    hero.parentNode.insertBefore(car, hero); car.appendChild(track);
+    const slide = el => { const s = document.createElement('div'); s.className = 'u114sl'; s.appendChild(el); track.appendChild(s); };
+    slide(hero); keep.forEach(c => { c.classList.add('u114pg'); slide(c); });
+    st.classList.add('u114gone');
+    const fit = () => { const h = hero.offsetHeight; if (h) track.style.height = h + 'px'; }; fit(); requestAnimationFrame(fit); setTimeout(fit, 400);
+    if (keep.length) {
+      const dots = document.createElement('div'); dots.className = 'u114dots'; dots.innerHTML = [hero].concat(keep).map((_, k) => '<button type="button" aria-label="' + esc(L('Page ', 'Strana ') + (k + 1)) + '"><i' + (k ? '' : ' class="on"') + '></i></button>').join(''); car.appendChild(dots);
+      dots.querySelectorAll('button').forEach((b, k) => b.addEventListener('click', () => { track.scrollTo({ top: k * (track.clientHeight + 10), behavior: RM() ? 'auto' : 'smooth' }); try { haptic(); } catch (e) {} }));
+      let raf = 0; track.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const k = Math.round(track.scrollTop / Math.max(1, track.clientHeight + 10)); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k)); car.classList.toggle('h0', k === 0); }); }, { passive: true });
+    }
   }
   /* the Today card is small and the page stands still; the old stack opens only when asked for */
   let MORE = false;
@@ -60,6 +85,8 @@
     const old = q('.u104h', root); if (old) old.remove();
     const st = q('#hstack', root); const html = homeBlock();
     if (st) st.insertAdjacentHTML('beforebegin', html); else root.insertAdjacentHTML('beforeend', html);
+    if (!q('.u114car', root)) carousel(q(':scope > .a3today', root), st);
+    if (window.H114) H114.hero(q('.a3today', root));
     sunday();
   }
   ACT.u104Plan = () => { V.planDay = T(); go('plan'); };
@@ -132,15 +159,29 @@
     try { const a = scr.getBoundingClientRect(), b = hero.getBoundingClientRect(), l = Math.round(b.left - a.left), r = Math.round(a.right - b.right), t = Math.round(b.top - a.top + scr.scrollTop);
       hero.style.margin = -t + 'px ' + -r + 'px 0 ' + -l + 'px'; hero.style.paddingTop = 'max(' + (t + 6) + 'px, calc(env(safe-area-inset-top, 0px) + 18px))'; } catch (e) {}   /* v2106: never under the clock and the notch */
   }
+  /* v2114: when the coloured head scrolls away, a slim bar in the same colours slides in on top:
+     the day and the week as small days (tap one to jump), like the card head turns into its small bar */
+  function stick(hero) {
+    const scr = q('#s-plan'); if (!hero || !scr) return;
+    const old = q(':scope > .u114bar', scr); if (old) old.remove();
+    const wk = q('.u104wk', hero), h3 = q('h3', hero), sub = q('p', hero);
+    const bar = document.createElement('div'); bar.className = 'u114bar'; bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<div class="u114t"><b>' + esc(h3 ? h3.textContent : '') + '</b><small>' + esc(sub ? sub.textContent.replace(/^[^·]*·\s*/, '') : '') + '</small></div>' + (wk ? '<div class="u114wk">' + wk.innerHTML + '</div>' : '');
+    bar.querySelectorAll('button').forEach(b => b.setAttribute('tabindex', '-1'));
+    scr.insertBefore(bar, scr.firstChild);
+    const tick = () => { const on = scr.scrollTop > Math.max(60, hero.offsetHeight - 70); if (bar.classList.contains('on') !== on) { bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', String(!on)); bar.querySelectorAll('button').forEach(b => b.setAttribute('tabindex', on ? '0' : '-1')); } };
+    if (!scr._u114) { scr._u114 = 1; let raf = 0; scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const b = q(':scope > .u114bar', scr), hh = q('.u104hero', scr); if (b && hh) { const on = scr.scrollTop > Math.max(60, hh.offsetHeight - 70); if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-hidden', String(!on)); b.querySelectorAll('button').forEach(x => x.setAttribute('tabindex', on ? '0' : '-1')); } } }); }, { passive: true }); }
+    tick();
+  }
   function plan() {
     const el = q('#s-plan'); if (!el || desk()) return; const mode = V.planMode || 'list';
     qa('.u104hero,.u104al,.u104hint,.u105w,.u105mn', el).forEach(x => x.remove()); el.classList.add('u104p'); el.classList.toggle('u105wm', mode !== 'list');
     const host = mode === 'list' ? q('.a3plan', el) : el; if (!host) return;
     host.insertAdjacentHTML('afterbegin', planHead(mode) + (mode === 'list' ? astroLine(V.planDay || T()) : ''));
-    bleed(el, q('.u104hero', el));
+    bleed(el, q('.u104hero', el)); stick(q('.u104hero', el));
     if (mode === 'week') q('.u104hero', el).insertAdjacentHTML('afterend', weekBody());
     if (mode === 'month') q('.u104hero', el).insertAdjacentHTML('afterend', monthBody());
-    if (mode === 'list') { const dayBox = q('.a3pday', el); if (dayBox && q('.a3ck', dayBox)) dayBox.insertAdjacentHTML('afterend', '<p class="u104hint">' + esc(L('Swipe a step right when done, left to move it to the next day.', 'Švihni krok doprava, když je hotový. Doleva letí na další den.')) + '</p>'); }
+    /* v2114: the swipe hint under the day is gone (small hints everywhere were noise) */
   }
 
   /* ---------- BOARD: notes with a size and a backdrop ---------- */
@@ -343,13 +384,16 @@
     const td = T(), wk = weekBars(), mx = Math.max(1, ...wk.map(x => x.n)), none = S.moments.filter(m => !m.card || !cardById(m.card)).length, team = !!(window.T98 && T98.isOn());
     const wait = team ? S.items.filter(i => i.src === 'team' && !i.done && i.ask).length : 0, D = weekData();
     const h = '<div class="u104h u105dh">'
-      + (S.u104intro ? '' : '<div class="u104in"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
+      + (true ? '' : '<div class="u104in"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
       + '<div class="u104two"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden') + ' · ' + D.done + ' ' + L('done', 'hotovo')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
-      + '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button></div>'
-      + (team ? '<button class="a2-glass u104team" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
-      + (st ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More: now, together, tip of the day', 'Víc: teď, Spolu, tip dne')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '') + '</div>';
+      + tile2(none, wait) + '</div>'
+      + (window.H114 && H114.quick ? H114.quick() : '')
+      + (false ? '<button class="a2-glass u104team" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
+      + '</div>';
     root.classList.add('u105d'); root.classList.toggle('u104open', MORE);
     if (st) st.insertAdjacentHTML('beforebegin', h); else c1.insertAdjacentHTML('beforeend', h);
+    if (!q('.u114car', c1)) carousel(q(':scope > .a3today', c1), st);
+    if (window.H114) H114.hero(q('.a3today', c1));
     sunday();
   }
   function deskPlan(root) {

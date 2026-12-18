@@ -557,7 +557,7 @@
     const kt = k + (c.sh ? ' · ' + L('Together', 'Spolu') : '');
     if (isDesk) return '<div class="a2-in a3ctit" style="--i:1"><b class="a2-d">' + esc(c.name) + '</b>' + kick(kt, c.color) + (av ? '<span class="a3av">' + av + '</span>' : '') + '</div>';
     return '<div class="a3hd a2-in" style="--i:0;padding:0 4px"><button class="a2-icon" data-a="closeCard" aria-label="' + esc(L('Back', 'Zpět')) + '">' + ico('back', 20, 2.2) + '</button><span class="a3hdr">' + (c.sh ? '<button class="a2-chip" style="height:44px" data-a="spInvite" data-id="' + c.id + '">' + ico('users', 16, 2) + esc(L('Invite', 'Pozvat')) + '</button>' : '') + '<button class="a2-icon" data-a="a3Blocks" aria-label="' + esc(L('Edit blocks', 'Upravit bloky')) + '"' + (V.blkEdit === c.id ? ' style="background:var(--cream);color:var(--oncr)"' : '') + '>' + (V.blkEdit === c.id ? TICK.replace('width="20" height="20"', 'width="18" height="18"').replace('#1b2228', 'currentColor') : ico('board', 18, 2)) + '</button><button class="a2-icon" data-a="editCard" aria-label="' + esc(t('editCard')) + '">' + ico('more', 20, 2) + '</button></span></div>'
-      + '<div class="a2-in a3cti" style="--i:1">' + kick(kt, c.color) + '<div class="a3ctn"><b class="a2-d" style="font-size:' + (c.name.length > 12 ? 40 : 56) + 'px">' + esc(c.name) + '</b>' + av + '</div></div>';
+      + '<div class="a2-in a3cti' + (c.bgImg ? ' cimg" style="--i:1;--cimg:url(' + c.bgImg + ')' : '" style="--i:1') + '">' + kick(kt, c.color) + '<div class="a3ctn"><b class="a2-d" style="font-size:' + (c.name.length > 12 ? 40 : 56) + 'px">' + esc(c.name) + '</b>' + av + '</div></div>';
   }
   function weekCard(c, isDesk) {
     if (!BL7()) return weekCard0(c, isDesk);
@@ -917,7 +917,8 @@
       + (cap ? '<span class="a3bcap">' + dot + '<span>' + esc(cap.split('\n')[0]) + '</span></span>' : '') + '</div>' };
   }
   function boardCols(ms, n, idx) {
-    if (n === 2 && !idx) { let out = '', chunk = [];
+    /* v2114: wide videos stay in their column again (a full-width row tore the grid and left gaps) */
+    if (false && n === 2 && !idx) { let out = '', chunk = [];
       const flush = () => { if (chunk.length) out += boardCols(chunk.map(x => x[0]), 2, chunk.map(x => x[1])); chunk = []; };
       ms.forEach((m, k) => { const wide = m.kind === 'video' && (+m.r || 1) >= 1.6 && !missingMedia(m); if (wide) { flush(); out += '<div class="b7wide">' + boardTile(m, 2 + k).html.replace(/aspect-ratio:1\/[\d.]+/, 'aspect-ratio:' + Math.min(2.1, +m.r).toFixed(2)) + '</div>'; } else chunk.push([m, k]); });
       flush(); return out; }
@@ -1000,7 +1001,7 @@
         : '<div class="a2-in b7c b7pdh" style="--i:2;--c:' + (day === T() ? B7.pink : day < T() ? B7.moss : B7.blue) + '"><div class="b7hd2"><b class="a2-d">' + esc(dayTitle(day)) + '</b><span class="a2-num">' + pm.done + ' / ' + pm.plan + (pm.extra ? ' ✦' : '') + '</span></div>' + b7bar(pm.f, pm.extra, 'plan:' + day) + '</div><div class="a2-in a3pday b7pd" style="--i:3">')
       + L1.rows
       + (k7() && S.cards.length ? k7().planAdd(day) : '<button class="a2-btn ghost a3w" style="margin-top:8px" data-a="add" data-date="' + day + '">+ ' + esc(day === T() ? L('Add to Today', 'Přidat na dnešek') : L('Add to ', 'Přidat na ') + dayName(day).toLowerCase()) + '</button>') + '</div>'
-      + (nd.length ? '<div class="a2-glass a2-in a3pnd" style="--i:3"><span class="a2-lab">' + esc(L('No day yet · ', 'Bez dne · ') + nd.length + L(' · tap to give it a day', ' · ťukni a dej mu den')) + '</span><div class="a3pch">' + nd.map(i => '<button class="a2-chip" data-a="when" data-id="' + i.id + '">' + (hasCol(i) ? '<span class="a2-dot" style="--c:' + itemColor(i) + '"></span>' : '') + esc(i.t) + '</button>').join('') + '</div></div>' : '')
+      + (nd.length ? '<div class="a2-glass a2-in a3pnd" style="--i:3"><span class="a2-lab">' + esc(L('No day yet · ', 'Bez dne · ') + nd.length) + '</span><div class="a3pch">' + nd.map(i => '<button class="a2-chip" data-a="when" data-id="' + i.id + '">' + (hasCol(i) ? '<span class="a2-dot" style="--c:' + itemColor(i) + '"></span>' : '') + esc(i.t) + '</button>').join('') + '</div></div>' : '')
       + '</div>';
   }
   ACT.a3Week = el => { const k = +el.dataset.k; if (desk()) { V.a3pday = addD(V.a3pday || T(), 7 * k); deskRender(); } else { V.planDay = addD(V.planDay || T(), 7 * k); V.planWeek = weekStart(V.planDay); renderPlan(); } };
@@ -1025,7 +1026,7 @@
       + '<div class="a2-glass a2-in a3pdstrip" style="--i:2"><button class="a3pw" data-a="a3Week" data-k="-1">' + ico('chevL', 14, 2.4) + '</button>' + strip + '<button class="a3pw r" data-a="a3Week" data-k="1">' + ico('chev', 14, 2.4) + '</button></div>'
       + '<div class="a3pg"><div class="a2-glass a2-in a3pday d" style="--i:3"><div class="a3pdh"><b class="a2-d">' + esc(dayTitle(day)) + '</b><span class="a2-t2 a2-num"><b style="color:var(--cream)">' + L1.left + '</b> ' + esc(L('left', 'zbývá')) + '</span></div><div class="a3list">' + L1.rows + '</div>'
       + '<button class="a2-btn ghost a3w" style="margin-top:auto;flex:none" data-a="add" data-date="' + day + '">+ ' + esc(day === T() ? L('Add to Today', 'Přidat na dnešek') : L('Add to ', 'Přidat na ') + dayName(day).toLowerCase()) + '</button></div>'
-      + '<div class="a3col">' + weekBlk(ws) + '<div class="a2-glass a2-in a3pnd d" style="--i:4"><span class="a2-lab">' + esc(L('No day yet · ', 'Bez dne · ') + nd.length) + '</span>' + (nd.length ? '<div class="a3pch v">' + nd.slice(0, 8).map(i => '<button class="a2-chip" data-a="when" data-id="' + i.id + '">' + (hasCol(i) ? '<span class="a2-dot" style="--c:' + itemColor(i) + '"></span>' : '') + '<span>' + esc(i.t) + '</span></button>').join('') + '</div><span class="a2-t3" style="font-size:13px">' + esc(L('Tap one to give it a day', 'Ťukni a dej mu den')) + '</span>' : '<span class="a2-t3" style="font-size:14px">' + esc(L('Everything has a day.', 'Všechno má svůj den.')) + '</span>') + '</div>'
+      + '<div class="a3col">' + weekBlk(ws) + '<div class="a2-glass a2-in a3pnd d" style="--i:4"><span class="a2-lab">' + esc(L('No day yet · ', 'Bez dne · ') + nd.length) + '</span>' + (nd.length ? '<div class="a3pch v">' + nd.slice(0, 8).map(i => '<button class="a2-chip" data-a="when" data-id="' + i.id + '">' + (hasCol(i) ? '<span class="a2-dot" style="--c:' + itemColor(i) + '"></span>' : '') + '<span>' + esc(i.t) + '</span></button>').join('') + '</div>' : '<span class="a2-t3" style="font-size:14px">' + esc(L('Everything has a day.', 'Všechno má svůj den.')) + '</span>') + '</div>'
       + '<div class="a2-glass a2-in a3ptm2" style="--i:5"><span class="a2-lab" style="padding-bottom:8px">' + esc(dayTitle(tm)) + '</span>' + (tmi.length ? tmi.slice(0, 7).map(i => '<div class="a3dr" role="button" data-a="openItem" data-id="' + i.id + '"><span class="a3bar" style="height:26px;background:' + (hasCol(i) ? itemColor(i) : 'rgba(var(--wr),.4)') + '"></span><span class="a3dt"><span style="font-size:15px">' + esc(i.t) + '</span></span><span class="a2-t3" style="font-size:13px">' + esc(i.time || (i.repeat === 'daily' ? L('daily', 'denně') : L('any', 'kdykoli'))) + '</span></div>').join('') : '<span class="a2-t3" style="font-size:14px">' + esc(t('emptyDay')) + '</span>') + '</div></div></div></main>';
   }
 
@@ -1178,7 +1179,7 @@
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2113 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2116 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
