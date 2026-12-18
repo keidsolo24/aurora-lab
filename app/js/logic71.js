@@ -75,7 +75,7 @@
     const mb = el.querySelector('#k7MoreBox'); if (mb) { mb.hidden = !F.more; const mo = el.querySelector('#k7More'); mo.classList.toggle('on', !!F.more); mo.setAttribute('aria-expanded', !!F.more); }
     el.querySelectorAll('.r7n button').forEach(b => b.classList.toggle('on', +b.dataset.n === F.days.length));
     el.querySelectorAll('.r7d button').forEach(b => b.classList.toggle('on', F.days.includes(+b.dataset.d)));
-    el.querySelector('#r7Sum').textContent = summary();
+    { const sm = el.querySelector('#r7Sum'), t0 = F.name.trim() ? summary() : ''; sm.textContent = t0; sm.hidden = !t0; }   /* v2114: no hint box before there is a name */
     const sv = document.getElementById('sheetSave'); if (sv) sv.disabled = !F.name.trim() || (F.type === 'habit' && !F.days.length);
   }
   function form(text, opts) {

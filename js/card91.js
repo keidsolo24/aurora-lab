@@ -156,8 +156,10 @@
     box.addEventListener('click', e => { if (e.target.closest('[data-a]')) setTimeout(closePop, 0); });
   };
   function closePop() { const p = document.getElementById('k91pop'); if (!p) return; const box = p.querySelector('.k91pb'), hold = p._hold; if (hold && hold.isConnected) [...box.children].slice(1).forEach(n => hold.appendChild(n)); p.remove(); }
-  ACT.k91More = el => { V.k91more = V.k91more === el.dataset.id ? null : el.dataset.id; try { render(); } catch (e) {} };
-  ACT.k91Done = el => { V.k91done = V.k91done === el.dataset.id ? null : el.dataset.id; try { if (isDesk()) deskRender(); else render(); } catch (e) {} };
+  /* v2114: what opens slides in (rows one after another), not just appears */
+  const reveal = sel => requestAnimationFrame(() => { try { document.querySelectorAll(sel).forEach((e, k) => { e.classList.remove('u114in'); void e.offsetWidth; e.style.setProperty('--u114d', Math.min(k, 8) * 40 + 'ms'); e.classList.add('u114in'); }); } catch (e) {} });
+  ACT.k91More = el => { V.k91more = V.k91more === el.dataset.id ? null : el.dataset.id; try { haptic(); render(); } catch (e) {} if (V.k91more) reveal('.k93more:not(.shut) > .a3bg, .k93more:not(.shut) > .k88lk'); };
+  ACT.k91Done = el => { V.k91done = V.k91done === el.dataset.id ? null : el.dataset.id; try { haptic(); if (isDesk()) deskRender(); else render(); } catch (e) {} if (V.k91done) reveal('#s-card .k93r.dn, #dCardMain .k93r.dn'); };
 
   /* ================= v2096 · phone: one skeleton for every card =================
      head (stays) · Now · numbers with a big ring · a switch of three · one solid panel.
@@ -241,7 +243,7 @@
     else body = (its.length ? panel('<div class="k93g">' + its.map(i => { const dn = isDone(i, d); return '<button class="k93m' + (dn ? ' dn' : '') + '" style="--c:' + c.color + '" data-a="toggle" data-id="' + i.id + '" data-d="' + d + '" aria-pressed="' + dn + '"><span class="k"><b>' + esc(i.t) + '</b><span class="k93ck' + (dn ? ' dn' : '') + '">' + (dn ? '✓' : '') + '</span></span><small>' + esc(dn ? L('done', 'hotovo') : (when(i, d) || L('this month', 'tento měsíc'))) + '</small></button>'; }).join('') + '</div>', 'np') : '') + panel(addRow(c, L('Add an item, e.g. Rent', 'Přidat položku, např. Nájem')));
     return { now, data: dataBox(c, [L('This month', 'Tento měsíc'), n + '/' + its.length, its.length ? n / its.length : 0], [L('Moved', 'Přeneseno'), st.moved + '×']), seg: seg(c, tabs, on), body };
   }
-  ACT.k93Tab = el => { (V.k93tab || (V.k93tab = {}))[el.dataset.id] = el.dataset.k; try { haptic(); } catch (e) {} const card = document.querySelector('#s-card > .a3card'); if (card) card.dataset.k91 = ''; run(); };
+  ACT.k93Tab = el => { (V.k93tab || (V.k93tab = {}))[el.dataset.id] = el.dataset.k; try { haptic(); } catch (e) {} const card = document.querySelector('#s-card > .a3card'); if (card) card.dataset.k91 = ''; run(); reveal('#s-card .k93body > *'); };
   ACT.k93Add = el => { (V.k93tab || (V.k93tab = {}))[el.dataset.id] = null; const card = document.querySelector('#s-card > .a3card'); if (card) card.dataset.k91 = ''; run(); setTimeout(() => { const i = document.querySelector('#s-card .k93add .a3addi'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus(); } }, 60); };
   ACT.k93Data = el => {
     const c = cardById(el.dataset.id); if (!c) return; const st = st0(c), W = WD(), mx = Math.max(1, Math.max.apply(null, st.wd)), sh = c.type === 'habit' ? shared(c) : null;

@@ -70,7 +70,7 @@
     const sw = (k, c, dis) => '<button class="u105mo' + (k === cur ? ' on' : '') + '" data-a="u105Mood" data-k="' + k + '" aria-pressed="' + (k === cur) + '"' + (dis ? ' disabled aria-disabled="true"' : '') + ' style="--a:' + c[0] + ';--b:' + c[1] + ';--c:' + c[2] + '"><i></i><span>' + esc(N[k]) + '</span></button>';
     return '<div class="a2-well a3lw u105md"><div class="u105mh"><b>' + esc(L('Mood', 'Nálada')) + '</b><small>' + esc(L('colours the heads, the accent and Astro\'s glow', 'barví hlavy, akcent a Astrovu záři')) + '</small></div>'
       + '<div class="u105mos">' + Object.keys(MOODS).map(k => sw(k, MOODS[k])).join('') + sw('photo', pc || ['#4a4f57', '#26292e', '#8d939b'], !pc) + '</div>'
-      + (pc ? '' : '<small class="u105hint">' + esc(L('“From the photo” opens once you set your own photo as the background.', '„Z fotky“ se odemkne, když dáš na pozadí vlastní fotku.')) + '</small>')
+
       + '<button class="u105row" data-a="u105Day" aria-pressed="' + !!S.moodDay + '"><span><b>' + esc(L('By the time of day', 'Podle denní doby')) + '</b><small>' + esc(L('Ice in the morning, yours by day, Sunset in the evening', 'ráno Led, přes den tvoje, večer Západ')) + '</small></span>' + tg(!!S.moodDay) + '</button></div>';
   }
   function bgHtml() {

@@ -258,6 +258,8 @@
           m.insertBefore(z, m.firstChild); m.insertBefore(a, z);
           m.style.setProperty('--cc', c.color);
         }
+        /* v2114: the card's own cover fills the left column too (darkened, so the text stays readable) */
+        { const ck = c.bgImg ? c.bgImg.length + c.bgImg.slice(-24) : ''; if (a.dataset.cimg !== ck) { a.dataset.cimg = ck; if (ck) a.style.setProperty('--cimg', 'url(' + c.bgImg + ')'); else a.style.removeProperty('--cimg'); a.classList.toggle('cimg', !!ck); } }
         const lk = m.querySelector(':scope > .p7lnks'); if (lk) a.appendChild(lk);
         if (!c.team) paintRow(a, c);
         /* v2111 · the path of milestones sits in the left panel, under the card's number */
@@ -272,7 +274,7 @@
       /* phone: the same Data block closes the card */
       const p = document.getElementById('s-card'), pc = V.card && cardById(V.card);
       if (p && pc && calm() && !isDesk() && V.blkEdit !== pc.id) { const bg = p.querySelector('.a3bg'); if (bg && !p.querySelector('.k7e')) paintData(bg, pc, false);
-        const hd = p.querySelector('.a3card > .a3cti'); if (hd && !pc.team) { if (pc.ser) { paintRow(hd, pc); const f = hd.querySelector(':scope > .f87'), r = hd.querySelector(':scope > .k88s'); if (f && r && (f.compareDocumentPosition(r) & 2)) hd.appendChild(r); } else { const old = hd.querySelector(':scope > .k88s'); if (old) old.remove(); const host = p.querySelector('.a3card'); if (host && bg) { let w = host.querySelector(':scope > .k88lk'); if (!w) { w = el('div', 'k88lk'); (host.querySelector(':scope > .p7lnks') || bg).after(w); } paintRow(w, pc); } } }
+        const hd = p.querySelector('.a3card > .a3cti'); if (hd && !pc.team) { if (pc.ser) { paintRow(hd, pc); const f = hd.querySelector(':scope > .f87'), r = hd.querySelector(':scope > .k88s'); if (f && r && (f.compareDocumentPosition(r) & 2)) hd.appendChild(r); } else { const old = hd.querySelector(':scope > .k88s'); if (old) old.remove(); const host = p.querySelector('.a3card'); if (host && bg) { let w = host.querySelector(':scope > .k88lk') || host.querySelector(':scope > .k93more .k88lk'); if (!w) { w = el('div', 'k88lk'); (host.querySelector(':scope > .p7lnks') || bg).after(w); } paintRow(w, pc); } } }
         if (pc.ser) { const w = p.querySelector('.k88lk'); if (w) w.remove(); } }
       /* the period sits in the kicker: PROJECT · DECEMBER */
       [m, p].forEach(r => { const cc = r && V.card && cardById(V.card); if (!cc) return; const k = r.querySelector('.a3kk > span:last-child'); if (!k) return; const want = cc.ser && cc.per ? typeName(cc) + ' · ' + perName(cc.per) : k.textContent.replace(/\s*·\s*$/, ''); if (k.textContent !== want) k.textContent = want; });

@@ -1399,3 +1399,33 @@ body.desk #r107b { bottom: 110px; right: 24px; }
 #dCardMain .k88d > .a3bk[data-bk="hist"] .k7hl { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 #dCardMain .k88d > :not(.a3bk[data-bk="hist"]) { flex: none; }
 #dCardMain .k88d > .a3bk[data-bk="hist"]:not(:has(.k7hl)) .k7lay { flex: none; }
+
+/* v2114 · the card's own cover inside the card: phone header and the computer's left column, darkened for contrast */
+#s-card .a3card > .a3cti.cimg::before { background: linear-gradient(170deg, rgb(0 0 0 / .12), rgb(0 0 0 / .6)), var(--cimg) center / cover no-repeat; }
+#s-card .a3card > .a3cti.cimg, #s-card .a3card > .a3cti.cimg .a2-d { color: rgb(250 246 238) !important; text-shadow: 0 1px 12px rgb(0 0 0 / .35); }
+#dCardMain .k88a.cimg { background: linear-gradient(165deg, rgb(0 0 0 / .2), rgb(0 0 0 / .66)), var(--cimg) center / cover no-repeat; }
+
+/* v2114 · Plan head folds to the week strip on scroll and stays (phone) */
+body:not(.desk) #s-plan .u104hero.u114s { position: sticky; top: calc(var(--u114v) + env(safe-area-inset-top, 0px) - var(--u114h)); z-index: 9; box-shadow: 0 14px 30px rgb(0 0 0 / .22); }
+
+/* v2114 · Settings sub pages: one look with the rest of the app
+   - the page head is a coloured label in the mood colours (like Plan and cards); the account card and the Lab line hide there
+   - "Aurora helps" has the same surface as every other group */
+body:not(.desk) .a3setp:has(> .s85 .s85b) > .a3acc, body:not(.desk) .a3setp > .a3foot { display: none !important; }
+body:not(.desk) .a3setp:has(> .s85 .s85b) > .s85 { margin: 6px 0 16px; padding: 10px 18px 14px; border-radius: 28px; background: linear-gradient(165deg, var(--md1, #6a45d8), var(--md2, #3d2a8f)) !important; box-shadow: 0 14px 30px rgb(0 0 0 / .2) !important; }
+body:not(.desk) .a3setp > .s85 .s85b { min-height: 64px; color: #fff !important; font: 800 26px/1.1 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -.02em; gap: 12px; }
+body:not(.desk) .a3setp > .s85 .s85b i { color: rgb(255 255 255 / .75) !important; font-size: 22px; }
+.p7setg { background: rgb(255 255 255 / .06) !important; box-shadow: none !important; border-radius: 28px !important; }
+body.lightui .p7setg { background: rgb(255 255 255 / .78) !important; }
+/* the account page gets the same coloured head */
+body #s-settings.a3old section.acprof.frost, body.lightui #s-settings.a3old section.acprof.frost, #s-settings section.acprof.frost { background: linear-gradient(165deg, var(--md1, #6a45d8), var(--md2, #3d2a8f)) !important; color: #fff !important; box-shadow: 0 14px 30px rgb(0 0 0 / .18) !important; border: 0 !important; padding: 22px 20px !important; border-radius: 28px !important; }
+#s-settings .acprof .tx b { color: #fff !important; font-size: 22px; } #s-settings .acprof .tx small { color: rgb(255 255 255 / .8) !important; }
+#s-settings .acprof .avatar { background: rgb(255 255 255 / .92) !important; color: #2a1f55 !important; }
+
+/* v2114 · opening things in a card: rows slide in one after another */
+@keyframes u114in { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
+.u114in { animation: u114in .38s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--u114d, 0ms); }
+.k93fold i, .k91dn i { display: inline-block; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.k93fold[aria-expanded="true"] i { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .u114in { animation: none; } }
+body.a2-off .u114in { animation: none; }

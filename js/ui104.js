@@ -48,7 +48,7 @@
       + '<div class="u104two a2-in" style="--i:3"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
       + '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button></div>'
       + (team ? '<button class="a2-glass u104team a2-in" style="--i:4" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
-      + (q('#s-home #hstack') ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More: now, together, tip of the day', 'Víc: teď, Spolu, tip dne')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '')
+      + (q('#s-home #hstack') ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More', 'Víc')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '')
       + '</div>';
   }
   /* the Today card is small and the page stands still; the old stack opens only when asked for */
@@ -132,15 +132,23 @@
     try { const a = scr.getBoundingClientRect(), b = hero.getBoundingClientRect(), l = Math.round(b.left - a.left), r = Math.round(a.right - b.right), t = Math.round(b.top - a.top + scr.scrollTop);
       hero.style.margin = -t + 'px ' + -r + 'px 0 ' + -l + 'px'; hero.style.paddingTop = 'max(' + (t + 6) + 'px, calc(env(safe-area-inset-top, 0px) + 18px))'; } catch (e) {}   /* v2106: never under the clock and the notch */
   }
+  /* v2114: on scroll the coloured head does not leave; it folds to the week strip and stays on top, like the card head */
+  function stick(hero) {
+    if (!hero) return;
+    const set = () => { try { const wk = q('.u104wk', hero), seg = q('.u104seg', hero), keep = wk || seg; if (!keep) return;
+      const h = hero.offsetHeight, v = hero.getBoundingClientRect().bottom - keep.getBoundingClientRect().top + 8;
+      if (h && v > 0 && v < h) { hero.style.setProperty('--u114h', h + 'px'); hero.style.setProperty('--u114v', Math.round(v) + 'px'); hero.classList.add('u114s'); } } catch (e) {} };
+    set(); requestAnimationFrame(set); setTimeout(set, 400);
+  }
   function plan() {
     const el = q('#s-plan'); if (!el || desk()) return; const mode = V.planMode || 'list';
     qa('.u104hero,.u104al,.u104hint,.u105w,.u105mn', el).forEach(x => x.remove()); el.classList.add('u104p'); el.classList.toggle('u105wm', mode !== 'list');
     const host = mode === 'list' ? q('.a3plan', el) : el; if (!host) return;
     host.insertAdjacentHTML('afterbegin', planHead(mode) + (mode === 'list' ? astroLine(V.planDay || T()) : ''));
-    bleed(el, q('.u104hero', el));
+    bleed(el, q('.u104hero', el)); stick(q('.u104hero', el));
     if (mode === 'week') q('.u104hero', el).insertAdjacentHTML('afterend', weekBody());
     if (mode === 'month') q('.u104hero', el).insertAdjacentHTML('afterend', monthBody());
-    if (mode === 'list') { const dayBox = q('.a3pday', el); if (dayBox && q('.a3ck', dayBox)) dayBox.insertAdjacentHTML('afterend', '<p class="u104hint">' + esc(L('Swipe a step right when done, left to move it to the next day.', 'Švihni krok doprava, když je hotový. Doleva letí na další den.')) + '</p>'); }
+    /* v2114: the swipe hint under the day is gone (small hints everywhere were noise) */
   }
 
   /* ---------- BOARD: notes with a size and a backdrop ---------- */
@@ -347,7 +355,7 @@
       + '<div class="u104two"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden') + ' · ' + D.done + ' ' + L('done', 'hotovo')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
       + '<button class="u104tile u104bl" data-a="u104Board"><span class="a2-lab">Board</span><b class="a2-d a2-num">' + (none || S.moments.length) + '</b><span>' + esc(none ? L('without a card', 'bez karty') : L(S.moments.length === 1 ? 'thing' : 'things', 'věcí')) + '</span></button></div>'
       + (team ? '<button class="a2-glass u104team" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
-      + (st ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More: now, together, tip of the day', 'Víc: teď, Spolu, tip dne')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '') + '</div>';
+      + (st ? '<button class="u104mr" data-a="u104MoreHome" aria-expanded="' + MORE + '">' + esc(MORE ? L('Less', 'Méně') : L('More', 'Víc')) + ' <i>' + (MORE ? '‹' : '›') + '</i></button>' : '') + '</div>';
     root.classList.add('u105d'); root.classList.toggle('u104open', MORE);
     if (st) st.insertAdjacentHTML('beforebegin', h); else c1.insertAdjacentHTML('beforeend', h);
     sunday();
