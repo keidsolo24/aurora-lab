@@ -1173,13 +1173,13 @@
   ACT.a3StDiag = () => { studioDiag(true); };
   /* one tap: is every connection alive? Read-only checks, nothing is written anywhere */
   ACT.a3Check = () => {
-    const R = {}; const rows = [['srv', L('Aurora server', 'Server Aurory')], ['beta', L('Your beta account', 'Tvůj účet z bety')], ['lab', L('Phone and computer', 'Telefon a počítač')], ['spolu', L('Together', 'Spolu')], ['notif', L('Notifications', 'Notifikace')], ['studio', 'Studio']];
+    const R = {}; const rows = [['srv', L('Aurora server', 'Server Aurory')], ['beta', L('Your account', 'Tvůj účet')], ['lab', L('Phone and computer', 'Telefon a počítač')], ['spolu', L('Together', 'Spolu')], ['notif', L('Notifications', 'Notifikace')], ['studio', 'Studio']].filter(r => !(r[0] === 'studio' && window.NATIVE && !document.documentElement.classList.contains('ndev')));
     const paint = el => { const b = el.querySelector('#a3ck'); if (!b) return; b.innerHTML = rows.map(([k, lab]) => { const x = R[k]; const ic = !x ? '<span class="a3ckw"></span>' : x[0] === 1 ? '<span class="a3cko">✓</span>' : x[0] === 0 ? '<span class="a3ckx">!</span>' : '<span class="a3ckn">–</span>';
       return '<div class="a3ckr">' + ic + '<span class="a3ckt"><b>' + esc(lab) + '</b><span class="a2-t2">' + esc(x ? x[1] : L('checking…', 'kontroluju…')) + '</span></span></div>'; }).join(''); };
     const errTxt = e => (e && e.status ? e.status + ' · ' : '') + ((e && e.message) || String(e)).slice(0, 90);
     const pull = cr => syncApi('/s/pull', { sp: cr.sp, secret: cr.secret, since: Number.MAX_SAFE_INTEGER, sinceK: '' });
     openSheet({ title: L('Connection check', 'Kontrola spojení'), right: L('Again', 'Znovu'), cls: 'a3cksheet',
-      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2116 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
+      body: '<p class="a3blp">' + esc(L('Checks every connection, writes nothing. Send a screenshot if something is red.', 'Projde všechna spojení, nic nezapisuje. Když něco svítí červeně, pošli screenshot.')) + '</p><div id="a3ck" class="a3ckl"></div><p class="a2-t3 a3ckv">Lab v2117 · ' + esc(pushBase().replace(/^https:\/\//, '')) + '</p>',
       mount: el => { paint(el); const run = async () => {
         const set = (k, v) => { R[k] = v; paint(el); };
         try { const r = await fetch(pushBase() + '/', { cache: 'no-store' }); const j = await r.json().catch(() => null); set('srv', r.ok && j && j.sync ? [1, L('running', 'běží')] : [0, 'http ' + r.status]); } catch (e) { set('srv', [0, L('not reachable', 'nedostupný') + ' · ' + errTxt(e)]); }
