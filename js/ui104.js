@@ -42,11 +42,12 @@
     const wait = team ? S.items.filter(i => i.src === 'team' && !i.done && i.ask).length : 0;
     return '<div class="u104h">'
       + (true ? '' : '<div class="u104in a2-in" style="--i:2"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
-      + '<div class="a2-glass u104sec a2-in" style="--i:2"><span class="a2-lab">' + esc(L('Today', 'Dnes') + ' · ' + (all.length ? left + ' ' + L('left', 'zbývá') : L('nothing planned', 'nic v plánu'))) + '</span>'
+      + (true ? '' : '<div class="a2-glass u104sec a2-in" style="--i:2"><span class="a2-lab">' + esc(L('Today', 'Dnes') + ' · ' + (all.length ? left + ' ' + L('left', 'zbývá') : L('nothing planned', 'nic v plánu'))) + '</span>'
       + (show.length ? show.map(i => row(i, td)).join('') : '<button class="u104add" data-a="add" data-date="' + td + '">+ ' + esc(L('Add to Today', 'Přidat na dnešek')) + '</button>')
-      + (all.length > show.length ? '<button class="u104more" data-a="u104Plan">' + esc(L('All ' + all.length + ' in Plan', 'Všech ' + all.length + ' v Plánu')) + ' ›</button>' : '') + '</div>'
+      + (all.length > show.length ? '<button class="u104more" data-a="u104Plan">' + esc(L('All ' + all.length + ' in Plan', 'Všech ' + all.length + ' v Plánu')) + ' ›</button>' : '') + '</div>')
       + '<div class="u104two a2-in" style="--i:3"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
       + tile2(none, wait) + '</div>'
+      + (window.H114 && H114.quick ? H114.quick() : '')
       + (false ? '<button class="a2-glass u104team a2-in" style="--i:4" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
       + '</div>';
   }
@@ -386,6 +387,7 @@
       + (true ? '' : '<div class="u104in"><button class="u104ino" data-a="u104Intro">' + face('astro') + '<span><b>' + esc(L('How Aurora works', 'Jak Aurora funguje')) + '</b><small>' + esc(L('A video, 35 seconds', 'Video, 35 vteřin')) + '</small></span></button><button class="u104inx" data-a="u104IntroX" aria-label="' + esc(L('Hide', 'Skrýt')) + '">×</button></div>')
       + '<div class="u104two"><button class="a2-glass u104tile" data-a="u104Story" aria-label="' + esc(L('Your week', 'Tvůj týden')) + '"><span class="a2-lab">' + esc(L('Week', 'Týden') + ' · ' + D.done + ' ' + L('done', 'hotovo')) + '</span><span class="u104bars">' + wk.map(x => '<i class="' + (x.d === td ? 'td' : '') + (x.n && x.dn === x.n ? ' full' : '') + '" style="height:' + Math.max(8, Math.round(x.n / mx * 100)) + '%"></i>').join('') + '</span></button>'
       + tile2(none, wait) + '</div>'
+      + (window.H114 && H114.quick ? H114.quick() : '')
       + (false ? '<button class="a2-glass u104team" data-a="t98Open">' + face('astro', 'sm') + face('vedouci', 'sm ov') + face('marketing', 'sm ov') + '<span>' + esc(L('Crew · ', 'Parta · ') + (wait ? wait + L(' waiting for you', ' čeká na tebe') : L('nothing waiting', 'nic nečeká'))) + '</span></button>' : '')
       + '</div>';
     root.classList.add('u105d'); root.classList.toggle('u104open', MORE);

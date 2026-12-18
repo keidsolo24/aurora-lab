@@ -45,6 +45,7 @@
   function hero(h) {
     try {
       if (!h) return; const big = q('.a3big[data-id]', h), fm = q('.a3fm', h);
+      if (big) big.classList.toggle('long', (big.textContent || '').trim().length > 26);
       const i = big && S.items.find(x => x.id === big.dataset.id), c = i && i.card && cardById(i.card);
       h.classList.toggle('h114hc', !!(c && c.bgImg));
       if (c && c.bgImg) h.style.setProperty('background', 'linear-gradient(170deg, rgb(0 0 0 / .18), rgb(0 0 0 / .7)), url(' + c.bgImg + ') center / cover no-repeat', 'important'); else h.style.removeProperty('background');
@@ -98,19 +99,22 @@
     [L('A card can have a cover.', 'Karta může mít obal.'), L('In the card: ⋯ → Background. Home takes it over.', 'V kartě: ⋯ → Pozadí. Domů si ho převezme.'), '⋯']];
   ACT.h114Tip = () => { S.h114tip = (S.h114tip || 0) + 1; try { save(); } catch (e) {} tap(); rerender(); };
   const IC = (n, c) => '<span class="h114ic" style="--k:' + c + '">' + ico(n, 18, 2.2) + '</span>';
+  /* v2116 · quick add row under the tiles (was a page in the block) */
+  function quick() {
+    return '<div class="a2-glass h116q a2-in" style="--i:4"><span class="a2-lab">' + esc(L('Quick add', 'Rychle přidat')) + '</span><div class="h116g">'
+      + [['task', 'plus', '#9a83f6', L('Task', 'Úkol')], ['idea', 'photo', '#5fb2d4', L('Idea', 'Nápad')], ['card', 'repeat', '#3fc483', L('Card', 'Karta')], ['tom', 'cal', '#f2a541', L('Tomorrow', 'Na zítra')]]
+        .map(x => '<button data-a="h114Go" data-k="' + x[0] + '">' + IC(x[1], x[2]) + '<span>' + esc(x[3]) + '</span></button>').join('') + '</div></div>';
+  }
   function pages() {
     const out = [];
     try { const s = suggest(); if (s) out.push(page('h114b', '<span class="h114h">' + (window.M100 ? M100.html('astro', 'idle') : '') + '<span class="a2-lab">' + esc(L('Astro suggests', 'Astro navrhuje')) + '</span></span><b class="a2-d">' + esc(s.t) + '</b><span class="h114s">' + esc(s.s) + '</span>'
       + '<div class="h114row"><button data-a="' + s.act + '" data-id="' + esc(s.id) + '">' + esc(s.yes) + '</button><button data-a="h114No">' + esc(L('Not now', 'Teď ne')) + '</button></div>')); } catch (e) { console.error(e); }
-    out.push(page('h114a', '<span class="a2-lab">' + esc(L('Quick', 'Rychle')) + '</span><b class="a2-d">' + esc(L('What do you want to add?', 'Co chceš přidat?')) + '</b><div class="h114q">'
-      + [['task', 'plus', '#9a83f6', L('Task for today', 'Úkol na dnes')], ['idea', 'photo', '#5fb2d4', L('Idea on the Board', 'Nápad na Board')], ['card', 'repeat', '#3fc483', L('New card', 'Nová karta')], ['tom', 'cal', '#f2a541', L('Plan tomorrow', 'Naplánovat zítřek')]]
-        .map(x => '<button data-a="h114Go" data-k="' + x[0] + '">' + IC(x[1], x[2]) + '<span>' + esc(x[3]) + '</span></button>').join('') + '</div>'));
     const T0 = TIPS(), n = S.h114tip || 0;
     if (n < T0.length) out.push(page('h114c', '<span class="a2-lab">' + esc(L('Tip · ', 'Tip · ') + (n + 1) + L(' of ', ' z ') + T0.length) + '</span><b class="a2-d">' + esc(T0[n][0]) + '</b><span class="h114s">' + esc(T0[n][1]) + '</span>'
       + '<div class="h114row"><span class="h114demo">' + esc(T0[n][2]) + '</span><button data-a="h114Tip">' + esc(L('Got it', 'Rozumím')) + '</button></div>'));
     return out;
   }
 
-  window.H114 = { eat, hero, pages, star, pending };
+  window.H114 = { eat, hero, pages, star, pending, quick };
   setInterval(star, 1200);
 })();
