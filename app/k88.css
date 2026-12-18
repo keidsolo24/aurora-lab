@@ -1454,3 +1454,61 @@ body.lightui #s-settings.a3old .grp .srow { border-color: rgb(20 26 32 / .07) !i
 .k7ty.k7ty3 button svg { color: var(--c); width: 28px !important; height: 28px !important; flex: none; }
 .k7ty.k7ty3 button b { font: 650 15px/1.15 Inter, sans-serif; }
 .k7ty.k7ty3 button.on { background: rgba(var(--wr), .1); box-shadow: inset 0 0 0 2px var(--c); }
+
+/* v2114 · Home: Today is the first page of a sideways strip (later, now, together, tips); the old stack and More are gone */
+.hstack.u114gone, .u104mr { display: none !important; }
+.u114car { position: relative; margin: 0 0 12px; }
+.u114tr { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: 30px; }
+.u114tr::-webkit-scrollbar { display: none; }
+.u114sl { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; min-height: 0; }
+.u114sl:first-child { flex: none; }
+.u114sl > * { flex: 1; min-width: 0; margin: 0 !important; }
+.u114sl > .hcard.u114pg { position: relative !important; inset: auto !important; transform: none !important; opacity: 1 !important; visibility: visible !important; height: auto !important; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; }
+.u114dots { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; }
+.u114dots button { all: unset; cursor: pointer; padding: 3px 6px; display: flex; } .u114dots button:focus-visible { outline: 2px solid rgb(160 140 255); border-radius: 6px; }
+.u114dots i { width: 5px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / .35); transition: height .3s cubic-bezier(.2, .8, .2, 1), background .3s; }
+.u114dots i.on { height: 16px; background: rgb(255 255 255 / .9); }
+body.lightui .u114car:not(.h0) .u114dots i { background: rgb(120 126 134 / .45); } body.lightui .u114car:not(.h0) .u114dots i.on { background: rgb(60 66 74 / .85); }
+/* v2114 · Home: Astro's star and his news */
+#r107b, .u104in { display: none !important; }
+.aorb { position: relative; }
+.h114star { position: absolute; right: -4px; top: -6px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: #ffcf5c; color: #3a2a00; display: grid; place-items: center; font: 800 14px/1 Inter, sans-serif; box-shadow: 0 4px 12px rgb(0 0 0 / .3); animation: h114pop .5s cubic-bezier(.3, 1.5, .5, 1) both; pointer-events: none; }
+@keyframes h114pop { from { transform: scale(0); } to { transform: none; } }
+#h114b { position: fixed; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 106px); z-index: 900; width: min(300px, calc(100vw - 28px)); box-sizing: border-box; border-radius: 26px; padding: 16px; background: rgb(30 36 44 / .97); color: #f3efe6; box-shadow: 0 20px 50px rgb(0 0 0 / .45); opacity: 0; transform: translateY(10px) scale(.96); transform-origin: 100% 100%; transition: opacity .22s ease, transform .32s cubic-bezier(.2, .8, .2, 1); }
+#h114b.on { opacity: 1; transform: none; }
+#h114b::after { content: ''; position: absolute; right: 36px; bottom: -7px; width: 16px; height: 16px; background: inherit; transform: rotate(45deg); border-radius: 3px; }
+body.desk #h114b { right: auto; left: 50%; margin-left: 20px; bottom: 96px; } body.desk #h114b::after { right: auto; left: 40px; }
+body.lightui #h114b { background: #fff; color: #15191f; box-shadow: 0 20px 50px rgb(0 0 0 / .18); }
+#h114b small { font: 600 11px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+#h114b > b { display: block; font: 800 22px/1.1 'Bricolage Grotesque', Inter, sans-serif; margin: 8px 24px 4px 0; letter-spacing: -.02em; }
+#h114b p { font: 500 14px/1.35 Inter, sans-serif; opacity: .75; margin: 0 0 14px; }
+#h114b div { display: flex; gap: 8px; }
+#h114b div button { all: unset; cursor: pointer; font: 700 14px/1 Inter, sans-serif; padding: 13px 16px; border-radius: 20px; background: #f3efe6; color: #15191f; }
+#h114b div button + button { background: rgb(255 255 255 / .1); color: inherit; }
+body.lightui #h114b div button { background: #15191f; color: #fff; } body.lightui #h114b div button + button { background: rgb(0 0 0 / .07); color: #15191f; }
+.h114x { all: unset; cursor: pointer; position: absolute; right: 6px; top: 4px; width: 40px; height: 40px; display: grid; place-items: center; font: 500 20px/1 Inter, sans-serif; opacity: .55; }
+#h114b button:focus-visible, .h114pg button:focus-visible, .h114chip:focus-visible { outline: 2px solid rgb(160 140 255); outline-offset: 2px; }
+/* the Today block with the card's cover and tag */
+.a3today.h114hc, .a3today.h114hc .a2-d, .a3today.h114hc .a2-lab, .a3today.h114hc .a2-t2 { color: #fbf7ef !important; }
+.h114chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1 Inter, sans-serif; padding: 7px 12px; border-radius: 14px; background: rgb(0 0 0 / .32); color: #fff; max-width: 100%; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h114chip i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.a3fm { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* pages under Today: same padding on both sides, the dots sit in the gutter */
+.u114sl > .hcard.h114pg { padding: 0 !important; }
+.h114in { box-sizing: border-box; height: 100%; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; }
+.h114in > .a2-d { font-size: 24px; line-height: 1.08; }
+.h114s { font: 500 14px/1.35 Inter, sans-serif; opacity: .72; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h114h { display: flex; align-items: center; gap: 8px; } .h114h .mx { width: 24px; height: 24px; flex: none; }
+.h114q { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.h114q button, .h114row button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 44px; font: 650 14px/1.15 Inter, sans-serif; padding: 8px 12px; border-radius: 16px; background: rgba(var(--wr, 255, 255, 255), .08); display: flex; align-items: center; gap: 9px; min-width: 0; }
+.h114q button:active, .h114row button:active { transform: scale(.97); }
+.h114ic { display: flex; color: var(--k); flex: none; }
+.h114row { display: flex; gap: 8px; margin-top: auto; align-items: center; }
+.h114row button { padding: 8px 18px; }
+.h114row button:first-of-type { background: #f3efe6; color: #15191f; } body.lightui .h114row button:first-of-type { background: #15191f; color: #fff; }
+.h114demo { font: 700 13px/1 Inter, sans-serif; padding: 9px 12px; border-radius: 12px; background: rgb(63 191 127 / .2); color: #3fbf7f; margin-right: auto; }
+body.lightui .h114demo { color: #1d7a4c; }
+.h114pg .h114row .h114demo + button { background: rgba(var(--wr, 255, 255, 255), .08); color: inherit; }
+body.lightui .h114q button, body.lightui .h114pg .h114row button:not(:first-of-type), body.lightui .h114pg .h114row .h114demo + button { background: rgb(20 26 32 / .06); color: #15191f; }
+.u114crew { position: relative; overflow: hidden; }
+.u114crew .u114f { position: absolute; right: 10px; bottom: 8px; display: flex; }

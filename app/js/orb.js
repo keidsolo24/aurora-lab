@@ -280,7 +280,7 @@
     el.querySelector('.orsc').addEventListener('pointerdown', e => { e.preventDefault(); closeRadial(); });
     bs.forEach(b2 => b2.onclick = () => { const x = all[+b2.dataset.i]; closeRadial(() => x.run && x.run()); });
   }
-  window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.aorb'); if (!b || O.held || O.busy) return; if (b._orbEat && Date.now() - b._orbEat < 1500) return; e.stopImmediatePropagation(); e.preventDefault(); tapOrb(b); }, true);
+  window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.aorb'); if (!b || O.held || O.busy) return; if (b._orbEat && Date.now() - b._orbEat < 1500) return; e.stopImmediatePropagation(); e.preventDefault(); /* v2114: Astro with a star tells his news first */ if (window.H114 && H114.eat(b)) return; tapOrb(b); }, true);
 
   /* ---------- AI step: thinking mood → preview ---------- */
   function ctxOf(t) {
