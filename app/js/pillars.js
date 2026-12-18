@@ -122,7 +122,7 @@
     ['ig', 'I', '#d6408f', 'Instagram', L('followers, reach', 'sledující, dosah'), 'soon'],
     ['tt', 'T', '#111', 'TikTok', L('videos, reach', 'videa, dosah'), 'soon'],
     ['strava', 'R', '#f26322', 'Strava', L('runs, km', 'běhy, km'), 'soon'],
-    ['notion', 'N', '#444', 'Notion', L('databases, tasks', 'databáze, úkoly'), 'soon']].filter(x => !(x[5] === 'own' && natHide()));
+    ['notion', 'N', '#444', 'Notion', L('databases, tasks', 'databáze, úkoly'), 'soon']].filter(x => !((x[5] === 'own' || x[5] === 'soon') && natHide()));
   const SKI = () => [['edit', '✂', '#2b8f9b', 'Edit', L('cut, captions, sounds, graphics', 'střih, titulky, zvuky, grafika'), 'Plus']];
   let AO = 'con';
   function addOns(tab) {
