@@ -140,5 +140,6 @@
   ACT.a102Clr = el => { const c = cardById(V.card); if (!c || !c.list) return; const g = c.list[+el.dataset.g]; if (!g) return; g.it = g.it.filter(x => !x.d); if (!g.it.length) c.list = c.list.filter(k => k !== g); save(); paint(); };
 
   window.A102 = { build, paint, can, cardOf: cardOfTarget, dayTasks };
+  (window.SETTLE = window.SETTLE || {}).astro102 = paint; 
   setInterval(paint, 700);
 })();

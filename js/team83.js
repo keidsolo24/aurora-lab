@@ -211,6 +211,7 @@
       onSave: () => { const v = (document.getElementById('t83b').value || '').trim(); if (!v) return toast(esc(L('Write what is wrong.', 'Napiš, co nesedí.'))); closeSheet(true); call({ role: card.team, text: 'Matej vrací „' + r.title + '“: ' + v + ' Oprav to a zapiš do Co Matej opravil.' }, L('Sent back', 'Vráceno')); } });
   };
 
+  (window.SETTLE = window.SETTLE || {}).team83 = () => paint(false); 
   window.T83 = { poll, apply, call: (b, m) => call(b, m), roles: ROLES, calls: () => CALLS.slice(), left: () => LEFT, seen: () => SEEN, panel: c => panel(c), stationLine, state: () => ({ on: ON, calls: CALLS.length, err }), cloud: () => CLOUD, pushState: () => pushState(), api: (p, b) => req(p, b), has: () => { const c = conn(); return !!(c.url && c.key); }, setOn: v => { ON = !!v; keep(); paint(true); if (ON) { last = 0; poll(true); } },
     make: r => { const R = RB(r); if (!R || roleCard(R.r)) return roleCard(r); const c = { id: uid(), name: R.n, type: R.type, color: R.color, deadline: null, note: L('Team role. Give it a task from Team.', 'Role týmu. Úkol jí zadáš v Týmu.'), created: T(), ms: [], team: R.r, tm: { res: [], dec: [] } }; if (R.type === 'habit') c.goal = 5; S.cards.push(c); save(); return c; }, reload: () => { load(); paint(true); }, _set: (c, l, s) => { CALLS = c; LEFT = l; SEEN = s; paint(true); } };
   function start() {

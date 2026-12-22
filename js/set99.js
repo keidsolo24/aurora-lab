@@ -93,5 +93,6 @@
   ACT.s99C = el => { const k = el.dataset.k; closeSheet(true); if (ACT[k]) ACT[k](el); setTimeout(paint, 300); };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#s-settings .a3smenu .a3mi:not(.s99mi), #s-settings .a3smenu .a3acc'); if (b) V.s99desk = false; }, true);
   window.S99 = { paint };
+  (window.SETTLE = window.SETTLE || {}).set99 = paint; 
   setInterval(paint, 500);
 })();

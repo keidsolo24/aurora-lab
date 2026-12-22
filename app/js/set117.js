@@ -16,6 +16,7 @@
   }
   function watch() {
     const st = document.getElementById('s-settings'); if (!st) return setTimeout(watch, 300);
+    (window.SETTLE = window.SETTLE || {}).set117 = fix; 
     new MutationObserver(fix).observe(st, { childList: true }); fix();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();

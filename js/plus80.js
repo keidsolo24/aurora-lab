@@ -143,6 +143,7 @@
   ACT.pxPlans = () => offer('plans');
   ACT.pxReset = () => { const o = ST.on; ST = def(); ST.on = o; keep(); decorate(); toast(esc(L('Back to free, 15 actions.', 'Zpět na Zdarma, 15 akcí.'))); };
 
+  (window.SETTLE = window.SETTLE || {}).plus80 = decorate; 
   window.PLUS = { on, check, block, used, offer, left, state: () => Object.assign({}, ST), reload: () => { load(); decorate(); } };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || !window.A75) return setTimeout(start, 200);

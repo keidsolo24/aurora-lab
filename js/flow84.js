@@ -46,6 +46,7 @@
     } catch (e) { console.error(e); }
   }
   ACT.s85 = el => { const k = el.dataset.k; open = k === '' ? null : k; try { haptic(); } catch (e) {} if (window.LAB84) LAB84.open(open === 'labs'); paint(); const st = document.getElementById('s-settings'); if (st && open === null) st.scrollTop = 0; };
+  (window.SETTLE = window.SETTLE || {}).flow84 = () => { paint(); head(); }; 
   window.SET85 = { sync: v => { if (v) open = 'labs'; else if (open === 'labs') open = null; paint(); }, open: k => { open = k; paint(); } };
 
   /* ---------- burst ---------- */

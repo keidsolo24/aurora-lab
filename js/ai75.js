@@ -195,7 +195,7 @@
         if (SAYK[sh.dataset.f] && can('say') && !sh.querySelector('.p8say') && sh.querySelector('.p7ans') && !sh.querySelector('.p7ans.p8ai')) { const n = sh.querySelector('.p7note'); const b = document.createElement('button'); b.className = 'p8say'; b.dataset.a = 'a75Say'; b.textContent = L('In its own words', 'Vlastními slovy'); (n || sh.querySelector('.p7ans')).insertAdjacentElement('afterend', b); } }
     } catch (e) { console.error(e); }
   }
-  A.decorate = decorate;
+  A.decorate = decorate; (window.SETTLE = window.SETTLE || {}).ai75 = decorate; 
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || !window.O74) return setTimeout(start, 200);
     decorate(); if (cfg().pin) ping();

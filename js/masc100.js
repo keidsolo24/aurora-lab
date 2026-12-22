@@ -115,5 +115,6 @@
   ACT.m100Dot = el => { oi = +el.dataset.i; onbShow(); };
 
   window.M100 = { html, fig, body, bubble, hand, onboard, paint, active };
+  (window.SETTLE = window.SETTLE || {}).masc100 = paint; 
   setInterval(paint, 700);
 })();

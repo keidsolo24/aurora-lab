@@ -344,7 +344,7 @@
     let raf = 0; const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); }); };
     new MutationObserver(muts => { for (const m of muts) { const t = m.target; if (t && t.closest && t.closest('#k91pop, .k91wb .k91add, .k93add')) continue; kick(); return; } }).observe(document.body, { childList: true, subtree: true });
     addEventListener('resize', closePop);
-    kick();
+    kick(); (window.SETTLE = window.SETTLE || {}).card91 = run; 
   }
   /* v2111 · the path as its own block in the left panel on the computer: every milestone, where you are, how many steps wait */
   function msLeft(c) {
