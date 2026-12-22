@@ -257,6 +257,6 @@
     setInterval(() => { if (!document.hidden && V.deckFilter === 'team') run(); }, 10000);
     kick();
   }
-  window.TM91 = { run };
+  window.TM91 = { run }; (window.SETTLE = window.SETTLE || {}).team91 = () => run(); 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

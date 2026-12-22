@@ -153,6 +153,7 @@
     try { if (!ready() || typeof S === 'undefined' || !S || !S.items) return; const day = today(), dsig = JSON.stringify(day); if (dsig === daySig) return;
       fetch(base() + '/lab/today', { method: 'POST', keepalive: true, headers: { 'x-aurora-key': ST.key, 'content-type': 'application/json' }, body: dsig }).then(r => { if (r.ok) { daySig = dsig; dayAt = Date.now(); } }).catch(() => {}); } catch (e) {}
   }
+  (window.SETTLE = window.SETTLE || {}).claude82 = decorate; 
   window.C82 = { poll, today, state: () => ({ on: ST.on, url: !!ST.url, key: !!ST.key, err }), reload: () => { load(); decorate(); }, apply };
   function start() {
     if (typeof S === 'undefined' || !S || !S.cards || typeof ACT === 'undefined') return setTimeout(start, 200);

@@ -289,6 +289,7 @@
     kick(); setTimeout(roll, 1800);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) roll(); });
   }
+  (window.SETTLE = window.SETTLE || {}).desk88 = zones; 
   window.D88 = { zones, stats, roll, rowOf, link };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

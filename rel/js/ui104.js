@@ -58,6 +58,7 @@
   }
   /* v2114: the old stack under "More" moves into the top block: Today first, then later today, now, together, tips… swipe sideways */
   const SKIP = { a3cards: 1, b7week: 1, week: 1, a3ideas: 1, board: 1, keiro: 1, a3now: 1, pak: 1, tip: 1, acc: 1 };
+  let CARP = 0;
   function carousel(hero, st) {
     if (!hero || !st) return;
     /* the pages after Today: Astro's suggestion, shortcuts, a tip; then what is left of the old stack (news from shared cards and the like) */
@@ -69,11 +70,18 @@
     const slide = el => { const s = document.createElement('div'); s.className = 'u114sl'; s.appendChild(el); track.appendChild(s); };
     slide(hero); keep.forEach(c => { c.classList.add('u114pg'); slide(c); });
     st.classList.add('u114gone');
-    const fit = () => { const h = hero.offsetHeight; if (h) track.style.height = h + 'px'; }; fit(); requestAnimationFrame(fit); setTimeout(fit, 400);
+    /* v2118: the height follows Today before the frame is painted, and only a finger (or a dot) changes the page:
+       a redraw keeps the page you are on, a fresh Home starts with Today */
+    const pages = keep.length; let own = 0; if (CARP > pages) CARP = pages;
+    const place = () => { const y = CARP * (track.clientHeight + 10); if (Math.abs(track.scrollTop - y) > 1) track.scrollTop = y; };
+    const fit = () => { const h = hero.offsetHeight; if (!h) return; if (track.style.height !== h + 'px') track.style.height = h + 'px'; if (Date.now() - own > 1500) place(); };
+    const mine2 = () => { own = Date.now(); }; ['touchstart', 'touchmove', 'wheel', 'pointerdown', 'keydown'].forEach(n => car.addEventListener(n, mine2, { passive: true }));
+    (window.SETTLE = window.SETTLE || {}).homefit = fit; fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(hero); else { requestAnimationFrame(fit); setTimeout(fit, 400); }
     if (keep.length) {
       const dots = document.createElement('div'); dots.className = 'u114dots'; dots.innerHTML = [hero].concat(keep).map((_, k) => '<button type="button" aria-label="' + esc(L('Page ', 'Strana ') + (k + 1)) + '"><i' + (k ? '' : ' class="on"') + '></i></button>').join(''); car.appendChild(dots);
+      if (CARP) { dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === CARP)); car.classList.remove('h0'); }
       dots.querySelectorAll('button').forEach((b, k) => b.addEventListener('click', () => { track.scrollTo({ top: k * (track.clientHeight + 10), behavior: RM() ? 'auto' : 'smooth' }); try { haptic(); } catch (e) {} }));
-      let raf = 0; track.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const k = Math.round(track.scrollTop / Math.max(1, track.clientHeight + 10)); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k)); car.classList.toggle('h0', k === 0); }); }, { passive: true });
+      let raf = 0; track.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const k = Math.round(track.scrollTop / Math.max(1, track.clientHeight + 10)); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k)); car.classList.toggle('h0', k === 0); if (Date.now() - own < 4000) CARP = k; else if (k !== CARP) place(); }); }, { passive: true });
     }
   }
   /* the Today card is small and the page stands still; the old stack opens only when asked for */
@@ -405,7 +413,7 @@
 
   /* ---------- hooks ---------- */
   function hookAll() {
-    try { const h0 = renderHome; renderHome = function () { const r = h0.apply(this, arguments); try { if (!desk()) { home(); calm('home', q('#s-home')); } } catch (e) { console.error(e); } return r; }; RENDER.home = renderHome; } catch (e) { console.error(e); }
+    try { const h0 = renderHome; renderHome = function () { const r = h0.apply(this, arguments); try { if (!desk()) { if (LAST !== 'home') CARP = 0; home(); calm('home', q('#s-home')); } } catch (e) { console.error(e); } return r; }; RENDER.home = renderHome; } catch (e) { console.error(e); }
     try { const b0 = renderBoard; renderBoard = function () { const r = b0.apply(this, arguments); try { if (!desk()) { board(q('#s-board')); calm('board', q('#s-board')); } } catch (e) { console.error(e); } return r; }; RENDER.board = renderBoard; } catch (e) { console.error(e); }
     try { const p0 = renderPlan; renderPlan = function () { const r = p0.apply(this, arguments); try { if (!desk()) { plan(); calm('plan', q('#s-plan')); } } catch (e) { console.error(e); } return r; }; RENDER.plan = renderPlan; } catch (e) { console.error(e); }
     try { const s0 = renderSpaces; renderSpaces = function () { const r = s0.apply(this, arguments); try { if (!desk()) calm('spaces', q('#s-spaces')); } catch (e) {} return r; }; RENDER.spaces = renderSpaces; } catch (e) {}
