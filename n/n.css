@@ -321,3 +321,11 @@ label.li{cursor:pointer}label.li input{position:absolute;opacity:0;width:1px;hei
 #to.up{top:calc(var(--st) + 14px);bottom:auto}
 #cv h1{overflow-wrap:anywhere}
 #toast,#sheet{display:none}
+/* v2119 · Board má stejné pozadí jako celá appka, vlastní podklad má jen Workspace */
+#ws.bv{background:var(--bg);color:var(--ink)}#ws.bv #grid,#ws.bv #world{visibility:hidden}#ws.bv #bd{background:none}
+.pic1 #ws.bv{background:linear-gradient(color-mix(in srgb,var(--bg) 62%,transparent),color-mix(in srgb,var(--bg) 62%,transparent)),var(--bi) center/cover,var(--bg)}
+#ws.bv .wsg{background:var(--soft);color:var(--ink)}#ws.bv .wsg .on{background:var(--ink);color:var(--bg)}
+#ws.bv .bf button{background:var(--soft);color:var(--ink)}#ws.bv .bf .on{background:var(--ink);color:var(--bg)}
+#ws.bv #bd .bt[style*="#fff;--k:#0a0a0b"]{--c:var(--soft)!important;--k:var(--ink)!important;background:var(--soft);color:var(--ink)}
+#ws.bv .bem{color:var(--ink)}#ws.bv .tb{background:var(--soft);color:var(--ink);box-shadow:0 12px 30px #0003}#ws.bv .tb .on,#ws.bv .tb .bin button{background:var(--ink);color:var(--bg)}#ws.bv .tb .bin input#bdn::placeholder{color:var(--mut)}
+#ws.bv .tb:not(.bw){background:none;box-shadow:none}#ws.bv .tb:not(.bw) .on{box-shadow:0 12px 30px #0004}
