@@ -14,9 +14,9 @@
   /* ---------- copy mode: pull only ---------- */
   SY.labAllow = false;
   const _push = syncPush;
-  syncPush = async function () { return SY.lab ? _push() : 0; };   // only the Lab's own space is ever written to
+  syncPush = async function () { return SY.lab || (window.ownAcc && ownAcc()) ? _push() : 0; };   // only the Lab's own space is ever written to
   const _now = syncNow;
-  syncNow = async function (o) { if (SY.labAllow) return _now(o); if (S && S.labSync) return labSyncNow(); return false; };
+  syncNow = async function (o) { if (SY.labAllow || (window.ownAcc && ownAcc())) return _now(o); if (S && S.labSync) return labSyncNow(); return false; };
 
   /* ---------- the Lab's own link: phone ↔ computer, both ways. The beta account is only read from. ----------
      S.labSync is a second sync space. For one run it takes the place of S.sync, with its own snapshot. */

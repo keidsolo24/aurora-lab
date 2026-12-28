@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
+<title>Aurora</title>
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Aurora"><meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<script>/* v19.4: a copy of Aurora in another repository (keidsolo24.github.io/<repo>/, e.g. a test build) shares
+   the origin with the main app. It gets its own storage keys and databases, so it never touches the main app's data. */
+(function () {
+  var seg = (location.pathname.split('/')[1] || ''), q = /[?&]ns=([\w-]+)/.exec(location.search);
+  var ns = q ? q[1] : (/\.github\.io$/.test(location.hostname) && seg && seg !== 'aurora' && !/\.html$/.test(seg) ? seg : '');
+  window.AUR_NS = ns; if (!ns) return;
+  var P = ns + ':', SP = Storage.prototype, g = SP.getItem, s = SP.setItem, r = SP.removeItem;
+  SP.getItem = function (k) { return g.call(this, P + k); }; SP.setItem = function (k, v) { return s.call(this, P + k, v); }; SP.removeItem = function (k) { return r.call(this, P + k); };
+  if (window.indexedDB) { var o = indexedDB.open.bind(indexedDB), db = indexedDB.databases && indexedDB.databases.bind(indexedDB);
+    indexedDB.open = function (n, v) { return v === undefined ? o(P + n) : o(P + n, v); };
+    if (db) indexedDB.databases = function () { return db().then(function (l) { return l.filter(function (x) { return x.name && x.name.indexOf(P) === 0; }).map(function (x) { return { name: x.name.slice(P.length), version: x.version }; }); }); }; }
+  document.title = 'Aurora Lab';
+  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = 'Aurora Lab';
+  var l = document.querySelector('link[rel="manifest"]'); if (l) l.href = 'manifest-test.webmanifest';
+})();</script>
+<script>/* nový vzhled je pro telefon; na počítači a tabletu zatím zůstává starý (n.html?pc=1 ho ukáže i tam) */
+(function(){var L=null;try{L=localStorage}catch(e){}var g=function(k){try{return L&&L.getItem(k)}catch(e){return null}},q=location.search;
+if(/[?&]pc=1/.test(q)){try{L.setItem('aurNew','1')}catch(e){}}
+if(window.NATIVE||!window.AUR_NS||g('aurOld')==='1'||(Math.min(screen.width,screen.height)>=600&&g('aurNew')!=='1'))location.replace('index.html'+q+location.hash)})();</script>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="preload" href="n/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="n/n.css?v=2119"></head><body><div class="app" id="app">
+
+<main class="scr" id="home">
+ <div class="top"><h1 id="ttl"></h1><span class="tr"><button class="me" id="hs" data-a="find" aria-label="Najít"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg></button><button class="me" data-a="me" aria-label="Nastavení">M</button></span></div>
+ <div class="wk" id="wk"></div>
+ <div class="hero" id="hero"></div>
+ <div id="hx"></div>
+ <div class="chd"><h2>Karty</h2><span id="chb"></span><button class="cnt" id="cnt" data-a="allc"></button></div>
+ <div id="cfl"></div>
+ <div class="car" id="car"></div>
+</main>
+
+<section class="scr" id="ws" aria-label="Workspace"><canvas id="grid"></canvas><div id="world"><svg id="ink"></svg></div><h1>Workspace</h1><div id="bd"></div><div class="wsg" id="wsg"></div><div class="tb" id="tb"></div></section>
+
+<nav class="nav" id="nav"><div class="tabs"><em id="ind"></em>
+<button data-a="tab" data-k="home" class="on"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg><span>Domů</span></button>
+<button data-a="tab" data-k="ws" aria-label="Workspace"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg><span>Workspace</span></button>
+<button data-a="tab" data-k="pl" aria-label="Plán"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1zM4 11h16M8 3v4M16 3v4"/></svg><span>Plán</span></button></div>
+<button class="ast" data-a="astro" aria-label="Astro"><img src="n/astro-head.webp" alt=""></button></nav>
+
+<section class="scr" id="cv" aria-label="Karta"></section>
+
+<section class="scr" id="pl" aria-label="Plán"><div class="top"><h1>Plán</h1><div class="sg" id="sg"></div></div><div id="plb"></div></section>
+
+<section class="scr fs" id="fo" aria-label="Teď jen tohle"></section>
+<section class="scr fs" id="su" aria-label="Tvůj týden"></section>
+<section class="scr fs" id="pu" aria-label="Plus"></section>
+<section class="scr fs" id="we" aria-label="Úvod"></section>
+
+<div id="dim" data-a="close"></div>
+<div id="sh" role="dialog"><i class="gr"></i><div class="in"></div></div>
+</div>
+<script src="js/core.js?v=2119"></script>
+<script src="n/stubs.js?v=2119"></script>
+<script src="js/push.js?v=2119"></script>
+<script src="js/sync.js?v=2119"></script>
+<script src="js/spolu.js?v=2119"></script>
+<script src="js/account.js?v=2119"></script>
+<script src="js/safe77.js?v=2119"></script>
+<script src="n/lab.js?v=2119"></script>
+<script src="js/own119.js?v=2119"></script>
+<script src="js/inv95.js?v=2119"></script>
+<script src="js/claude82.js?v=2119"></script>
+<script src="n/app.js?v=2119"></script>
+</body></html>
