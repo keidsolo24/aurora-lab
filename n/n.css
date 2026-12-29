@@ -375,3 +375,4 @@ html.pwa,html.pwa body{height:100vh}
 .nb2{position:relative;display:grid;gap:7px;background:var(--bg)}.dark .nb2{background:#161618}.nb2 button{display:flex;align-items:center;gap:10px;min-height:62px;border-radius:24px;background:var(--c);color:var(--k);padding:8px 9px 8px 18px;text-align:left}.nb2 b{flex:1;font-size:18px;font-weight:800;letter-spacing:-.035em;line-height:1.08}.nb2 span{flex:none;height:44px;border-radius:22px;background:var(--k);color:var(--c);padding:0 16px;display:grid;place-items:center;font-weight:800;font-size:15px}
 .nb3{display:flex;gap:6px;margin-top:8px}.nb3 button{flex:1;height:46px;border-radius:23px;background:var(--soft);font-weight:700;font-size:16px}.nb3+.ask{margin-top:8px}
 #ka .kpl{background:var(--ink);color:var(--bg)}#ka .tr{gap:6px}
+@media(max-width:899px){.app:not(.kar) .k h3{flex:none;-webkit-line-clamp:1;font-size:19px}.app:not(.kar) .k .mx{width:78px}}
