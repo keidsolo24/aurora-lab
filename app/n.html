@@ -25,7 +25,7 @@ if(/[?&]pc=1/.test(q)){try{L.setItem('aurNew','1')}catch(e){}}
 if(window.NATIVE||!window.AUR_NS||g('aurOld')==='1'||(Math.min(screen.width,screen.height)>=600&&g('aurNew')!=='1'))location.replace('index.html'+q+location.hash)})();</script>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="preload" href="n/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="n/n.css?v=2121"><link rel="stylesheet" href="n/pc.css?v=2121"></head><body><div class="app" id="app">
+<link rel="stylesheet" href="n/n.css?v=2122"><link rel="stylesheet" href="n/pc.css?v=2122"></head><body><div class="app" id="app">
 
 <main class="scr" id="home">
  <div class="top"><h1 id="ttl"></h1><span class="tr"><button class="me" id="hs" data-a="find" aria-label="Najít"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg></button><button class="me" data-a="me" aria-label="Nastavení">M</button></span></div>
@@ -41,11 +41,14 @@ if(window.NATIVE||!window.AUR_NS||g('aurOld')==='1'||(Math.min(screen.width,scre
 
 <nav class="nav" id="nav"><div class="tabs"><em id="ind"></em>
 <button data-a="tab" data-k="home" class="on"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg><span>Domů</span></button>
+<button data-a="tab" data-k="ka" aria-label="Karty"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M6 9h12a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zM7 5.500h10M9 2.500h6"/></svg><span>Karty</span></button>
 <button data-a="tab" data-k="ws" aria-label="Workspace"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg><span>Workspace</span></button>
 <button data-a="tab" data-k="pl" aria-label="Plán"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1zM4 11h16M8 3v4M16 3v4"/></svg><span>Plán</span></button></div>
 <button class="ast" data-a="astro" aria-label="Astro"><img src="n/astro-head.webp" alt=""></button></nav>
 
 <section class="scr" id="cv" aria-label="Karta"></section>
+
+<section class="scr" id="ka" aria-label="Karty"><div class="top"><h1>Karty</h1><span class="tr"><div class="sg" id="ksg"></div><button class="me kpl" data-a="knw" aria-label="Nová karta"><svg width="22" height="22" viewBox="0 0 24 24" style="stroke-width:3"><path d="M12 5v14M5 12h14"/></svg></button><button class="me" data-a="find" aria-label="Najít"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg></button></span></div><div id="kab"></div></section>
 
 <section class="scr" id="pl" aria-label="Plán"><div class="top"><h1>Plán</h1><div class="sg" id="sg"></div></div><div id="plb"></div></section>
 
@@ -57,16 +60,16 @@ if(window.NATIVE||!window.AUR_NS||g('aurOld')==='1'||(Math.min(screen.width,scre
 <div id="dim" data-a="close"></div>
 <div id="sh" role="dialog"><i class="gr"></i><div class="in"></div></div>
 </div>
-<script src="js/core.js?v=2121"></script>
-<script src="n/stubs.js?v=2121"></script>
-<script src="js/push.js?v=2121"></script>
-<script src="js/sync.js?v=2121"></script>
-<script src="js/spolu.js?v=2121"></script>
-<script src="js/account.js?v=2121"></script>
-<script src="js/safe77.js?v=2121"></script>
-<script src="n/lab.js?v=2121"></script>
-<script src="js/own119.js?v=2121"></script>
-<script src="js/inv95.js?v=2121"></script>
-<script src="js/claude82.js?v=2121"></script>
-<script src="n/app.js?v=2121"></script>
+<script src="js/core.js?v=2122"></script>
+<script src="n/stubs.js?v=2122"></script>
+<script src="js/push.js?v=2122"></script>
+<script src="js/sync.js?v=2122"></script>
+<script src="js/spolu.js?v=2122"></script>
+<script src="js/account.js?v=2122"></script>
+<script src="js/safe77.js?v=2122"></script>
+<script src="n/lab.js?v=2122"></script>
+<script src="js/own119.js?v=2122"></script>
+<script src="js/inv95.js?v=2122"></script>
+<script src="js/claude82.js?v=2122"></script>
+<script src="n/app.js?v=2122"></script>
 </body></html>
