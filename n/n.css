@@ -334,3 +334,6 @@ html{background:var(--edge,#fff)}
 @media (display-mode:standalone) and (orientation:portrait),(display-mode:fullscreen) and (orientation:portrait){html,body{height:100vh}}
 html.pwa,html.pwa body{height:100vh}
 @media(min-width:560px){html{--edge:#dcdce0!important}}
+.rpt{margin-top:14px}.rpt p{display:flex;justify-content:space-between;padding:0 4px 9px;font-size:16px}.rpt p b{font-weight:800}.rpt p span{color:var(--mut)}.rpt>div{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.rpt button{height:46px;border-radius:18px;background:var(--soft);font-weight:700;font-size:16px;color:var(--mut)}.rpt .on{background:var(--ink);color:var(--bg)}
+/* Domů: dvouřádkový název se v nižším bloku nesmí potkat s tlačítkem */
+.blk small,.blk .do{flex:none}.hero{container-type:size}@container (max-height:196px){.blk{padding:15px 22px 14px}.blk h2{font-size:26px;padding-top:.08em;line-height:1}.go{height:46px}.rnd{width:46px;height:46px}}
