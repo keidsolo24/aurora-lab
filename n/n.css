@@ -123,13 +123,13 @@ h1,h2,p{margin:0}
 .tb .cd::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--x)}
 .nav{position:absolute;z-index:4;left:20px;right:20px;bottom:calc(var(--sb) + 16px);height:68px;display:flex;gap:10px;justify-content:center;pointer-events:none}
 .nav>*{pointer-events:auto}
-.tabs{position:relative;display:flex;flex:1;max-width:290px;background:var(--pill);color:var(--pillink);border-radius:34px;padding:6px}
+.tabs{transition:background .25s,color .25s;position:relative;display:flex;flex:1;max-width:290px;background:var(--pill);color:var(--pillink);border-radius:34px;padding:6px}
 .tabs button{flex:0 0 58px;overflow:hidden;white-space:nowrap;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;transition:color .25s}
 .tabs button svg{flex:none}.tabs button span{display:none}.tabs .on span{display:inline}
 .tabs em{position:absolute;top:6px;bottom:6px;border-radius:28px;background:var(--pillink)}
 .tabs .on{color:var(--pill);flex:1}
 @media(max-width:380px){.tabs button{font-size:14px;gap:5px}.tabs button svg{width:18px}}
-.add{width:68px;height:68px;border-radius:50%;background:#ffc72b;color:#4b3000;display:grid;place-items:center;flex:none}
+.add{width:68px;height:68px;border-radius:50%;background:var(--pill);color:var(--pillink);transition:background .25s,color .25s;display:grid;place-items:center;flex:none}
 #cv{z-index:6;background:var(--im,linear-gradient(transparent,transparent)),var(--c);color:var(--k);visibility:hidden;touch-action:pan-y}
 #cv .hd{position:absolute;left:0;right:0;top:calc(var(--st) + 12px);padding:0 20px}
 .br{display:flex;justify-content:space-between}
@@ -386,3 +386,4 @@ html.pwa,html.pwa body{height:100vh}
 .toy{pointer-events:auto;cursor:pointer}#ws.bv .tb{display:none}
 @media(max-width:380px){.p4>label{height:128px}}@media(max-height:700px){.asr{height:72px}.p4 button,.p4>label{height:116px}}
 @media(max-height:700px){.p4 u{scale:.68;top:4px;right:4px}}
+.nbk .nav{--pill:#fff;--pillink:#0a0a0b}
