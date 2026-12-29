@@ -351,7 +351,7 @@ html.pwa,html.pwa body{height:100vh}
 .kne{flex:1;border-radius:44px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:22px;letter-spacing:-.03em}#kab>.kne{margin:18px 20px 0}
 .kgr{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:178px;gap:10px;padding:18px 20px 30px;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),#0000);mask-image:linear-gradient(#000 calc(100% - 40px),#0000)}.kgr button{border-radius:34px;background:var(--im,linear-gradient(transparent,transparent)),var(--c);color:var(--k);text-align:left;padding:17px 18px 15px;display:flex;flex-direction:column;min-width:0}.kgr h3{font-size:20px;font-weight:800;letter-spacing:-.035em;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.08em;max-width:100%}.kgr .mx{width:82px;--g:2.5px;margin-top:9px}.kgr .num{margin-top:auto;font-size:36px;display:flex;align-items:flex-end}.kgr .kad{background:var(--soft);color:var(--ink);align-items:center;justify-content:center}
 /* karty na Domů: dvě celé vedle sebe, swipe po dvojicích */
-@media(max-width:899px){.car{padding:12px 0 8px;gap:0;scroll-padding:0}.car>div{width:50%;padding:0 5px 0 20px;scroll-snap-align:none}.car>div:nth-child(2n){padding:0 20px 0 5px}.car>div:nth-child(odd){scroll-snap-align:start;scroll-snap-stop:always}.k{width:100%;padding:16px 16px 13px 17px}.k h3{flex:none;font-size:19px}.k .mx{width:min(100%,104px);margin:10px 0 8px}.k .mx:not(:has(.stp)){width:66px;--g:2px}.k .num{font-size:36px;letter-spacing:-.05em}}
+@media(max-width:899px){.car{--p:min(31.4vw,150px);padding:12px calc(50% - var(--p)/2) 16px}.car>div{width:var(--p)}.k{width:calc(var(--p) + 28px);flex:none;padding:16px 15px 13px 16px}.k h3{flex:none;font-size:17px}.k .mx{width:min(100%,104px);margin:10px 0 8px}.k .mx:not(:has(.stp)){width:66px;--g:2px}.k .num{font-size:36px;letter-spacing:-.05em}}
 /* kroky projektu a položky měsíce */
 .mx:has(.stp){display:block}.stp{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:calc(var(--g,3px) + 1px);width:100%}.stp.ro i{border-radius:50%}.stp i.no{opacity:.6}
 .k p{gap:8px}.k p span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0;font-size:13px}.k .num{font-size:34px;flex:none}
@@ -377,3 +377,5 @@ html.pwa,html.pwa body{height:100vh}
 .stp{max-width:calc(var(--n)/var(--r)*var(--h,140px))}.k{--h:58px}.kx{--h:104px}.kgr{--h:58px}#cv{--h:112px}#cv .stp,.kx .stp{margin-left:auto}.tkf{--h:110px}
 @media(min-width:900px){.k{--h:84px}#cv{--h:210px}.k .stp{margin-left:auto}#cv .stp{margin-left:0}}
 .kx .mx.bg{flex:none;width:100%;--g:5px;margin:0 0 26px}.kft em{font-style:normal;font-weight:700;font-size:16px;opacity:.8}
+
+@media(max-width:899px){.k p{gap:6px}.k .num{font-size:32px}.k p span:last-child{font-size:12px;letter-spacing:-.02em}}

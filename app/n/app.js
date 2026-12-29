@@ -67,10 +67,12 @@ function hero(anim){const L=late(),lt=S.sel===0&&L.length>2,q=lt?null:todo()[0],
 const nxt=c=>{if(!BIG())return'';const s=c.s.filter(s=>!s.x).sort((a,b)=>(a.d??99)-(b.d??99))[0];return`<em class="nx">${s?esc(s.t):'Všechno hotové'}</em>`};
 function cars(){app.classList.toggle('kar',KT());$('#cnt').textContent='Všechny '+S.C.length;$('#cnt').hidden=!S.C.length;$('#cfl').innerHTML=fx('filtr')?`<div class="cfl">${[['','Vše'],['p','Projekty'],['n','Návyky']].map(([k,n])=>`<button data-a="cf" data-k="${k}" class="${CF===k?'on':''}">${n}</button>`).join('')}</div>`:'';$('#chb').innerHTML=fx('arch')?`<button data-a="arch" class="arb">Hotové ${S.A.length}</button>`:'';$('#hs').hidden=!fx('hled');$('#car').innerHTML=vis().map(c=>`<div><button class="k" style="${st(c)}" data-a="open" data-id="${c.id}"><h3>${esc(c.n)}</h3>${nxt(c)}<span class="mx">${mx(c,BIG()?10:8)}</span><p><span class="num">${done(c)}/${tot(c)}</span><span>${esc(c.m)}</span></p></button></div>`).join('')||'<div><button class="k gh" data-a="newc"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>První karta</button></div>';arc()}
 const car=$('#car');
-function arc(){}/* karty na Domů stojí rovně, vždy dvě celé */
+/* karty na Domů v oblouku; rozteč podle šířky, aby obsah krajních karet zůstal na obrazovce */
+const cw=()=>car.firstElementChild?.offsetWidth||138;
+function arc(){if(BIG())return $$('.k',car).forEach(k=>k.style.cssText=k.style.cssText.replace(/(transform|z-index):[^;]*;?/g,''));const m=car.scrollLeft+car.clientWidth/2,W=cw();if(!car.clientWidth)return;$$('.k',car).forEach(k=>{const p=k.parentNode,d=Math.max(-2.2,Math.min(2.2,(p.offsetLeft-car.offsetLeft+p.offsetWidth/2-m)/W));k.style.transform=`translateY(${-Math.abs(d)*5}px) rotate(${d*6}deg) scale(${1-Math.abs(d)*.12})`;k.style.zIndex=10-Math.round(Math.abs(d)*2)})}
 let af=0;car.addEventListener('scroll',()=>{if(!af)af=requestAnimationFrame(()=>{af=0;arc()})},{passive:true});
 function home(a){app.classList.toggle('kar',KT());title();week();hero(a);cars()}
-const center=(i,sm)=>BIG()||car.scrollTo({left:car.clientWidth*Math.floor(Math.max(0,i)/2),behavior:sm&&!RM?'smooth':'instant'});
+const center=(i,sm)=>BIG()||car.scrollTo({left:cw()*Math.max(0,i),behavior:sm&&!RM?'smooth':'instant'});
 async function doneHero(){const q=todo()[0];if(!q||q.v||doneHero.b)return;doneHero.b=1;q.s.x=true;if(S.sel===0||q.s.rep)q.c.t=1;buzz(12);const b=$('.blk'),g=$('.go',b),t=$('.toy img');
  g.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" style="stroke-width:3.4;stroke-dasharray:22"><path d="M5 13l4 4L19 7"/></svg>';from($('svg',g),{strokeDashoffset:22},300,'ease-out');from(g,{transform:'scale(.86)'},460,BO);
  t.animate([{transform:'none'},{transform:'translateY(8px) scale(1.06,.93)',offset:.18},{transform:'translateY(-30px) scale(.97,1.04) rotate(5deg)',offset:.5},{transform:'none'}],{duration:RM?1:560,easing:'ease-in-out'});
