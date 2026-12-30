@@ -5,7 +5,7 @@ const KL = (() => {
   const B = 'n/kl2/', IM = new Map(), OUT = new Map(), W = 620, H = 1755;
   const PC = {
     c: [['', 'Vlasy'], ['ksilt', 'Kšiltovka'], ['kulich', 'Kulich']],
-    s: [['', 'Bez sluchátek'], ['velka', 'Sluchátka']],
+    s: [['', 'Bez sluchátek'], ['drat', 'Sluchátka']],
     t: [['triko', 'Triko'], ['hoodie', 'Mikina'], ['perovka', 'Péřovka'], ['bunda', 'Bunda'], ['kosile', 'Košile']],
     k: [['cerne', 'Černé'], ['volne', 'Volné'], ['dziny', 'Džíny'], ['kapsace', 'Kapsáče'], ['pracovni', 'Pracovní'], ['kratasy', 'Kraťasy']],
     o: [['tenisky', 'Tenisky'], ['pracovni', 'Hnědé boty'], ['cerne', 'Černé boty']]
@@ -26,14 +26,14 @@ const KL = (() => {
     const L = [co.includes('o') && ['o', sh], co.includes('k') && ['k', pa]].filter(Boolean); if (o.k === 'kratasy') L.reverse(); for (const [, f] of L) await f();
     if (co.includes('t')) { P(await img('t-' + o.t)); if (!(o.t === 'triko' && o.tc === '#ffffff')) P(tint(await img('b-' + o.t), o.tc)); }
     if (co.includes('v')) {
-      const v = await img('v-' + face); if (o.s) P(tint(await img('s-band'), o.sc));
+      const v = await img('v-' + face);
       if (!hat) P(v);
       else { const [m, u, h] = await Promise.all(['m-', 'u-', 'c-'].map(p => img(p + hat))); P(u); const f = cv(), q = f.getContext('2d'); q.drawImage(v, 0, 0, W, H); q.globalCompositeOperation = 'destination-in'; q.drawImage(m, 0, 0, W, H); P(f); P(tint(h, hc)); }
-      if (o.s) P(tint(await img('s-cups'), o.sc));
+      if (o.s) P(tint(await img('s-' + o.s), o.sc));
     }
     return c;
   }
-  const CUT = { f: ['oktv', 0, 0, W, H], h: ['v', 0, 0, W, 715], c: ['v', 0, 20, 620, 620], s: ['v', 0, 0, 620, 620], t: ['t', 8, 613, 603, 603], k: ['k', 63, 1093, 494, 494], o: ['o', 49, 1409, 521, 346] };
+  const CUT = { f: ['oktv', 0, 0, W, H], h: ['v', 0, 0, W, 715], c: ['v', 0, 20, 620, 620], s: ['tv', 0, 60, 620, 660], t: ['t', 8, 613, 603, 603], k: ['k', 63, 1093, 494, 494], o: ['o', 49, 1409, 521, 346] };
   const url = (face, part = 'f', o = O) => {
     const key = [face, part, ...Object.values(o)].join('|'); if (OUT.has(key)) return OUT.get(key);
     const p = (async () => { const [co, x, y, w, h] = CUT[part], c = await draw(face, o, co), hh = part === 'h' ? 643 : h, z = document.createElement('canvas'); z.width = w; z.height = hh; z.getContext('2d').drawImage(c, x, y, w, hh, 0, 0, w, hh);
