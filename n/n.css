@@ -408,4 +408,4 @@ html.pwa,html.pwa body{height:100vh}
 @media(min-width:900px){.ozsh{align-self:center;width:620px;border-radius:40px;margin-bottom:28px;padding-bottom:20px}}
 .blk:has(~.toy.swag) h2{line-height:.98}@container (max-height:196px){.blk:has(~.toy.swag) h2{font-size:23px}}
 
-.wfi>img.mv{height:200px;margin-right:-26px}@media(max-height:700px){.wfi>img.mv{height:160px}}
+.wfi>img.mv{height:200px;margin-right:-8px}@media(max-height:700px){.wfi>img.mv{height:160px}}
